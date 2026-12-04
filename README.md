@@ -1,2 +1,5 @@
-# pii-shield-releases
-PII Shield Releases
+# PII Shield Releases
+
+Канал стабильных выпусков приложения PII Shield.
+
+Репозиторий находится на этапе подготовки. Стабильные выпуски пока недоступны.
