@@ -99,7 +99,33 @@ jobs:
               need(status == 404 and BODY not in payload, 'Анонимный доступ не исключён: '+label)
 
 
+          def draft_route(url, kind):
+              need(isinstance(url, str) and len(url) <= 512, 'Недопустимый формат адреса черновика')
+              p = urllib.parse.urlsplit(url)
+              need(p.scheme == 'https' and p.netloc == 'github.com' and not p.query and not p.fragment, 'Недопустимый узел адреса черновика')
+              prefix = '/' + REPO + '/releases/'
+              need(p.path.startswith(prefix), 'Адрес не относится к целевому репозиторию')
+              route = p.path[len(prefix):]
+              slug = r'[A-Za-z0-9][A-Za-z0-9._-]{0,127}'
+              pattern = r'download/' + slug + '/' + re.escape(NAME) if kind == 'asset' else r'(?:tag|edit)/' + slug
+              need(re.fullmatch(pattern, route) is not None, 'Неизвестный маршрут черновика: '+kind)
+              return url
+
+
+          def route_selftest():
+              cases=[('asset',WEB+'/releases/download/test-draft-access-123-1/'+NAME,True),('asset',WEB+'/releases/download/untagged-abc123/'+NAME,True),('page',WEB+'/releases/edit/untagged-abc123',True),('page',WEB+'/releases/tag/test-draft-access-123-1',True),('asset',WEB+'/releases/download/untagged-abc123/other.txt',False),('asset',WEB+'/releases/download/../'+NAME,False),('asset',WEB+'/releases/download/abc/'+NAME+'?token=x',False),('asset',WEB+'/releases/download/abc/'+NAME+'#x',False),('asset','https://github.com.evil.example/'+REPO+'/releases/download/abc/'+NAME,False),('asset','https://github.com/other/repo/releases/download/abc/'+NAME,False),('asset','http://github.com/'+REPO+'/releases/download/abc/'+NAME,False),('asset',WEB+'/releases/download/%2e%2e/'+NAME,False),('page',WEB+'/releases/download/abc/'+NAME,False),('page',None,False)]
+              for kind,url,expected in cases:
+                  try:
+                      draft_route(url,kind)
+                      actual=True
+                  except GateError:
+                      actual=False
+                  need(actual==expected,'Ошибка синтетической проверки адресов')
+              print('DRAFT_ROUTE_SELFTEST_PASS',len(cases),flush=True)
+
+
           def main():
+              route_selftest()
               token = os.environ.pop('DRAFT_TEST_TOKEN')
               need(bool(token), 'Нет временного токена')
               need(os.environ.get('GITHUB_REPOSITORY') == REPO and os.environ.get('GITHUB_REPOSITORY_ID') == '1483494146' and os.environ.get('GITHUB_REF') == 'refs/heads/main' and os.environ.get('GITHUB_EVENT_NAME') == 'push', 'Неутверждённое окружение')
@@ -125,14 +151,15 @@ jobs:
                   asset = json.loads(data)
                   need(type(asset['id']) is int and asset['id'] > 0 and asset['name'] == NAME and asset['size'] == len(BODY) and asset['digest'] == 'sha256:'+hashlib.sha256(BODY).hexdigest(), 'Неверное вложение')
                   asseturl = API+'/releases/assets/'+str(asset['id'])
-                  direct = WEB+'/releases/download/'+tag+'/'+NAME
-                  need(asset['browser_download_url'] == direct, 'Неожиданный адрес вложения')
+                  direct = draft_route(asset['browser_download_url'], 'asset')
+                  page = draft_route(rel['html_url'], 'page')
+                  print('DRAFT_ACTUAL_ROUTE_VALIDATED', flush=True)
                   saved = obj(relurl, token)
-                  need(saved['draft'] is True and saved['tag_name'] == tag and len(saved['assets']) == 1 and saved['assets'][0]['id'] == asset['id'], 'Черновик изменился')
+                  need(saved['draft'] is True and saved['tag_name'] == tag and len(saved['assets']) == 1 and saved['assets'][0]['id'] == asset['id'] and saved['assets'][0]['browser_download_url'] == direct and saved['html_url'] == page, 'Черновик изменился')
                   status, payload = request(asseturl, token, accept='application/octet-stream', follow=True)
                   need(status == 200 and payload == BODY, 'Не подтверждено чтение владельцем задания')
                   print('DRAFT_AUTH_BYTES_PASS', len(BODY), hashlib.sha256(BODY).hexdigest(), flush=True)
-                  anon = subprocess.run([sys.executable, '-I', __file__, '--anonymous', str(release_id), str(asset['id']), tag], env={'PATH':os.environ.get('PATH',''), 'PYTHONUTF8':'1'}, timeout=240, check=False)
+                  anon = subprocess.run([sys.executable, '-I', __file__, '--anonymous', str(release_id), str(asset['id']), tag, direct, page], env={'PATH':os.environ.get('PATH',''), 'PYTHONUTF8':'1'}, timeout=240, check=False)
                   need(anon.returncode == 0, 'Анонимная проверка не пройдена')
                   print('DRAFT_ACCESS_PASS', flush=True)
               finally:
@@ -147,7 +174,7 @@ jobs:
               print('DRAFT_SYNTHETIC_TEST_PASS', flush=True)
 
 
-          def anonymous(release_id, asset_id, tag):
+          def anonymous(release_id, asset_id, tag, direct, page):
               need(not any('TOKEN' in k or 'SECRET' in k or 'COOKIE' in k for k in os.environ), 'Анонимный процесс не изолирован')
               need(release_id.isdecimal() and asset_id.isdecimal() and re.fullmatch(r'test-draft-access-[0-9]+-[0-9]+', tag), 'Неверные идентификаторы проверки')
               need(str(obj(API, None)['id']) == '1483494146', 'Анонимный контрольный запрос не пройден')
@@ -158,13 +185,15 @@ jobs:
               denied('release-id', relurl)
               denied('asset-metadata', asseturl)
               denied('asset-binary', asseturl, 'application/octet-stream')
-              denied('browser-download', WEB+'/releases/download/'+tag+'/'+NAME, '*/*')
-              denied('release-page', WEB+'/releases/tag/'+tag, 'text/html')
+              denied('actual-browser-download', draft_route(direct,'asset'), '*/*')
+              denied('actual-release-page', draft_route(page,'page'), 'text/html')
+              denied('canonical-browser-download', WEB+'/releases/download/'+tag+'/'+NAME, '*/*')
+              denied('canonical-release-page', WEB+'/releases/tag/'+tag, 'text/html')
 
 
           if __name__ == '__main__':
               try:
-                  if len(sys.argv) == 5 and sys.argv[1] == '--anonymous':
+                  if len(sys.argv) == 7 and sys.argv[1] == '--anonymous':
                       anonymous(*sys.argv[2:])
                   else:
                       need(len(sys.argv) == 1, 'Неверный режим')
