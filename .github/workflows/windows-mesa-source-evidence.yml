@@ -1,0 +1,61 @@
+name: Проверка источника Mesa и LLVM
+on:
+  push:
+    branches: [test/windows-release-package]
+    paths: ['.github/workflows/windows-mesa-source-evidence.yml']
+permissions: {}
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Сверить DLL с архивом Qt и проверить исходные архивы
+        shell: python
+        run: |
+          import hashlib,json,pathlib,subprocess,tarfile,tempfile,urllib.request,re,base64,shutil
+          EXPECTED_DLL="f1bc949f81f758f4c22357cf157e30409caf104d3c6b7293c15bd27c79434b9b"
+          def emit(k,v): print(k,json.dumps(v,ensure_ascii=True),flush=True)
+          def get(url,path,sha=None,size=None):
+              h=hashlib.sha256(); n=0
+              with urllib.request.urlopen(urllib.request.Request(url,headers={"User-Agent":"PII-Shield-source-audit"}),timeout=120) as r,path.open("wb") as w:
+                  if not r.geturl().startswith("https://"): raise ValueError("insecure redirect")
+                  while d:=r.read(1048576):
+                      n+=len(d)
+                      if n>100_000_000: raise ValueError("size cap")
+                      w.write(d);h.update(d)
+              if sha and h.hexdigest()!=sha or size and n!=size: raise ValueError("archive mismatch")
+              emit("MESA_INPUT",{"url":url,"sha256":h.hexdigest(),"bytes":n,"hash_pinned":sha is not None})
+          with tempfile.TemporaryDirectory() as td:
+              root=pathlib.Path(td)
+              errors=[]; match=False
+              try:
+                  tool=shutil.which("7z") or shutil.which("7zz")
+                  if not tool: raise ValueError("7z unavailable")
+                  base="https://download.qt.io/development_releases/prebuilt/llvmpipe/windows/"
+                  for filename,sha in [("opengl32sw-64-mesa_11_2_2-signed_sha256.7z","c61f801c1760aa24b02c7a8354323cddf368b86f8f5c34b50b3b224f7d728afd"),("opengl32sw-64-mesa_11_2_2-signed.7z",None),("opengl32sw-64-mesa_11_2_2.7z",None)]:
+                      try:
+                          f=root/filename; get(base+filename,f,sha)
+                          listing=subprocess.check_output([tool,"l","-slt",str(f)],text=True)
+                          members=[line[7:] for line in listing.splitlines() if line.startswith("Path = ") and pathlib.PurePosixPath(line[7:].replace("\\","/")).name.lower() in ("opengl32sw.dll","opengl32.dll")]
+                          if len(members)!=1: raise ValueError("unexpected archive members")
+                          data=subprocess.check_output([tool,"x","-so",str(f),members[0]])
+                          digest=hashlib.sha256(data).hexdigest()
+                          emit("MESA_DLL_COMPARE",{"archive":filename,"member":members[0],"bytes":len(data),"sha256":digest,"match":digest==EXPECTED_DLL})
+                          if digest==EXPECTED_DLL: match=True;break
+                      except Exception as exc: emit("MESA_ARCHIVE_ERROR",{"archive":filename,"error":str(exc)})
+              except Exception as exc: errors.append("qt-binary");emit("MESA_ERROR",str(exc))
+              for url,sha,size in [("https://archive.mesa3d.org/older-versions/11.x/11.2.2/mesa-11.2.2.tar.xz","40e148812388ec7c6d7b6657d5a16e2e8dabba8b97ddfceea5197947647bdfb4",None),("https://releases.llvm.org/3.6.2/llvm-3.6.2.src.tar.xz",None,12802380)]:
+                  try:
+                      f=root/url.split("/")[-1];get(url,f,sha,size)
+                      with tarfile.open(f) as t:
+                          selected=0
+                          for m in t:
+                              if m.isfile() and m.size<1000000 and re.match(r"(?i)^(copying|licen[cs]e|notice|copyright)([._-].*)?$",pathlib.PurePosixPath(m.name).name):
+                                  data=t.extractfile(m).read();selected+=1
+                                  emit("MESA_LICENSE",{"archive":f.name,"member":m.name,"bytes":len(data),"sha256":hashlib.sha256(data).hexdigest()})
+                                  if len(pathlib.PurePosixPath(m.name).parts)<=2 and len(data)<=25000:
+                                      emit("MESA_LICENSE_ROOT",{"archive":f.name,"member":m.name,"base64":base64.b64encode(data).decode("ascii")})
+                          if not selected: raise ValueError("no license material")
+                  except Exception as exc: errors.append(url);emit("MESA_ERROR",str(exc))
+              emit("MESA_AUDIT_RESULT",{"exact_qt_dll_match":match,"errors":errors,"release_approved":False})
+              if errors or not match: raise SystemExit(1)
