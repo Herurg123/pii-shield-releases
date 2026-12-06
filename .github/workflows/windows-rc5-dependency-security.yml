@@ -1,0 +1,59 @@
+name: Проверка известных уязвимостей зависимостей Windows RC5
+on:
+  push:
+    branches: [test/windows-rc5-dependency-security]
+    paths: ['.github/workflows/windows-rc5-dependency-security.yml']
+permissions: {}
+concurrency:
+  group: windows-rc5-dependency-security
+  cancel-in-progress: false
+jobs:
+  audit:
+    if: github.repository == 'Herurg123/pii-shield-releases' && github.event.repository.private == false && github.ref == 'refs/heads/test/windows-rc5-dependency-security'
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - name: Проверка публичных версий пакетов в OSV
+        shell: python
+        env:
+          PYTHONUTF8: '1'
+          PYTHONIOENCODING: utf-8
+        run: |
+          """Запрос публичных версий пакетов в OSV. Никаких исходников, секретов и файлов."""
+          import json
+          import os
+          import re
+          import urllib.request
+          PAIRS=[["altgraph","0.17.5"],["beautifulsoup4","4.14.3"],["cffi","2.1.1"],["charset-normalizer","3.5.2"],["colorama","0.4.6"],["cryptography","45.0.7"],["et-xmlfile","2.0.0"],["iniconfig","2.3.1"],["lxml","6.2.1"],["markdown-it-py","4.3.0"],["markdownify","1.2.2"],["mdurl","0.1.2"],["openpyxl","3.1.5"],["packaging","26.4"],["pefile","2024.8.26"],["pluggy","1.7.0"],["pycparser","3.12"],["pygments","2.21.0"],["pyinstaller","6.22.3"],["pyinstaller-hooks-contrib","2026.10"],["pymupdf","1.28.2"],["pyside6","6.12.0"],["pyside6-addons","6.12.0"],["pyside6-essentials","6.12.0"],["pyside6-pdf","6.12.0.140"],["pyside6-webengine","6.12.0.140"],["pytest","9.0.2"],["python-docx","1.2.0"],["pywin32-ctypes","0.2.3"],["rich","15.0.0"],["setuptools","80.9.0"],["shiboken6","6.12.0"],["six","1.17.0"],["soupsieve","4.1.4"],["typing-extensions","4.16.0"],["wheel","0.45.1"]]
+          URL="https://api.osv.dev/v1/querybatch"
+          def need(ok):
+              if not ok:
+                  raise ValueError("Не удалось подтвердить полный ответ OSV")
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs):
+                  raise ValueError("Неожиданная переадресация")
+          def main():
+              need(os.environ.get("GITHUB_REPOSITORY")=="Herurg123/pii-shield-releases" and os.environ.get("GITHUB_REF")=="refs/heads/test/windows-rc5-dependency-security" and os.environ.get("RUNNER_OS")=="Windows" and os.environ.get("RUNNER_ARCH")=="X64")
+              need(len(PAIRS)==36 and len({p[0] for p in PAIRS})==36)
+              body=json.dumps({"queries":[{"package":{"name":n,"ecosystem":"PyPI"},"version":v} for n,v in PAIRS]}).encode("ascii")
+              req=urllib.request.Request(URL,data=body,headers={"Content-Type":"application/json","User-Agent":"PII-Shield-public-dependency-audit"},method="POST")
+              opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),NoRedirect())
+              with opener.open(req,timeout=60) as reply:
+                  need(reply.status==200 and reply.geturl()==URL)
+                  raw=reply.read(4*1024*1024+1)
+              need(len(raw)<=4*1024*1024)
+              data=json.loads(raw)
+              need(type(data.get("results")) is list and len(data["results"])==len(PAIRS))
+              total=0
+              for (name,version),row in zip(PAIRS,data["results"]):
+                  need(type(row) is dict and not row.get("next_page_token"))
+                  findings=row.get("vulns",[])
+                  need(type(findings) is list)
+                  ids=[x["id"] for x in findings]
+                  need(len(ids)==len(set(ids)) and all(isinstance(x,str) and re.fullmatch(r"[A-Za-z0-9._-]{1,120}",x) for x in ids))
+                  total+=len(ids)
+                  print("OSV_ROW",json.dumps({"name":name,"version":version,"ids":ids},sort_keys=True,separators=(",",":")))
+              print("OSV_QUERY_COMPLETE",len(PAIRS),total)
+              print("Результат ограничен базой PyPI; нативные компоненты и уязвимости Qt проверяются отдельно.")
+          if __name__=="__main__":
+              main()
