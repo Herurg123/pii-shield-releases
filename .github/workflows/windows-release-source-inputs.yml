@@ -1,0 +1,51 @@
+name: Windows source inputs audit
+on:
+  push:
+    branches: [test/windows-release-package]
+    paths: ['.github/workflows/windows-release-source-inputs.yml']
+permissions: {}
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Verify source archive contents
+        shell: python
+        run: |
+          import json, hashlib, urllib.request, tarfile, tempfile, pathlib, subprocess, xml.etree.ElementTree as ET
+          sources = json.loads("[{\"name\":\"qtbase\",\"bytes\":51507200,\"sha256\":\"cd837bb9fd631e20439a04eaa0c2f252f19ad92fdf5adf10229d0fbc2fab2d53\",\"url\":\"https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qtbase-everywhere-src-6.12.1.tar.xz\"},{\"name\":\"qtdeclarative\",\"bytes\":39178196,\"sha256\":\"91853e52d7ba958bfd85ea46b5efcf4a3b28b02e7bcd0e7c97a7b797ed6d1ecc\",\"url\":\"https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qtdeclarative-everywhere-src-6.12.1.tar.xz\"},{\"name\":\"qtimageformats\",\"bytes\":1847108,\"sha256\":\"20a40732228cf0734c5b2335d4a816c1cab97dcdcc6d13073c0b1065e1c6c608\",\"url\":\"https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qtimageformats-everywhere-src-6.12.1.tar.xz\"},{\"name\":\"qttranslations\",\"bytes\":1770004,\"sha256\":\"5d537a0b849df9a0586fb20435ce232bc3e21e95025134f6ea8f5cc19622158a\",\"url\":\"https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qttranslations-everywhere-src-6.12.1.tar.xz\"},{\"name\":\"qttools\",\"bytes\":10937792,\"sha256\":\"0d3d1a7eba32d1477f36211fb527c2c75f60cb10f3ddc41fdb804fd94147b640\",\"url\":\"https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qttools-everywhere-src-6.12.1.tar.xz\"},{\"name\":\"qtsvg\",\"bytes\":null,\"sha256\":null,\"url\":\"https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qtsvg-everywhere-src-6.12.1.tar.xz\"},{\"name\":\"pyside\",\"bytes\":18260624,\"sha256\":\"0aa1cc6fccad1a3d326c01a793597d2c7cc9c81a9da2c2dd37e5d0bab04f2300\",\"url\":\"https://download.qt.io/official_releases/QtForPython/pyside6/PySide6-6.12.1-src/pyside-setup-everywhere-src-6.12.1.tar.xz\"},{\"bytes\":909613,\"filename\":\"cryptography-51.0.1.tar.gz\",\"sha256\":\"1f763c5bcb70bd3edcf94ba085ea576de3e1f8ca77703b7c06838a67762d7483\",\"url\":\"https://files.pythonhosted.org/packages/e5/a7/3c9b78fd33e9c264b88fb9233dba784eb3516c892386b404f93e4cb5c68b/cryptography-51.0.1.tar.gz\",\"name\":\"cryptography\"},{\"bytes\":4483231,\"filename\":\"lxml-6.2.1.tar.gz\",\"sha256\":\"6cb01e7459e7a99d0e446ef323ec4e2c50549407d606756d1ed5f3e0dc82b8c6\",\"url\":\"https://files.pythonhosted.org/packages/7c/b6/bf9f4746ced527642368ca56a9afe7f8c640fbf672c0f3d64d90f3d4a11f/lxml-6.2.1.tar.gz\",\"name\":\"lxml\"},{\"bytes\":4437180,\"filename\":\"pyinstaller-6.22.3.tar.gz\",\"sha256\":\"05eb2f5615503e72939a7224d68b4aff572c6b0438ee4a17d0a4b481f399362d\",\"url\":\"https://files.pythonhosted.org/packages/63/41/f90302845945abd4ed647933ff5ee7c6ac93983187be67f897b6cb613331/pyinstaller-6.22.3.tar.gz\",\"name\":\"pyinstaller\"},{\"bytes\":87903557,\"filename\":\"pymupdf-1.28.2.tar.gz\",\"sha256\":\"5e0be7908a715aa20333caddd73f1d6f01e4cd0c26e869fa2dd0b7f344da2249\",\"url\":\"https://files.pythonhosted.org/packages/a3/fb/b6761fa2d5266f2cdb24c3b91f4023070ab7848381417678e7a289a1d52a/pymupdf-1.28.2.tar.gz\",\"name\":\"pymupdf\"},{\"name\":\"python-full\",\"bytes\":44085912,\"sha256\":\"15398ece48353ca3f2486cbddc5d35c761a0cde4f9c33e425a517a31f0b483e9\",\"url\":\"https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.12.16%2B20261201-x86_64-pc-windows-msvc-pgo-full.tar.zst\"}]")
+          def get(url):
+              return urllib.request.urlopen(urllib.request.Request(url,headers={"User-Agent":"PII-Shield-source-audit"}),timeout=90)
+          with tempfile.TemporaryDirectory() as td:
+              for s in sources:
+                  try:
+                      if not s["sha256"]:
+                          with get(s["url"]+".meta4") as response:
+                              root=ET.fromstring(response.read())
+                          s["sha256"]=next(x.text for x in root.iter() if x.tag.endswith("hash") and x.attrib.get("type")=="sha-256")
+                          s["bytes"]=int(next(x.text for x in root.iter() if x.tag.endswith("size")))
+                      p=pathlib.Path(td)/s["url"].split("/")[-1]
+                      h=hashlib.sha256()
+                      with get(s["url"]) as response,p.open("wb") as out:
+                          while data:=response.read(1048576):
+                              h.update(data); out.write(data)
+                      assert p.stat().st_size==s["bytes"] and h.hexdigest()==s["sha256"], "source hash/size mismatch"
+                      print("SOURCE_VERIFIED",json.dumps(s),flush=True)
+                      if p.name.endswith(".zst"):
+                          names=subprocess.check_output(["tar","--zstd","-tf",str(p)],text=True).splitlines()
+                      else:
+                          with tarfile.open(p) as t:
+                              names=t.getnames()
+                              for m in t:
+                                  n=m.name
+                                  if m.isfile() and m.size<1000000 and (n.endswith("/.git_archival.txt") or n.endswith("/.tag") or n.endswith("/.cmake.conf") or n.endswith("/.gitmodules")):
+                                      print("SOURCE_METADATA",json.dumps({"owner":s["name"],"path":n,"text":t.extractfile(m).read().decode("utf-8","replace")}),flush=True)
+                      print("SOURCE_CONTENT",json.dumps({"name":s["name"],"count":len(names),"licenses":[n for n in names if "license" in n.lower() or "copying" in n.lower()][:400],"nested":[n for n in names if n.endswith((".tar.gz",".tar.xz",".tgz"))][:100]}),flush=True)
+                  except Exception as exc:
+                      print("SOURCE_ERROR",s["name"],str(exc),flush=True)
+              for u in ["https://code.qt.io/cgit/qt/qtdeclarative.git/commit/?id=c0200bd5","https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt6_6121/Updates.xml"]:
+                  try:
+                      with get(u) as response: data=response.read(5000000)
+                      print("QT_LOOKUP",u,len(data),data[:4000].decode("utf-8","replace"),flush=True)
+                  except Exception as exc: print("QT_LOOKUP_ERROR",u,str(exc),flush=True)
+          
