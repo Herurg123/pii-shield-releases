@@ -1,0 +1,305 @@
+name: Диагностика открытого GUI с обновлённым профилем
+on:
+  push:
+    branches: [test/windows-rc5-remediation-gui-diagnostic]
+    paths: ['.github/workflows/windows-rc5-remediation-gui-diagnostic.yml']
+permissions: {}
+concurrency:
+  group: windows-rc5-remediation-gui-diagnostic
+  cancel-in-progress: false
+jobs:
+  diagnostic:
+    if: github.repository == 'Herurg123/pii-shield-releases' && github.event.repository.private == false && github.ref == 'refs/heads/test/windows-rc5-remediation-gui-diagnostic'
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: Диагностика регрессий за пределами известной ошибки импорта
+        shell: python
+        env:
+          PYTHONUTF8: '1'
+          PYTHONIOENCODING: utf-8
+        run: |
+          """Побайтовая проверка wheel и инвентаризация лицензий без установки."""
+          import email.parser
+          import email.policy
+          import hashlib
+          import json
+          import os
+          import platform
+          import re
+          import struct
+          import sys
+          import tempfile
+          import urllib.parse
+          import urllib.request
+          import zipfile
+          from pathlib import Path, PurePosixPath
+          from pip._vendor.packaging.utils import canonicalize_name, parse_wheel_filename
+          from pip._vendor.packaging.version import Version
+          from pip._vendor.packaging.tags import sys_tags
+          
+          ROWS = [{"bytes":21228,"filename":"altgraph-0.17.5-py2.py3-none-any.whl","groups":["build"],"name":"altgraph","sha256":"f3a22400bce1b0c701683820ac4f3b159cd301acab067c51c653e06961600597","version":"0.17.5"},{"bytes":107721,"filename":"beautifulsoup4-4.14.3-py3-none-any.whl","groups":["runtime"],"name":"beautifulsoup4","sha256":"0918bfe44902e6ad8d57732ba310582e98da931428d231a5ecb9e7c703a735bb","version":"4.14.3"},{"bytes":185919,"filename":"cffi-2.1.1-cp312-cp312-win_amd64.whl","groups":["runtime"],"name":"cffi","sha256":"f53e442b08449d42821fa4a4fba000095af9f62742a500f978a9f557ec44339a","version":"2.1.1"},{"bytes":207486,"filename":"charset_normalizer-3.5.2-cp312-cp312-win_amd64.whl","groups":["runtime"],"name":"charset-normalizer","sha256":"780fbe7cab297b81dad9fb8dc5eb003c0468ffb0d9e5f65068c53a34661a96bc","version":"3.5.2"},{"bytes":25335,"filename":"colorama-0.4.6-py2.py3-none-any.whl","groups":["test"],"name":"colorama","sha256":"4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6","version":"0.4.6"},{"bytes":3968981,"filename":"cryptography-51.0.1-cp311-abi3-win_amd64.whl","groups":["runtime"],"name":"cryptography","sha256":"4cff43c6fde29acf0466adca952a9be5832e08fc4486d2e2bc500578b15c4854","version":"51.0.1"},{"bytes":18059,"filename":"et_xmlfile-2.0.0-py3-none-any.whl","groups":["runtime"],"name":"et-xmlfile","sha256":"7a91720bc756843502c3b7504c77b8fe44217c85c537d85037f0f536151b2caa","version":"2.0.0"},{"bytes":7552,"filename":"iniconfig-2.3.1-py3-none-any.whl","groups":["test"],"name":"iniconfig","sha256":"9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7","version":"2.3.1"},{"bytes":4067467,"filename":"lxml-6.2.1-cp312-cp312-win_amd64.whl","groups":["runtime"],"name":"lxml","sha256":"104de12ae0c6fae326225dd5f4b04e73226378acab0e4656b151515a7ab8fff7","version":"6.2.1"},{"bytes":96951,"filename":"markdown_it_py-4.3.0-py3-none-any.whl","groups":["runtime"],"name":"markdown-it-py","sha256":"7aa1511a46c39138de78d9eba92ce47e63124d8003fc98b3a351909e04239efa","version":"4.3.0"},{"bytes":15724,"filename":"markdownify-1.2.2-py3-none-any.whl","groups":["runtime"],"name":"markdownify","sha256":"3f02d3cc52714084d6e589f70397b6fc9f2f3a8531481bf35e8cc39f975e186a","version":"1.2.2"},{"bytes":9979,"filename":"mdurl-0.1.2-py3-none-any.whl","groups":["runtime"],"name":"mdurl","sha256":"84008a41e51615a49fc9966191ff91509e3c40b939176e643fd50a5c2196b8f8","version":"0.1.2"},{"bytes":250910,"filename":"openpyxl-3.1.5-py2.py3-none-any.whl","groups":["runtime"],"name":"openpyxl","sha256":"5282c12b107bffeef825f4617dc029afaf41d0ea60823bbb665ef3079dc79de2","version":"3.1.5"},{"bytes":140049,"filename":"packaging-26.4-py3-none-any.whl","groups":["build","test"],"name":"packaging","sha256":"81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2","version":"26.4"},{"bytes":74766,"filename":"pefile-2024.8.26-py3-none-any.whl","groups":["build"],"name":"pefile","sha256":"76f8b485dcd3b1bb8166f1128d395fa3d87af26360c2358fb75b80019b957c6f","version":"2024.8.26"},{"bytes":27082,"filename":"pluggy-1.7.0-py3-none-any.whl","groups":["test"],"name":"pluggy","sha256":"7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec","version":"1.7.0"},{"bytes":62600,"filename":"pycparser-3.12-py3-none-any.whl","groups":["runtime"],"name":"pycparser","sha256":"a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e","version":"3.12"},{"bytes":1250147,"filename":"pygments-2.21.0-py3-none-any.whl","groups":["runtime","test"],"name":"pygments","sha256":"2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9","version":"2.21.0"},{"bytes":1454907,"filename":"pyinstaller-6.22.3-py3-none-win_amd64.whl","groups":["build"],"name":"pyinstaller","sha256":"500bd58c7bf7e584a8435adccbd763a0b918d5c12b08d74ff50fd79b2915458b","version":"6.22.3"},{"bytes":463652,"filename":"pyinstaller_hooks_contrib-2026.10-py3-none-any.whl","groups":["build"],"name":"pyinstaller-hooks-contrib","sha256":"dfc3cde20a7ce6c92e803016e66eed4b7050467e2c5f886a3745d89b258c6d6d","version":"2026.10"},{"bytes":19826532,"filename":"pymupdf-1.28.2-cp310-abi3-win_amd64.whl","groups":["runtime"],"name":"pymupdf","sha256":"ebd244918798502d7b4504c90410d1711a4d7675a32584ca30f1bab419ecbffe","version":"1.28.2"},{"bytes":3641,"filename":"pyside6-6.12.1-cp310-abi3-win_amd64.whl","groups":["runtime"],"name":"pyside6","sha256":"16e83d63c1d859e028c0073459119afeed041fd37d6d3bd04915460e1bdfedc6","version":"6.12.1"},{"bytes":40544147,"filename":"pyside6_addons-6.12.1-cp310-abi3-win_amd64.whl","groups":["runtime"],"name":"pyside6-addons","sha256":"14c5264550e47d0a0647cee989bb1568021c37c8cec976c39a492a14e9ca2bb7","version":"6.12.1"},{"bytes":81906382,"filename":"pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl","groups":["runtime"],"name":"pyside6-essentials","sha256":"b5b31abbf2d5c64e8b756d81b198744ef62b0a3c47f0e33ca87523fdd369a9ea","version":"6.12.1"},{"bytes":2988697,"filename":"pyside6_pdf-6.12.1.140-cp310-abi3-win_amd64.whl","groups":["runtime"],"name":"pyside6-pdf","sha256":"e52e2bdac52639e09ad5067ef7b1e91f3a1dc992107658e1f500ff2b35bd4f75","version":"6.12.1.140"},{"bytes":131976157,"filename":"pyside6_webengine-6.12.1.140-cp310-abi3-win_amd64.whl","groups":["runtime"],"name":"pyside6-webengine","sha256":"53e48784eb270d75e2f6551bcb7285a9774f2a645c75d9be1f001d45caea65b6","version":"6.12.1.140"},{"bytes":411776,"filename":"pytest-9.2.0-py3-none-any.whl","groups":["test"],"name":"pytest","sha256":"07acdcf88ec174f907dc01af70bf52d49b014bbab03faeeade31c96b18c2e588","version":"9.2.0"},{"bytes":252987,"filename":"python_docx-1.2.0-py3-none-any.whl","groups":["runtime"],"name":"python-docx","sha256":"3fd478f3250fbbbfd3b94fe1e985955737c145627498896a8a6bf81f4baf66c7","version":"1.2.0"},{"bytes":30756,"filename":"pywin32_ctypes-0.2.3-py3-none-any.whl","groups":["build"],"name":"pywin32-ctypes","sha256":"8a1513379d709975552d202d942d9837758905c8d01eb82b8bcc30918929e7b8","version":"0.2.3"},{"bytes":310654,"filename":"rich-15.0.0-py3-none-any.whl","groups":["runtime"],"name":"rich","sha256":"33bd4ef74232fb73fe9279a257718407f169c09b78a87ad3d296f548e27de0bb","version":"15.0.0"},{"bytes":876263,"filename":"setuptools-84.2.1-py3-none-any.whl","groups":["build"],"name":"setuptools","sha256":"ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2","version":"84.2.1"},{"bytes":1284082,"filename":"shiboken6-6.12.1-cp310-abi3-win_amd64.whl","groups":["runtime"],"name":"shiboken6","sha256":"2f1946526681a6b18c5cb9bc3dd40c30d1eb1e074d5ae092ab05ecdd9b50b8ff","version":"6.12.1"},{"bytes":11050,"filename":"six-1.17.0-py2.py3-none-any.whl","groups":["runtime"],"name":"six","sha256":"4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274","version":"1.17.0"},{"bytes":62119,"filename":"soupsieve-4.1.4-py3-none-any.whl","groups":["runtime"],"name":"soupsieve","sha256":"03bbb16915c1e13a4746fdc84a97e5999888aae3208516604d7bfc786aba0aef","version":"4.1.4"},{"bytes":45571,"filename":"typing_extensions-4.16.0-py3-none-any.whl","groups":["runtime"],"name":"typing-extensions","sha256":"481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8","version":"4.16.0"},{"bytes":33320,"filename":"wheel-0.48.0-py3-none-any.whl","groups":["build"],"name":"wheel","sha256":"3217dcc807155e45db462d7ef2431f5ddda0d7273b700d05a67b271ceb1287ab","version":"0.48.0"}]
+          HEX = re.compile(r"[0-9a-f]{64}\Z")
+          LIMIT = 4*1024*1024
+          
+          def need(ok, reason):
+              if not ok:
+                  raise ValueError(reason)
+          
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  raise ValueError("Неожиданная переадресация")
+          
+          def request(url):
+              parsed=urllib.parse.urlsplit(url)
+              need(parsed.scheme=="https" and parsed.netloc in ("pypi.org","files.pythonhosted.org") and not parsed.query and not parsed.fragment,"Недопустимый адрес")
+              opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),NoRedirect())
+              reply=opener.open(urllib.request.Request(url,headers={"User-Agent":"PII-Shield-wheel-audit"}),timeout=60)
+              if reply.status!=200 or reply.geturl()!=url:
+                  reply.close()
+                  raise ValueError("Ошибка HTTPS")
+              return reply
+          
+          def download(row, dest):
+              name, version, fn, digest, size=(row[k] for k in ("name","version","filename","sha256","bytes"))
+              need(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*",name) and str(Version(version))==version and HEX.fullmatch(digest) and type(size) is int and 0<size<=512*1024*1024,"Неверная запись lock")
+              pkg, ver, _, tags=parse_wheel_filename(fn)
+              need(pkg==name and ver==Version(version) and bool(tags & set(sys_tags())),"Несовместимый wheel")
+              with request(f"https://pypi.org/pypi/{name}/{version}/json") as reply:
+                  raw=reply.read(8*1024*1024+1)
+              need(len(raw)<=8*1024*1024,"Слишком большой ответ")
+              data=json.loads(raw)
+              need(canonicalize_name(data["info"]["name"])==name and Version(data["info"]["version"])==Version(version),"Неверные метаданные")
+              hits=[x for x in data["urls"] if x.get("filename")==fn and x.get("size")==size and x.get("packagetype")=="bdist_wheel" and x.get("yanked") is False and x.get("digests",{}).get("sha256")==digest]
+              need(len(hits)==1,"Изменились метаданные wheel")
+              url=hits[0]["url"]
+              need(urllib.parse.urlsplit(url).netloc=="files.pythonhosted.org" and urllib.parse.unquote(urllib.parse.urlsplit(url).path.rsplit("/",1)[-1])==fn,"Неверный источник файла")
+              h=hashlib.sha256(); count=0
+              with request(url) as reply, dest.open("xb") as f:
+                  while chunk:=reply.read(1024*1024):
+                      count+=len(chunk)
+                      need(count<=size,"Лишние байты")
+                      h.update(chunk); f.write(chunk)
+              need(count==size and h.hexdigest()==digest,"Неверные байты wheel")
+          
+          def small(z, info):
+              need(0<=info.file_size<=LIMIT,"Слишком большой файл метаданных или лицензии")
+              with z.open(info) as f:
+                  raw=f.read(LIMIT+1)
+              need(len(raw)==info.file_size,"Неверный размер файла")
+              return raw
+          
+          def inspect(row, dest):
+              with zipfile.ZipFile(dest) as z:
+                  infos=z.infolist()
+                  need(0<len(infos)<=100000 and sum(x.file_size for x in infos)<=4*1024**3,"Неприемлемый состав ZIP")
+                  names=[x.filename for x in infos]
+                  need(len(set(names))==len(names),"Дубли в wheel")
+                  for p in names:
+                      parts=PurePosixPath(p).parts
+                      need(p and not p.startswith("/") and "\\" not in p and not any(x in (".","..") or ":" in x for x in parts),"Небезопасный путь")
+                  mets=[x for x in infos if x.filename.count("/")==1 and x.filename.endswith(".dist-info/METADATA")]
+                  need(len(mets)==1,"Неоднозначные метаданные")
+                  prefix=mets[0].filename.rsplit("/",1)[0]+"/"
+                  msg=email.parser.BytesParser(policy=email.policy.default).parsebytes(small(z,mets[0]))
+                  need(canonicalize_name(str(msg["Name"]))==row["name"] and Version(str(msg["Version"]))==Version(row["version"]),"Неверное имя/версия в wheel")
+                  licenses=[]
+                  declared=[str(x) for x in msg.get_all("License-File",[])]
+                  for x in infos:
+                      if x.is_dir():
+                          continue
+                      p=x.filename
+                      base=PurePosixPath(p).name.casefold()
+                      if p.startswith(prefix+"licenses/") or p in {prefix+x for x in declared} or base.startswith(("license","licence","copying","notice","copyright","third_party","third-party","thirdparty")):
+                          raw=small(z,x)
+                          licenses.append({"path":p,"bytes":len(raw),"sha256":hashlib.sha256(raw).hexdigest()})
+                  declared=[str(x) for x in msg.get_all("License-File",[])]
+                  missing=[x for x in declared if not any(y["path"] in (prefix+"licenses/"+x,prefix+x) for y in licenses)]
+                  classifiers=[str(x) for x in msg.get_all("Classifier",[]) if str(x).startswith("License ::")]
+                  expression=str(msg.get("License-Expression",""))
+                  legacy=str(msg.get("License",""))
+                  if len(legacy)>300:
+                      legacy="LONG_LEGACY_LICENSE_FIELD"
+                  return {"name":row["name"],"version":row["version"],"filename":row["filename"],"sha256":row["sha256"],"bytes":row["bytes"],"groups":row["groups"],"license_expression":expression,"license_field":legacy,"license_classifiers":classifiers,"declared_license_files":declared,"missing_declared_license_files":missing,"license_files":licenses,"files":len([x for x in infos if not x.is_dir()]),"native_files":sum(x.filename.lower().endswith((".dll",".pyd",".exe")) for x in infos),"qt_modules":sorted({PurePosixPath(x.filename).name for x in infos if re.search(r"(?i)(qt6(?:webengine|pdf|virtualkeyboard)[^/]*\.dll|qtwebengineprocess\.exe)$",x.filename)})}
+          
+          
+          import base64
+          import csv
+          import io
+          import subprocess
+          import tarfile
+          import tomllib
+          import venv
+          from pip._vendor.packaging.markers import default_environment
+          from pip._vendor.packaging.requirements import Requirement
+          
+          SOURCES = {
+              "desktop": ("393193fb68ff4d5700f34f168c22c7920038dd9c678b4013b04b15e7238b733d","a4f7cbe026a5f7c06ee9b0d1ab56a2d310f3b3b1fa7cfb1e17647c6374512103",201,2100924),
+          }
+          INCOMPLETE=[]
+          
+          def run(label, cmd, cwd, env, timeout=600, capture=True):
+              print("START",label,flush=True)
+              p=subprocess.run([str(x) for x in cmd],cwd=cwd,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=timeout)
+              out=p.stdout.decode("utf-8",errors="replace")
+              if capture:
+                  print(out[-12000:] if p.returncode else out[-4000:],flush=True)
+              print("END",label,p.returncode,flush=True)
+              need(p.returncode==0,"Ошибка этапа "+label)
+              if label.startswith("pytest:") and re.search(r"\b\d+ skipped\b",out):
+                  INCOMPLETE.append(label)
+              return p.stdout
+          
+          def git_env(root):
+              env={k:v for k,v in os.environ.items() if k.upper() in {"SYSTEMROOT","WINDIR","COMSPEC","PATH","PATHEXT","SYSTEMDRIVE","NUMBER_OF_PROCESSORS","PROCESSOR_ARCHITECTURE","PROCESSOR_IDENTIFIER","OS","PROGRAMFILES","PROGRAMFILES(X86)","PROGRAMDATA","COMMONPROGRAMFILES","COMMONPROGRAMFILES(X86)"}}
+              for name in ("home","tmp","appdata","localappdata","hooks"):
+                  (root/name).mkdir(exist_ok=True)
+              env.update({"HOME":str(root/"home"),"USERPROFILE":str(root/"home"),"APPDATA":str(root/"appdata"),"LOCALAPPDATA":str(root/"localappdata"),"TEMP":str(root/"tmp"),"TMP":str(root/"tmp"),"GIT_CONFIG_NOSYSTEM":"1","GIT_CONFIG_GLOBAL":os.devnull,"GIT_TERMINAL_PROMPT":"0","GCM_INTERACTIVE":"Never","GIT_LFS_SKIP_SMUDGE":"1","PIP_CONFIG_FILE":os.devnull,"PYTHONUTF8":"1","PYTHONIOENCODING":"utf-8","QT_QPA_PLATFORM":"offscreen","PYTEST_DISABLE_PLUGIN_AUTOLOAD":"1"})
+              return env
+          
+          def clone(role, root, env):
+              sha,tree,count,size=SOURCES[role]
+              dest=root/role
+              url="https://github.com/Herurg123/pii-shield-"+role+".git"
+              git=["git","-c","credential.helper=","-c","core.autocrlf=false","-c","core.hooksPath="+str(root/"hooks"),"-c","protocol.file.allow=never"]
+              run("clone:"+role,[*git,"clone","--no-checkout","--depth","1","--single-branch","--branch","main",url,dest],root,env,timeout=180)
+              def g(*args):
+                  return run("git:"+role,[*git,"-C",dest,*args],root,env,capture=False)
+              need(g("rev-parse","HEAD").decode("ascii").strip()==sha and g("rev-parse","HEAD^{tree}").decode("ascii").strip()==tree and g("rev-parse","--show-object-format").decode("ascii").strip()=="sha256","Неверный снимок Git")
+              g("checkout","--detach",sha)
+              entries=g("ls-files","--stage","-z").split(b"\0")
+              total=0; seen=set()
+              for entry in entries:
+                  if not entry:
+                      continue
+                  meta, rawpath=entry.split(b"\t",1)
+                  mode,oid,stage=meta.decode("ascii").split()
+                  path=rawpath.decode("utf-8")
+                  need(mode=="100644" and stage=="0" and HEX.fullmatch(oid) and path.casefold() not in seen and not any(x in (".","..",".git","") or ":" in x or "\\" in x for x in path.split("/")),"Недопустимый файл")
+                  seen.add(path.casefold())
+                  full=dest.joinpath(*path.split("/"))
+                  need(full.is_file() and not full.is_symlink() and full.resolve().is_relative_to(dest.resolve()),"Необычный тип файла")
+                  raw=full.read_bytes()
+                  total+=len(raw)
+                  digest=hashlib.sha256(b"blob "+str(len(raw)).encode("ascii")+b"\0"+raw).hexdigest()
+                  need(digest==oid,"Байты checkout отличаются от Git")
+              need(len(seen)==count and total==size,"Неверный состав checkout")
+              need(not g("status","--porcelain","--untracked-files=all").strip(),"Checkout не чист")
+              print("SOURCE_BYTES_PASS",role,count,total,flush=True)
+              return dest
+          
+          def requirements_map(wheelhouse):
+              result={}
+              for row in ROWS:
+                  with zipfile.ZipFile(wheelhouse/row["filename"]) as z:
+                      metas=[x for x in z.infolist() if x.filename.count("/")==1 and x.filename.endswith(".dist-info/METADATA")]
+                      need(len(metas)==1,"Нет METADATA")
+                      msg=email.parser.BytesParser(policy=email.policy.default).parsebytes(small(z,metas[0]))
+                      result[row["name"]]={**row,"requires":[str(x) for x in msg.get_all("Requires-Dist",[])]}
+              return result
+          
+          def closure(mapping, roots):
+              pending=[Requirement(x) for x in roots]; active={}; env=default_environment()
+              while pending:
+                  req=pending.pop()
+                  if req.marker and not req.marker.evaluate({**env,"extra":""}):
+                      continue
+                  name=canonicalize_name(req.name)
+                  need(not req.url and name in mapping and req.specifier.contains(mapping[name]["version"],prereleases=True),"Зависимость не входит в lock")
+                  extras={canonicalize_name(x) for x in req.extras}|{""}
+                  prior=active.get(name,set()); new=extras-prior
+                  if not new:
+                      continue
+                  active[name]=prior|extras
+                  for line in mapping[name]["requires"]:
+                      dep=Requirement(line)
+                      if dep.marker is None or any(dep.marker.evaluate({**env,"extra":x}) for x in new):
+                          # Условие уже проверено для extras родительского пакета.
+                          dep.marker=None
+                          pending.append(dep)
+              return sorted(active)
+          
+          def env_install(label, root, wheelhouse, mapping, names, env):
+              target=root/label
+              run("venv:"+label,[sys.executable,"-m","venv",target],root,env)
+              py=target/"Scripts"/"python.exe"
+              req=root/(label+".txt")
+              req.write_text("".join(f"{n}=={mapping[n]['version']} --hash=sha256:{mapping[n]['sha256']}\n" for n in names),encoding="ascii")
+              run("install:"+label,[py,"-m","pip","--isolated","--disable-pip-version-check","--no-cache-dir","--no-input","install","--no-index","--find-links",wheelhouse,"--require-hashes","--no-deps","-r",req],root,env,timeout=900)
+              run("pip-check:"+label,[py,"-m","pip","check"],root,env)
+              raw=run("pip-list:"+label,[py,"-m","pip","list","--format=json"],root,env,capture=False)
+              actual={canonicalize_name(x["name"]):x["version"] for x in json.loads(raw)}
+              need(set(actual)-{"pip"}==set(names) and all(Version(actual[n])==Version(mapping[n]["version"]) for n in names),"Установленный состав не равен lock")
+              print("INSTALLED_LOCK_PASS",label,len(names),flush=True)
+              return py
+          
+          def diagnostic(root,src,wheelhouse,mapping,env):
+              # Не устанавливаем прежний Desktop с устаревшими пинами.
+              # Читаем исключительно проверенные открытые исходники; не изменяем файлы.
+              py=env_install("gui-diagnostic",root,wheelhouse,mapping,sorted(mapping),env)
+              env={**env,"PYTHONPATH":str(src/"src")}
+              run("diagnostic-import-path",[py,"-c","import pathlib,pii_shield,pii_shield_windows; p=pathlib.Path(pii_shield.__file__).resolve(); assert p.is_relative_to(pathlib.Path.cwd()/'src'); print('SOURCE_IMPORT_PATH_PASS')"],src,env)
+              for path in ("scripts/check_tracked_safety.py","scripts/verify_engine_snapshot.py","tests/engine28/samples/make_samples.py"):
+                  run("desktop:"+path,[py,path],src,env)
+              regression=json.loads((src/"docs/ENGINE_SNAPSHOT.json").read_text(encoding="utf-8"))["regression"]
+              tests=[v for k,v in regression.items() if not re.search(r"(_git_blob_sha|_sha256|_bytes)$",k) and isinstance(v,str) and re.search(r"(^|/)test_.*\.py$",v)]
+              need(len(tests)==16 and len(set(tests))==16,"Неполный список регрессий")
+              failures=[]
+              for path in tests:
+                  try:
+                      run("pytest:"+path,[py,"-m","pytest","-q","-rs",path],src,env,timeout=600)
+                  except (ValueError,subprocess.TimeoutExpired):
+                      failures.append(path)
+              # Диагностика за пределами известной ошибки импорта: временная прокладка
+              # использует уже опубликованный строгий классификатор. Не исправляет файл,
+              # не подменяет исходный пакет и НЕ является приёмкой нового снимка.
+              shim=r"""import sys,runpy
+          from pii_shield_windows import adapter_identity,engine
+          assert not hasattr(engine,"READABLE_ADAPTERS")
+          class DiagnosticMembership:
+              def __contains__(self,value):
+                  return adapter_identity.is_readable(value)
+          engine.READABLE_ADAPTERS=DiagnosticMembership()
+          assert adapter_identity.CURRENT in engine.READABLE_ADAPTERS
+          assert "unknown-synthetic" not in engine.READABLE_ADAPTERS
+          from pii_shield_windows.ui import MainWindow
+          print("DIAGNOSTIC_MAINWINDOW_IMPORT_PASS; shim only",flush=True)
+          if sys.argv[1]=="pytest":
+              sys.argv=["pytest",*sys.argv[2:]]
+              runpy.run_module("pytest",run_name="__main__")
+          else:
+              path=sys.argv[2]
+              sys.argv=[path]
+              runpy.run_path(path,run_name="__main__")
+          """
+              for label,args,timeout in (
+                  ("pytest:desktop-base-diagnostic",["pytest","-q","-rs","tests/test_core.py","tests/test_gui.py","tests/test_source_preview_identity.py"],600),
+                  ("pytest:desktop-scripts-diagnostic",["pytest","-q","-rs","scripts/test_check_tracked_safety.py","scripts/test_release_payload_gate.py"],600),
+                  ("gui-ci-diagnostic",["run","scripts/run_gui_ci.py"],1800),
+              ):
+                  try:
+                      run(label,[py,"-u","-c",shim,*args],src,env,timeout=timeout)
+                  except (ValueError,subprocess.TimeoutExpired):
+                      failures.append(label)
+              print("DIAGNOSTIC_FAILURES",json.dumps(failures),flush=True)
+              print("DIAGNOSTIC_SKIPS",json.dumps(INCOMPLETE),flush=True)
+              need(not failures and not INCOMPLETE,"Диагностика выявила ошибки или пропуски")
+              print("GUI_DIAGNOSTIC_PASS_NOT_CANDIDATE_APPROVAL",flush=True)
+          
+          def main():
+              need(os.environ.get("RUNNER_OS")=="Windows" and os.environ.get("RUNNER_ARCH")=="X64" and os.environ.get("GITHUB_REPOSITORY")=="Herurg123/pii-shield-releases" and os.environ.get("GITHUB_REF")=="refs/heads/test/windows-rc5-remediation-gui-diagnostic","Неверный исполнитель или ветка")
+              need(sys.version_info[:3]==(3,12,10) and sys.platform=="win32" and struct.calcsize("P")==8 and platform.machine().lower() in ("amd64","x86_64"),"Изменился Python 3.12.10 x64")
+              need(len(ROWS)==36 and len({x["name"] for x in ROWS})==36 and sum(x["bytes"] for x in ROWS)==293020649,"Неверный lock")
+              with tempfile.TemporaryDirectory(prefix="pii-rc5-") as tmp:
+                  root=Path(tmp);env=git_env(root)
+                  srcs={role:clone(role,root,env) for role in SOURCES}
+                  wheelhouse=root/"wheels";wheelhouse.mkdir()
+                  for row in ROWS:
+                      dest=wheelhouse/row["filename"]
+                      download(row,dest)
+                  print("WHEELHOUSE_BYTES_PASS",len(ROWS),sum(x["bytes"] for x in ROWS),flush=True)
+                  mapping=requirements_map(wheelhouse)
+                  diagnostic(root,srcs["desktop"],wheelhouse,mapping,env)
+          
+          if __name__=="__main__":
+              main()
