@@ -1,0 +1,15 @@
+# Сборка кандидата Windows x64
+
+Core 0.1.0rc5: https://github.com/Herurg123/pii-shield-core/tree/c527aef91bb4a379fdd01f3e903f5d198826ae514dfef49fedfddce658f8e4b9
+
+Desktop 0.20.011: https://github.com/Herurg123/pii-shield-desktop/tree/fd50ecf839897ea52db1bd12b2e590589fd3c4034affab3000181c25e12713f5
+
+Python 3.12.16 x64 из python-build-standalone 20261201, SHA-256 67d952ecde2c1e0b8d1ccc2912944e44399a7b6d67e5d23184d63c8ae6e8f4fa. Точный набор wheel и исходных материалов в LICENSES/wheel-inventory.json. Сборка из чистых публичных исходников, PyInstaller 6.22.3 onedir, без UPX и посторонних каталогов PATH. Инвентарь фактического результата в LICENSES/runtime-inventory.json.
+
+Сценарии: https://github.com/Herurg123/pii-shield-releases/tree/test/windows-release-package
+
+Qt/PySide6/Shiboken6 располагаются в заменяемых отдельных DLL/PYD. Изменённые библиотеки должны иметь совместимый ABI и ожидаемые имена. Не ограничиваются права, предоставленные LGPL/GPL. Проверка замены и конкретный соответствующий исходный код обязательны до выпуска.
+
+lxml Windows: точный upstream build https://github.com/lxml/lxml/actions/runs/46260964995/job/141366687176 ; рецепт нативных библиотек https://github.com/lxml/libxml2-win-binaries/tree/09829d8af2e63fff6891c7b9e1627fa53cb921b7 . Возможность пересборки с изменённой libiconv следует подтвердить отдельно.
+
+Кандидат не содержит утверждения, что все условия дистрибуции выполнены.
