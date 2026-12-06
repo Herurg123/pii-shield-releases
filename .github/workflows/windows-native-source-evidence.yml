@@ -1,0 +1,108 @@
+name: Аудит оставшихся нативных источников Windows
+on:
+  push:
+    branches: [test/windows-release-package]
+    paths: ['.github/workflows/windows-native-source-evidence.yml']
+permissions: {}
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Проверить исходные материалы и реестры производителей
+        shell: python
+        run: |
+          import hashlib, json, pathlib, re, tarfile, tempfile, urllib.request, zipfile
+          from urllib.parse import urlparse
+          WHEELS=[
+          ("pymupdf","1.28.2","pymupdf-1.28.2-cp310-abi3-win_amd64.whl",19826532,"ebd244918798502d7b4504c90410d1711a4d7675a32584ca30f1bab419ecbffe"),
+          ("cryptography","51.0.1","cryptography-51.0.1-cp311-abi3-win_amd64.whl",3968981,"4cff43c6fde29acf0466adca952a9be5832e08fc4486d2e2bc500578b15c4854"),
+          ("pyside6-essentials","6.12.1","pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",81906382,"b5b31abbf2d5c64e8b756d81b198744ef62b0a3c47f0e33ca87523fdd369a9ea")]
+          ASSETS=[
+          ("iconv-1.19.win64.msvc-194435230.zip",971757,"d4d1e254ca6cee309661227023d507fef14b6b6b592464ee8f131565984655c4"),
+          ("libxml2-2.11.9.win64.msvc-194435230.zip",3459318,"a9cc45f33cd1c1c6a3dae7d55c160a1a2aead021a27e2df25c8906df61c4a57b"),
+          ("libxslt-1.1.45.win64.msvc-194435230.zip",462132,"7901a51a9468782689684673b9a19767540f927605180db7bcbfdb315cb5c8a9"),
+          ("zlib-1.4.win64.msvc-194435230.zip",212164,"626496cd45ac8c5f70023403d08d97f7f4d7817e7a46d1dcf7055df530fb2aa5")]
+          def emit(label,obj):
+              print(label,json.dumps(obj,ensure_ascii=True,sort_keys=True),flush=True)
+          def get(url):
+              assert urlparse(url).scheme=="https"
+              return urllib.request.urlopen(urllib.request.Request(url,headers={"User-Agent":"PII-Shield-native-source-audit"}),timeout=120)
+          def download(url,dest,size=None,sha=None):
+              h=hashlib.sha256(); n=0
+              with get(url) as r,dest.open("wb") as w:
+                  assert urlparse(r.geturl()).scheme=="https"
+                  while b:=r.read(1024*1024):
+                      n+=len(b)
+                      if n>300_000_000: raise ValueError("archive size cap")
+                      h.update(b); w.write(b)
+              if size is not None and (size!=n or sha!=h.hexdigest()): raise ValueError("pinned size/hash mismatch")
+              emit("NATIVE_INPUT",{"name":dest.name,"url":url,"bytes":n,"sha256":h.hexdigest(),"pinned":size is not None})
+          def license_name(name):
+              return bool(re.match(r"(?i)^(copying|licen[cs]e|notice|copyright|authors)([._-].*)?$",pathlib.PurePosixPath(name).name))
+          def evidence(owner,name,data):
+              emit("NATIVE_MATERIAL",{"owner":owner,"path":name,"bytes":len(data),"sha256":hashlib.sha256(data).hexdigest()})
+          def zip_audit(z,owner):
+              for item in z.infolist():
+                  if not item.is_dir() and item.file_size<1_000_000 and license_name(item.filename):
+                      evidence(owner,item.filename,z.read(item))
+          def walk(obj):
+              if isinstance(obj,dict):
+                  yield obj
+                  for v in obj.values(): yield from walk(v)
+              elif isinstance(obj,list):
+                  for v in obj: yield from walk(v)
+          errors=[]
+          with tempfile.TemporaryDirectory() as td:
+              root=pathlib.Path(td)
+              for name,version,filename,size,sha in WHEELS:
+                  try:
+                      with get(f"https://pypi.org/pypi/{name}/{version}/json") as r: metadata=json.load(r)
+                      matches=[x for x in metadata["urls"] if x["filename"]==filename and x["digests"]["sha256"]==sha and x["size"]==size]
+                      if len(matches)!=1: raise ValueError("wheel metadata mismatch")
+                      f=root/filename; download(matches[0]["url"],f,size,sha)
+                      with zipfile.ZipFile(f) as z:
+                          zip_audit(z,name)
+                          for i in z.infolist():
+                              if i.file_size>5_000_000 or i.is_dir(): continue
+                              lower=i.filename.lower()
+                              if name=="pymupdf" and ("build" in lower or "version" in lower or "git" in lower) and lower.endswith((".py",".txt",".json")):
+                                  data=z.read(i); evidence(name,i.filename,data)
+                                  lines=[l for l in data.decode("utf-8","replace").splitlines() if re.search(r"mupdf|git|version|commit",l,re.I)]
+                                  emit("MUPDF_BUILD_METADATA",{"path":i.filename,"lines":lines[:80]})
+                              if "/sboms/" in lower and lower.endswith((".cdx.json","cyclonedx.json","/sbom.json")):
+                                  doc=json.loads(z.read(i))
+                                  nodes=[{"name":x.get("name"),"version":x.get("version"),"licenses":x.get("licenses"),"purl":x.get("purl"),"externalReferences":x.get("externalReferences"),"properties":x.get("properties")} for x in walk(doc) if isinstance(x.get("name"),str) and ("version" in x or "licenses" in x) and (name=="cryptography" or re.search(r"mesa|llvm|opengl|qtbase|qtimageformats|qtsvg|qttools|qttranslations",x["name"],re.I))]
+                                  emit("NATIVE_SBOM_COMPONENTS",{"owner":name,"path":i.filename,"components":nodes})
+                  except Exception as exc:
+                      errors.append(name); emit("NATIVE_ERROR",{"name":name,"error":str(exc)})
+              for filename,size,sha in ASSETS:
+                  try:
+                      f=root/filename; download("https://github.com/lxml/libxml2-win-binaries/releases/download/2026.11.23/"+filename,f,size,sha)
+                      with zipfile.ZipFile(f) as z:
+                          zip_audit(z,filename)
+                          emit("LXML_NATIVE_ARCHIVE",{"name":filename,"members":len(z.infolist()),"libs":[i.filename for i in z.infolist() if i.filename.lower().endswith((".lib",".dll",".a"))]})
+                  except Exception as exc:
+                      errors.append(filename); emit("NATIVE_ERROR",{"name":filename,"error":str(exc)})
+              try:
+                  f=root/"mupdf-1.28.2-source.tar.gz"
+                  download("https://mupdf.com/downloads/archive/mupdf-1.28.2-source.tar.gz",f)
+                  count=0; third=set(); licenses=0; versions=[]
+                  with tarfile.open(f,"r:gz") as t:
+                      for m in t:
+                          count+=1
+                          parts=pathlib.PurePosixPath(m.name).parts
+                          if "thirdparty" in parts:
+                              n=parts.index("thirdparty")
+                              if len(parts)>n+1: third.add(parts[n+1])
+                          if m.isfile() and m.size<1_000_000 and (license_name(m.name) or m.name.endswith("/include/mupdf/fitz/version.h")):
+                              data=t.extractfile(m).read()
+                              evidence("mupdf",m.name,data)
+                              if license_name(m.name): licenses+=1
+                              else: versions.append(data.decode("utf-8","replace"))
+                  if not licenses or not third or not any('1.28.2' in v for v in versions): raise ValueError("missing version/license/vendor evidence")
+                  emit("MUPDF_SOURCE_DISCOVERY",{"members":count,"thirdparty":sorted(third),"license_files":licenses,"version_headers":versions,"status":"observed hash; upstream build correspondence still requires review"})
+              except Exception as exc:
+                  errors.append("mupdf-source"); emit("NATIVE_ERROR",{"name":"mupdf-source","error":str(exc)})
+          emit("NATIVE_DISCOVERY_RESULT",{"errors":errors,"release_approved":False})
+          if errors: raise SystemExit(1)
