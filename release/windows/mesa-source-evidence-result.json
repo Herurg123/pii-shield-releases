@@ -1,0 +1,188 @@
+{
+  "run": 47700859152,
+  "job": 146244362049,
+  "release_approved": false,
+  "records": [
+    {
+      "kind": "MESA_INPUT",
+      "data": {
+        "url": "https://download.qt.io/development_releases/prebuilt/llvmpipe/windows/opengl32sw-64-mesa_11_2_2-signed_sha256.7z",
+        "sha256": "c61f801c1760aa24b02c7a8354323cddf368b86f8f5c34b50b3b224f7d728afd",
+        "bytes": 5023568,
+        "hash_pinned": true
+      }
+    },
+    {
+      "kind": "MESA_DLL_COMPARE",
+      "data": {
+        "archive": "opengl32sw-64-mesa_11_2_2-signed_sha256.7z",
+        "member": "opengl32sw.dll",
+        "bytes": 20639888,
+        "sha256": "b04de4541863bc7d8879040a78889c4849c1b1da2784c4630f734c146c2998ce",
+        "match": false
+      }
+    },
+    {
+      "kind": "MESA_INPUT",
+      "data": {
+        "url": "https://download.qt.io/development_releases/prebuilt/llvmpipe/windows/opengl32sw-64-mesa_11_2_2-signed.7z",
+        "sha256": "e2927d195699ef03685f38a64009b4c791d85f066a7d0ca580540eacb5b50a3d",
+        "bytes": 5017569,
+        "hash_pinned": false
+      }
+    },
+    {
+      "kind": "MESA_DLL_COMPARE",
+      "data": {
+        "archive": "opengl32sw-64-mesa_11_2_2-signed.7z",
+        "member": "opengl32sw.dll",
+        "bytes": 20633208,
+        "sha256": "bca15d37fdd6dcec34a01459f7710a572b9eb7f6f8b5d382a8d66c65d65b16d5",
+        "match": false
+      }
+    },
+    {
+      "kind": "MESA_INPUT",
+      "data": {
+        "url": "https://download.qt.io/development_releases/prebuilt/llvmpipe/windows/opengl32sw-64-mesa_11_2_2.7z",
+        "sha256": "142a74bfbe7d2b1bf633925f130b29eb10ffa9fb87cc1bbd05ee2624ee81d261",
+        "bytes": 5013770,
+        "hash_pinned": false
+      }
+    },
+    {
+      "kind": "MESA_DLL_COMPARE",
+      "data": {
+        "archive": "opengl32sw-64-mesa_11_2_2.7z",
+        "member": "opengl32sw.dll",
+        "bytes": 20627456,
+        "sha256": "d303dd60bbf11418063f4bb72292e481ca1e88d84915fbd049a21666b92c0ee0",
+        "match": false
+      }
+    },
+    {
+      "kind": "MESA_INPUT",
+      "data": {
+        "url": "https://archive.mesa3d.org/older-versions/11.x/11.2.2/mesa-11.2.2.tar.xz",
+        "sha256": "40e148812388ec7c6d7b6657d5a16e2e8dabba8b97ddfceea5197947647bdfb4",
+        "bytes": 7860932,
+        "hash_pinned": true
+      }
+    },
+    {
+      "kind": "MESA_LICENSE",
+      "data": {
+        "archive": "mesa-11.2.2.tar.xz",
+        "member": "mesa-11.2.2/docs/COPYING",
+        "bytes": 25493,
+        "sha256": "e8800bd573e8f844a5b87cf43cc4d55767314b4e95a6092cf26ce9c6ed00b877"
+      }
+    },
+    {
+      "kind": "MESA_LICENSE",
+      "data": {
+        "archive": "mesa-11.2.2.tar.xz",
+        "member": "mesa-11.2.2/docs/license.html",
+        "bytes": 3763,
+        "sha256": "288ddfae338be168ef2492c21de42ee2f5c8ebc5a734b4e58b37007141bc2d6d"
+      }
+    },
+    {
+      "kind": "MESA_LICENSE",
+      "data": {
+        "archive": "mesa-11.2.2.tar.xz",
+        "member": "mesa-11.2.2/src/mapi/glapi/gen/license.py",
+        "bytes": 2303,
+        "sha256": "9f11bc368fa08ad8a0fed990e5d54235425e4d1908625a4b06e860bb9aa1352a"
+      }
+    },
+    {
+      "kind": "MESA_INPUT",
+      "data": {
+        "url": "https://releases.llvm.org/3.6.2/llvm-3.6.2.src.tar.xz",
+        "sha256": "f60dc158bfda6822de167e87275848969f0558b3134892ff54fced87e4667b94",
+        "bytes": 12802380,
+        "hash_pinned": false
+      }
+    },
+    {
+      "kind": "MESA_LICENSE",
+      "data": {
+        "archive": "llvm-3.6.2.src.tar.xz",
+        "member": "llvm-3.6.2.src/LICENSE.TXT",
+        "bytes": 3281,
+        "sha256": "e3bc36440fc927c62d5cc24efeefe225a14d4e34ffeb0c92e430625cce9ee444"
+      }
+    },
+    {
+      "kind": "MESA_LICENSE_ROOT",
+      "data": {
+        "archive": "llvm-3.6.2.src.tar.xz",
+        "member": "llvm-3.6.2.src/LICENSE.TXT",
+        "base64": "PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09CkxMVk0gUmVsZWFzZSBMaWNlbnNlCj09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PQpVbml2ZXJzaXR5IG9mIElsbGlub2lzL05DU0EKT3BlbiBTb3VyY2UgTGljZW5zZQoKQ29weXJpZ2h0IChjKSAyMDAzLTIwMTQgVW5pdmVyc2l0eSBvZiBJbGxpbm9pcyBhdCBVcmJhbmEtQ2hhbXBhaWduLgpBbGwgcmlnaHRzIHJlc2VydmVkLgoKRGV2ZWxvcGVkIGJ5OgoKICAgIExMVk0gVGVhbQoKICAgIFVuaXZlcnNpdHkgb2YgSWxsaW5vaXMgYXQgVXJiYW5hLUNoYW1wYWlnbgoKICAgIGh0dHA6Ly9sbHZtLm9yZwoKUGVybWlzc2lvbiBpcyBoZXJlYnkgZ3JhbnRlZCwgZnJlZSBvZiBjaGFyZ2UsIHRvIGFueSBwZXJzb24gb2J0YWluaW5nIGEgY29weSBvZgp0aGlzIHNvZnR3YXJlIGFuZCBhc3NvY2lhdGVkIGRvY3VtZW50YXRpb24gZmlsZXMgKHRoZSAiU29mdHdhcmUiKSwgdG8gZGVhbCB3aXRoCnRoZSBTb2Z0d2FyZSB3aXRob3V0IHJlc3RyaWN0aW9uLCBpbmNsdWRpbmcgd2l0aG91dCBsaW1pdGF0aW9uIHRoZSByaWdodHMgdG8KdXNlLCBjb3B5LCBtb2RpZnksIG1lcmdlLCBwdWJsaXNoLCBkaXN0cmlidXRlLCBzdWJsaWNlbnNlLCBhbmQvb3Igc2VsbCBjb3BpZXMKb2YgdGhlIFNvZnR3YXJlLCBhbmQgdG8gcGVybWl0IHBlcnNvbnMgdG8gd2hvbSB0aGUgU29mdHdhcmUgaXMgZnVybmlzaGVkIHRvIGRvCnNvLCBzdWJqZWN0IHRvIHRoZSBmb2xsb3dpbmcgY29uZGl0aW9uczoKCiAgICAqIFJlZGlzdHJpYnV0aW9ucyBvZiBzb3VyY2UgY29kZSBtdXN0IHJldGFpbiB0aGUgYWJvdmUgY29weXJpZ2h0IG5vdGljZSwKICAgICAgdGhpcyBsaXN0IG9mIGNvbmRpdGlvbnMgYW5kIHRoZSBmb2xsb3dpbmcgZGlzY2xhaW1lcnMuCgogICAgKiBSZWRpc3RyaWJ1dGlvbnMgaW4gYmluYXJ5IGZvcm0gbXVzdCByZXByb2R1Y2UgdGhlIGFib3ZlIGNvcHlyaWdodCBub3RpY2UsCiAgICAgIHRoaXMgbGlzdCBvZiBjb25kaXRpb25zIGFuZCB0aGUgZm9sbG93aW5nIGRpc2NsYWltZXJzIGluIHRoZQogICAgICBkb2N1bWVudGF0aW9uIGFuZC9vciBvdGhlciBtYXRlcmlhbHMgcHJvdmlkZWQgd2l0aCB0aGUgZGlzdHJpYnV0aW9uLgoKICAgICogTmVpdGhlciB0aGUgbmFtZXMgb2YgdGhlIExMVk0gVGVhbSwgVW5pdmVyc2l0eSBvZiBJbGxpbm9pcyBhdAogICAgICBVcmJhbmEtQ2hhbXBhaWduLCBub3IgdGhlIG5hbWVzIG9mIGl0cyBjb250cmlidXRvcnMgbWF5IGJlIHVzZWQgdG8KICAgICAgZW5kb3JzZSBvciBwcm9tb3RlIHByb2R1Y3RzIGRlcml2ZWQgZnJvbSB0aGlzIFNvZnR3YXJlIHdpdGhvdXQgc3BlY2lmaWMKICAgICAgcHJpb3Igd3JpdHRlbiBwZXJtaXNzaW9uLgoKVEhFIFNPRlRXQVJFIElTIFBST1ZJREVEICJBUyBJUyIsIFdJVEhPVVQgV0FSUkFOVFkgT0YgQU5ZIEtJTkQsIEVYUFJFU1MgT1IKSU1QTElFRCwgSU5DTFVESU5HIEJVVCBOT1QgTElNSVRFRCBUTyBUSEUgV0FSUkFOVElFUyBPRiBNRVJDSEFOVEFCSUxJVFksIEZJVE5FU1MKRk9SIEEgUEFSVElDVUxBUiBQVVJQT1NFIEFORCBOT05JTkZSSU5HRU1FTlQuICBJTiBOTyBFVkVOVCBTSEFMTCBUSEUKQ09OVFJJQlVUT1JTIE9SIENPUFlSSUdIVCBIT0xERVJTIEJFIExJQUJMRSBGT1IgQU5ZIENMQUlNLCBEQU1BR0VTIE9SIE9USEVSCkxJQUJJTElUWSwgV0hFVEhFUiBJTiBBTiBBQ1RJT04gT0YgQ09OVFJBQ1QsIFRPUlQgT1IgT1RIRVJXSVNFLCBBUklTSU5HIEZST00sCk9VVCBPRiBPUiBJTiBDT05ORUNUSU9OIFdJVEggVEhFIFNPRlRXQVJFIE9SIFRIRSBVU0UgT1IgT1RIRVIgREVBTElOR1MgV0lUSCBUSEUKU09GVFdBUkUuCgo9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0KQ29weXJpZ2h0cyBhbmQgTGljZW5zZXMgZm9yIFRoaXJkIFBhcnR5IFNvZnR3YXJlIERpc3RyaWJ1dGVkIHdpdGggTExWTToKPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09ClRoZSBMTFZNIHNvZnR3YXJlIGNvbnRhaW5zIGNvZGUgd3JpdHRlbiBieSB0aGlyZCBwYXJ0aWVzLiAgU3VjaCBzb2Z0d2FyZSB3aWxsCmhhdmUgaXRzIG93biBpbmRpdmlkdWFsIExJQ0VOU0UuVFhUIGZpbGUgaW4gdGhlIGRpcmVjdG9yeSBpbiB3aGljaCBpdCBhcHBlYXJzLgpUaGlzIGZpbGUgd2lsbCBkZXNjcmliZSB0aGUgY29weXJpZ2h0cywgbGljZW5zZSwgYW5kIHJlc3RyaWN0aW9ucyB3aGljaCBhcHBseQp0byB0aGF0IGNvZGUuCgpUaGUgZGlzY2xhaW1lciBvZiB3YXJyYW50eSBpbiB0aGUgVW5pdmVyc2l0eSBvZiBJbGxpbm9pcyBPcGVuIFNvdXJjZSBMaWNlbnNlCmFwcGxpZXMgdG8gYWxsIGNvZGUgaW4gdGhlIExMVk0gRGlzdHJpYnV0aW9uLCBhbmQgbm90aGluZyBpbiBhbnkgb2YgdGhlCm90aGVyIGxpY2Vuc2VzIGdpdmVzIHBlcm1pc3Npb24gdG8gdXNlIHRoZSBuYW1lcyBvZiB0aGUgTExWTSBUZWFtIG9yIHRoZQpVbml2ZXJzaXR5IG9mIElsbGlub2lzIHRvIGVuZG9yc2Ugb3IgcHJvbW90ZSBwcm9kdWN0cyBkZXJpdmVkIGZyb20gdGhpcwpTb2Z0d2FyZS4KClRoZSBmb2xsb3dpbmcgcGllY2VzIG9mIHNvZnR3YXJlIGhhdmUgYWRkaXRpb25hbCBvciBhbHRlcm5hdGUgY29weXJpZ2h0cywKbGljZW5zZXMsIGFuZC9vciByZXN0cmljdGlvbnM6CgpQcm9ncmFtICAgICAgICAgICAgIERpcmVjdG9yeQotLS0tLS0tICAgICAgICAgICAgIC0tLS0tLS0tLQpBdXRvY29uZiAgICAgICAgICAgIGxsdm0vYXV0b2NvbmYKICAgICAgICAgICAgICAgICAgICBsbHZtL3Byb2plY3RzL01vZHVsZU1ha2VyL2F1dG9jb25mCkdvb2dsZSBUZXN0ICAgICAgICAgbGx2bS91dGlscy91bml0dGVzdC9nb29nbGV0ZXN0Ck9wZW5CU0QgcmVnZXggICAgICAgbGx2bS9saWIvU3VwcG9ydC97cmVnKiwgQ09QWVJJR0hULnJlZ2V4fQpweXlhbWwgdGVzdHMgICAgICAgIGxsdm0vdGVzdC9ZQU1MUGFyc2VyL3sqLmRhdGEsIExJQ0VOU0UuVFhUfQpBUk0gY29udHJpYnV0aW9ucyAgIGxsdm0vbGliL1RhcmdldC9BUk0vTElDRU5TRS5UWFQKbWQ1IGNvbnRyaWJ1dGlvbnMgICBsbHZtL2xpYi9TdXBwb3J0L01ENS5jcHAgbGx2bS9pbmNsdWRlL2xsdm0vU3VwcG9ydC9NRDUuaAo="
+      }
+    },
+    {
+      "kind": "MESA_LICENSE",
+      "data": {
+        "archive": "llvm-3.6.2.src.tar.xz",
+        "member": "llvm-3.6.2.src/utils/unittest/googletest/LICENSE.TXT",
+        "bytes": 1475,
+        "sha256": "9702de7e4117a8e2b20dafab11ffda58c198aede066406496bef670d40a22138"
+      }
+    },
+    {
+      "kind": "MESA_LICENSE",
+      "data": {
+        "archive": "llvm-3.6.2.src.tar.xz",
+        "member": "llvm-3.6.2.src/include/llvm/Support/LICENSE.TXT",
+        "bytes": 284,
+        "sha256": "a012d664e4e01df52a65b2eeafdfb8aeb856fec0e6c372265d01b0109c3f5e2a"
+      }
+    },
+    {
+      "kind": "MESA_LICENSE",
+      "data": {
+        "archive": "llvm-3.6.2.src.tar.xz",
+        "member": "llvm-3.6.2.src/lib/Target/ARM/LICENSE.TXT",
+        "bytes": 2764,
+        "sha256": "28cbd5f6dac844fc3d94e879dba83c3ca87328ece8e0d388284f8cec6a042a97"
+      }
+    },
+    {
+      "kind": "MESA_LICENSE",
+      "data": {
+        "archive": "llvm-3.6.2.src.tar.xz",
+        "member": "llvm-3.6.2.src/lib/Support/COPYRIGHT.regex",
+        "bytes": 2718,
+        "sha256": "0424e57d4303164dc59a8509c20dae0518b853692e5c2b0e98b11816fdbc97c7"
+      }
+    },
+    {
+      "kind": "MESA_LICENSE",
+      "data": {
+        "archive": "llvm-3.6.2.src.tar.xz",
+        "member": "llvm-3.6.2.src/test/YAMLParser/LICENSE.txt",
+        "bytes": 1058,
+        "sha256": "d0d8b09800a45cd982e9568fc7669d9c1a4c330e275a821bbe24d54366d16fe9"
+      }
+    },
+    {
+      "kind": "MESA_LICENSE",
+      "data": {
+        "archive": "llvm-3.6.2.src.tar.xz",
+        "member": "llvm-3.6.2.src/autoconf/LICENSE.TXT",
+        "bytes": 1127,
+        "sha256": "a63ee63574ed21e930765c4418a4fa2fa571b72c47cd023ee588dbf8b21fb4ee"
+      }
+    },
+    {
+      "kind": "MESA_AUDIT_RESULT",
+      "data": {
+        "exact_qt_dll_match": false,
+        "errors": [],
+        "release_approved": false
+      }
+    }
+  ]
+}
