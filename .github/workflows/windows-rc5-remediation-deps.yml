@@ -1,0 +1,177 @@
+name: Проверка обновлённого профиля зависимостей Windows
+on:
+  push:
+    branches: [test/windows-rc5-remediation-deps]
+    paths: ['.github/workflows/windows-rc5-remediation-deps.yml']
+permissions: {}
+concurrency:
+  group: windows-rc5-remediation-deps
+  cancel-in-progress: false
+jobs:
+  resolve:
+    if: github.repository == 'Herurg123/pii-shield-releases' && github.event.repository.private == false && github.ref == 'refs/heads/test/windows-rc5-remediation-deps'
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Разрешение кандидата wheel и запрос OSV без установки
+        shell: python
+        env:
+          PYTHONUTF8: '1'
+          PYTHONIOENCODING: utf-8
+        run: |
+          """Кандидат полного списка зависимостей Windows. Не устанавливает пакеты."""
+          import json
+          import os
+          import platform
+          import re
+          import struct
+          import subprocess
+          import sys
+          import tempfile
+          import urllib.parse
+          import urllib.request
+          from pathlib import Path
+          from pip._vendor.packaging.markers import default_environment
+          from pip._vendor.packaging.requirements import Requirement
+          from pip._vendor.packaging.tags import sys_tags
+          from pip._vendor.packaging.utils import canonicalize_name, parse_wheel_filename
+          from pip._vendor.packaging.version import Version
+          
+          PINS = {
+              "runtime": {"PySide6": "6.12.1", "cryptography": "51.0.1", "python-docx": "1.2.0", "PyMuPDF": "1.28.2", "openpyxl": "3.1.5", "markdownify": "1.2.2", "beautifulsoup4": "4.14.3", "markdown-it-py": "4.3.0", "mdurl": "0.1.2", "rich": "15.0.0", "lxml": "6.2.1", "charset-normalizer": "3.5.2"},
+              "build": {"setuptools": "84.2.1", "wheel": "0.48.0", "pyinstaller": "6.22.3"},
+              "test": {"pytest": "9.2.0"},
+          }
+          DIRECT = {"pyside6-6.12.0-cp310-abi3-win_amd64.whl":"31a8d2893f2f28ab483b1534dde0438f27af6e234593de30425cb4729052d8f8","cryptography-45.0.7-cp311-abi3-win_amd64.whl":"3808e6b2e5f0b46d981c24d79648e5c25c35e59902ea4391a0dcb3e667bf7443","cryptography-45.0.7-cp37-abi3-win_amd64.whl":"7285a89df4900ed3bfaad5679b1e668cb4b38a8de1ccbfc84b05f34512da0a90","python_docx-1.2.0-py3-none-any.whl":"3fd478f3250fbbbfd3b94fe1e985955737c145627498896a8a6bf81f4baf66c7","pymupdf-1.28.2-cp310-abi3-win_amd64.whl":"ebd244918798502d7b4504c90410d1711a4d7675a32584ca30f1bab419ecbffe","openpyxl-3.1.5-py2.py3-none-any.whl":"5282c12b107bffeef825f4617dc029afaf41d0ea60823bbb665ef3079dc79de2","markdownify-1.2.2-py3-none-any.whl":"3f02d3cc52714084d6e589f70397b6fc9f2f3a8531481bf35e8cc39f975e186a","beautifulsoup4-4.14.3-py3-none-any.whl":"0918bfe44902e6ad8d57732ba310582e98da931428d231a5ecb9e7c703a735bb","markdown_it_py-4.3.0-py3-none-any.whl":"7aa1511a46c39138de78d9eba92ce47e63124d8003fc98b3a351909e04239efa","mdurl-0.1.2-py3-none-any.whl":"84008a41e51615a49fc9966191ff91509e3c40b939176e643fd50a5c2196b8f8","rich-15.0.0-py3-none-any.whl":"33bd4ef74232fb73fe9279a257718407f169c09b78a87ad3d296f548e27de0bb","lxml-6.2.1-cp312-cp312-win_amd64.whl":"104de12ae0c6fae326225dd5f4b04e73226378acab0e4656b151515a7ab8fff7","charset_normalizer-3.5.2-cp312-cp312-win_amd64.whl":"780fbe7cab297b81dad9fb8dc5eb003c0468ffb0d9e5f65068c53a34661a96bc","charset_normalizer-3.5.2-cp37-abi3-win_amd64.whl":"9f56f72050826f63dcee7a7f55b0a77168cb3bfc553fd405e7f8f9ece75a4036","charset_normalizer-3.5.2-py3-none-any.whl":"b6b751274acb69d77b3323d6b7dbaa3c7fdfc1eb829b7eb61d262f32e1af9685","setuptools-80.9.0-py3-none-any.whl":"062d34222ad13e0cc312a4c02d73f059e86a4acbfbdea8f8f76b28c99f306922","wheel-0.45.1-py3-none-any.whl":"708e7481cc80179af0e556bbf0cc00b8444c7321e2700b8d8580231d13017248","pyinstaller-6.22.3-py3-none-win_amd64.whl":"500bd58c7bf7e584a8435adccbd763a0b918d5c12b08d74ff50fd79b2915458b","pytest-9.0.2-py3-none-any.whl":"711ffd45bf766d5264d487b917733b453d917afd2b0ad65223959f59089f875b"}
+          HEX = re.compile(r"[0-9a-f]{64}\Z")
+          NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
+          
+          def need(ok, reason):
+              if not ok:
+                  raise ValueError(reason)
+          
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  raise ValueError("Неожиданная переадресация")
+          
+          def metadata(name, version):
+              need(NAME.fullmatch(name) and str(Version(version)) == version, "Неверное имя или версия")
+              url = f"https://pypi.org/pypi/{name}/{version}/json"
+              opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
+              with opener.open(urllib.request.Request(url, headers={"Accept":"application/json","User-Agent":"PII-Shield-wheel-lock"}), timeout=30) as reply:
+                  need(reply.status == 200 and reply.geturl() == url, "Ошибка PyPI")
+                  raw = reply.read(8*1024*1024+1)
+              need(len(raw) <= 8*1024*1024, "Слишком большой ответ")
+              return json.loads(raw)
+          
+          def wheel_row(item, get=metadata):
+              m = item["metadata"]
+              name, version = canonicalize_name(m["name"]), str(Version(m["version"]))
+              need(not item.get("is_direct") and not item.get("is_yanked"), "Прямая ссылка или отозванный пакет")
+              d = item["download_info"]
+              url = urllib.parse.urlsplit(d["url"])
+              need(url.scheme == "https" and url.netloc == "files.pythonhosted.org" and not url.query and not url.fragment, "Неожиданный источник wheel")
+              filename = urllib.parse.unquote(url.path.rsplit("/", 1)[-1])
+              pkg, ver, _, tags = parse_wheel_filename(filename)
+              need(pkg == name and ver == Version(version) and bool(tags & set(sys_tags())), "Несовместимый wheel")
+              digest = d["archive_info"]["hashes"]["sha256"]
+              need(type(digest) is str and HEX.fullmatch(digest), "Нет SHA-256")
+              data = get(name, version)
+              need(canonicalize_name(data["info"]["name"]) == name and Version(data["info"]["version"]) == Version(version), "Не совпала версия в PyPI")
+              matches = [x for x in data["urls"] if x.get("filename")==filename and x.get("url")==d["url"] and x.get("packagetype")=="bdist_wheel" and x.get("yanked") is False and x.get("digests",{}).get("sha256")==digest]
+              need(len(matches)==1 and type(matches[0].get("size")) is int and matches[0]["size"]>0, "Не подтверждены метаданные wheel")
+              if name in {canonicalize_name(n) for group in PINS.values() for n in group} - {"pyside6","cryptography","setuptools","wheel","pytest"}:
+                  need(DIRECT.get(filename)==digest, "Изменился прямой пакет")
+              return {"name":name,"version":version,"filename":filename,"sha256":digest,"bytes":matches[0]["size"],"requires_dist":m.get("requires_dist") or []}
+          
+          def closure(rows, roots, env):
+              active = {}
+              pending = [(Requirement(f"{n}=={v}"), None) for n,v in roots.items()]
+              while pending:
+                  req, parent = pending.pop()
+                  need(not req.url, "Прямая ссылка в зависимостях")
+                  name=canonicalize_name(req.name)
+                  need(name in rows and req.specifier.contains(rows[name]["version"], prereleases=True), "Не разрешена зависимость")
+                  extras={canonicalize_name(x) for x in req.extras} | {""}
+                  prior=active.get(name,set())
+                  new=extras-prior
+                  if not new:
+                      continue
+                  active[name]=prior|extras
+                  for line in rows[name]["requires_dist"]:
+                      dep=Requirement(line)
+                      if dep.marker is None or any(dep.marker.evaluate({**env,"extra":x}) for x in new):
+                          pending.append((dep,name))
+              return set(active)
+          
+          def selftest():
+              rows={"a":{"version":"1","requires_dist":["b>=1; sys_platform == 'win32'","c; extra == 'demo'"]},"b":{"version":"2","requires_dist":[]},"c":{"version":"1","requires_dist":[]}}
+              need(closure(rows,{"a":"1"},{**default_environment(),"sys_platform":"win32"})=={"a","b"},"Синтетическая проверка графа")
+              need(closure(rows,{"a[demo]":"1"},{**default_environment(),"sys_platform":"win32"})=={"a","b","c"},"Синтетическая проверка extras")
+              for bad in ({"a":"2"},{"missing":"1"}):
+                  try:
+                      closure(rows,bad,{**default_environment(),"sys_platform":"win32"})
+                  except ValueError:
+                      pass
+                  else:
+                      raise ValueError("Не заблокирована неверная зависимость")
+              print("GRAPH_SELFTEST_PASS 4")
+          
+          def main():
+              need(os.environ.get("RUNNER_OS")=="Windows" and os.environ.get("RUNNER_ARCH")=="X64" and os.environ.get("GITHUB_REPOSITORY")=="Herurg123/pii-shield-releases" and os.environ.get("GITHUB_REF")=="refs/heads/test/windows-rc5-remediation-deps","Неверный исполнитель или ветка")
+              need(sys.version_info[:3]==(3,12,10) and sys.platform=="win32" and struct.calcsize("P")==8 and platform.machine().lower() in ("amd64","x86_64"),"Изменился Python 3.12.10 x64")
+              selftest()
+              roots={n:v for group in PINS.values() for n,v in group.items()}
+              with tempfile.TemporaryDirectory() as tmp:
+                  report=Path(tmp)/"report.json"
+                  # Не наследуем конфигурацию pip, прокси, токены или пользовательские параметры.
+                  env={k:v for k,v in os.environ.items() if k.upper() in {"SYSTEMROOT","WINDIR","COMSPEC","PATH","PATHEXT","TEMP","TMP","USERPROFILE","LOCALAPPDATA","APPDATA","PROGRAMDATA","SYSTEMDRIVE","HOMEDRIVE","HOMEPATH"}}
+                  env.update({"PIP_CONFIG_FILE":os.devnull,"PYTHONUTF8":"1","PYTHONIOENCODING":"utf-8"})
+                  cmd=[sys.executable,"-I","-m","pip","--isolated","--disable-pip-version-check","--no-cache-dir","--no-input","install","--dry-run","--ignore-installed","--only-binary=:all:","--index-url","https://pypi.org/simple","--report",str(report),*[f"{n}=={v}" for n,v in roots.items()]]
+                  result=subprocess.run(cmd,env=env,cwd=tmp,capture_output=True,text=True,encoding="utf-8",errors="replace",timeout=900)
+                  if result.returncode:
+                      print("RESOLVER_ERROR",result.returncode)
+                      print(result.stderr[-4000:])
+                      raise ValueError("Не разрешены зависимости")
+                  need(report.stat().st_size <= 16*1024*1024,"Слишком большой отчёт")
+                  data=json.loads(report.read_text(encoding="utf-8"))
+              need(data["version"]=="1" and data["environment"]["python_full_version"]=="3.12.10" and data["environment"]["sys_platform"]=="win32","Неверная среда отчёта")
+              rows={}
+              for item in data["install"]:
+                  row=wheel_row(item)
+                  need(row["name"] not in rows,"Повтор пакета")
+                  rows[row["name"]]=row
+              groups={g:closure(rows,pins,default_environment()) for g,pins in PINS.items()}
+              need(set().union(*groups.values())==set(rows),"Неучтённый пакет")
+              print("PIP_VERSION",data["pip_version"])
+              for name in sorted(rows):
+                  row={k:v for k,v in rows[name].items() if k!="requires_dist"}
+                  row["groups"]=[g for g in PINS if name in groups[g]]
+                  print("LOCK_ROW",json.dumps(row,ensure_ascii=True,sort_keys=True,separators=(",",":")))
+              print("LOCK_CANDIDATE_PASS",len(rows),*(f"{g}={len(v)}" for g,v in groups.items()))
+              # Запрашиваются только общедоступные имена и версии, без исходников.
+              pairs=[(n,rows[n]["version"]) for n in sorted(rows)]
+              body=json.dumps({"queries":[{"package":{"name":n,"ecosystem":"PyPI"},"version":v} for n,v in pairs]}).encode("ascii")
+              url="https://api.osv.dev/v1/querybatch"
+              opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),NoRedirect())
+              req=urllib.request.Request(url,data=body,headers={"Content-Type":"application/json","User-Agent":"PII-Shield-public-dependency-audit"},method="POST")
+              with opener.open(req,timeout=60) as reply:
+                  need(reply.status==200 and reply.geturl()==url,"Ошибка OSV")
+                  raw=reply.read(4*1024*1024+1)
+              need(len(raw)<=4*1024*1024,"Слишком большой ответ OSV")
+              data=json.loads(raw)
+              need(type(data.get("results")) is list and len(data["results"])==len(pairs),"Неполный ответ OSV")
+              total=0
+              for (n,v),item in zip(pairs,data["results"]):
+                  need(type(item) is dict and not item.get("next_page_token"),"Неполная запись OSV")
+                  ids=[x["id"] for x in item.get("vulns",[])]
+                  need(len(ids)==len(set(ids)) and all(isinstance(x,str) and re.fullmatch(r"[A-Za-z0-9._-]{1,120}",x) for x in ids),"Неверные ID OSV")
+                  total+=len(ids)
+                  print("OSV_ROW",json.dumps({"name":n,"version":v,"ids":ids},sort_keys=True,separators=(",",":")))
+              print("OSV_QUERY_COMPLETE",len(pairs),total)
+              need(total==0,"Обнаружены advisory; кандидат не допущен")
+              print("REMEDIATION_CANDIDATE_PASS; не проверка байтов, native DLL или допуск EXE")
+          
+          
+          if __name__=="__main__":
+              main()
