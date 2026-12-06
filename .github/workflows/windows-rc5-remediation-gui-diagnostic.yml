@@ -238,7 +238,7 @@ jobs:
               # Старые метаданные продукта намеренно не удовлетворены новым профилем.
               # Это диагностический запуск, а не проверка метаданных нового снимка.
               py=env_install("gui-diagnostic",root,wheelhouse,mapping,sorted(mapping),env)
-              run("install:public-desktop-diagnostic",[py,"-m","pip","--isolated","--disable-pip-version-check","--no-cache-dir","--no-index","--no-deps","--no-build-isolation","-e","."],src,env)
+              run("install:public-desktop-diagnostic",[py,"-m","pip","--isolated","--disable-pip-version-check","--no-cache-dir","install","--no-index","--no-deps","--no-build-isolation","-e","."],src,env)
               run("isolated-import",[py,"-I","-c","import pathlib,pii_shield; p=pathlib.Path(pii_shield.__file__).resolve(); assert p.is_relative_to((pathlib.Path.cwd()/'src').resolve()); print('ISOLATED_IMPORT_PASS')"],src,env)
               run("diagnostic-import-path",[py,"-c","import pathlib,pii_shield,pii_shield_windows; p=pathlib.Path(pii_shield.__file__).resolve(); root=(pathlib.Path.cwd()/'src').resolve(); assert p.is_relative_to(root) and pathlib.Path(pii_shield_windows.__file__).resolve().is_relative_to(root); print('SOURCE_IMPORT_PATH_PASS')"],src,env)
               for path in ("scripts/check_tracked_safety.py","scripts/verify_engine_snapshot.py","tests/engine28/samples/make_samples.py"):
