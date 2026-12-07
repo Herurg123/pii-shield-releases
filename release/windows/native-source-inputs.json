@@ -89,5 +89,19 @@
     "bytes": 12802380,
     "sha256": "f60dc158bfda6822de167e87275848969f0558b3134892ff54fced87e4667b94",
     "independent_hash": false
+  },
+  {
+    "name": "openssl-4.1.1.tar.gz",
+    "url": "https://github.com/openssl/openssl/releases/download/openssl-4.1.1/openssl-4.1.1.tar.gz",
+    "bytes": 55863916,
+    "sha256": "cb6a1080edd2f71fd0cf785d57df479fe67998aa166151f407cb50e50db8fc62",
+    "independent_hash": true
+  },
+  {
+    "name": "openssl-3.5.10.tar.gz",
+    "url": "https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz",
+    "bytes": 53337293,
+    "sha256": "809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03",
+    "independent_hash": true
   }
 ]

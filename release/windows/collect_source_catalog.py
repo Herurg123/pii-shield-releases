@@ -76,7 +76,12 @@ class Catalog:
             process=None
             try:
                 if path.name.endswith(".zst"):
-                    process=subprocess.Popen(["zstd","-dc",str(path)],stdout=subprocess.PIPE)
+                    if os.name=="nt":
+                        seven=Path(os.environ["ProgramFiles"])/"7-Zip"/"7z.exe"
+                        need(seven.is_file(),"Нет штатного 7-Zip для чтения zstd")
+                        command=[str(seven),"x","-so","-y",str(path)]
+                    else: command=["zstd","-dc",str(path)]
+                    process=subprocess.Popen(command,stdout=subprocess.PIPE)
                     tf=tarfile.open(fileobj=process.stdout,mode="r|")
                 else: tf=tarfile.open(path,mode="r:*")
                 with tf as t:

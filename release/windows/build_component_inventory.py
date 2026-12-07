@@ -47,7 +47,7 @@ def owner_file(row,native):
     for prefix,owner in [("_internal/cryptography-","cryptography"),("_internal/docx/","python-docx"),("_internal/lxml/","lxml"),("_internal/pii_shield_windows/","pii-shield-desktop"),("_internal/PySide6/translations/","qttranslations")]:
         if p.startswith(prefix): return owner
     raise ValueError("Не сопоставлен внешний файл "+p)
-def main(out):
+def main(out, observed=None, actual_native=None):
     evidence=read(ROOT/"evidence.json");plan=read(ROOT/"plan.json");catalog=read(ROOT/"source-catalog-result.json")
     need(catalog["run"]==47746065030,"Неверное доказательство каталога")
     native={x["path"]:x for x in evidence["native"]}
@@ -55,6 +55,15 @@ def main(out):
     need(len(outer)==225 and sum(x["native"] for x in outer)==81,"Неверный внешний состав")
     need(set(native)=={x["path"] for x in evidence["runtime"] if x["native"]},"Нативный реестр отличается")
     need(DROP<={x["path"] for x in evidence["runtime"]},"Не найдено точное исключение")
+    if observed is not None:
+        need(actual_native is not None and len(observed)==225 and len(actual_native)==81,"Неполный фактический состав")
+        expected={x["path"]:x for x in outer};actual={x["path"]:x for x in observed}
+        need(len(actual)==225 and set(actual)==set(expected),"Изменился внешний состав")
+        mutable={"PII-Shield-v"+plan["version"]+".exe","_internal/base_library.zip"}
+        need(all((actual[p]["bytes"],actual[p]["sha256"],actual[p]["native"])==(expected[p]["bytes"],expected[p]["sha256"],expected[p]["native"]) for p in actual if p not in mutable),"Изменился хеш зависимости")
+        native={x["path"]:x for x in actual_native}
+        need(len(native)==81 and set(native)=={x["path"] for x in observed if x["native"]},"Изменился нативный состав")
+        outer=observed
     archive=literal(ROOT/"build_candidate_runtime.py","EXPECTED_ARCHIVE")
     files=[{"path":x["path"],"bytes":x["bytes"],"sha256":x["sha256"],"owner":owner_file(x,native),"native":x["native"]} for x in outer]
     modules=[{"section":section,"name":name,"owner":owner_module(name,section)} for section,names in archive.items() for name in names]
