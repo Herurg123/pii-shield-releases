@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "version": "0.20.011",
-  "mode": "candidate-only",
+  "mode": "draft-ready",
   "sources": {
     "core": {
       "repository": "Herurg123/pii-shield-core",
@@ -68,13 +68,12 @@
     {
       "run": 47751907971,
       "sha": "8627b04b97c271b06eea5854a2ad466a97de6f630df3c5dbd085e9c9cb736e85"
+    },
+    {
+      "run": 47785229931,
+      "sha": "858753e92e422e8be8b99b30286943589a99ceb1aa5b792f2f2fad6a1f91ff8e"
     }
   ],
-  "pending": [
-    "Полный комплект нативных лицензионных уведомлений и соответствующих исходников",
-    "Окончательный компонентный реестр SBOM",
-    "Независимая приёмка точного архива",
-    "Защищённое сохранение и допуск точного артефакта"
-  ],
+  "pending": [],
   "publication_approval": null
 }

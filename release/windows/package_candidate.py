@@ -116,7 +116,11 @@ def assemble(payload, observed, native, archive_inventory, desktop, wheelhouse, 
     component_dir=license_bundle/"components"
     need({p.name for p in component_dir.iterdir()}=={"component-inventory.json","SBOM.components.spdx.json"},"Лишний объект реестра")
     component=read(component_dir/"component-inventory.json")
-    need(component["release_approved"] is False and component["pending"],"Неожиданный допуск")
+    from release_review import load
+    plan,review=load(bundle)
+    need(component["release_approved"] is False and bool(component["pending"])==(review is None),"Неожиданный допуск")
+    if review is not None:
+        shutil.copyfile(bundle/"release-review.json",stage/"LICENSES"/"release-review.json")
     need(by_path(component["outer"])==actual,"Реестр не соответствует фактическим байтам")
     need(len(component["frozen"])==708 and len(component["components"])>=68,"Неполный реестр")
     need(component["core_commit"]==CORE and component["desktop_commit"]==DESKTOP,"Неверный снимок реестра")

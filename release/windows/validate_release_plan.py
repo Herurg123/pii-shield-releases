@@ -38,7 +38,7 @@ def verify_relink_evidence(plan):
 
 def validate(plan):
     need(set(plan)=={"schema","version","mode","sources","evidence","pending","publication_approval"},"Неизвестная структура плана")
-    need(plan["schema"]==1 and plan["mode"]=="candidate-only" and plan["publication_approval"] is None,"Эта версия сборщика не разрешает публикацию")
+    need(plan["schema"]==1 and plan["mode"] in ("candidate-only","draft-ready") and plan["publication_approval"] is None,"Неизвестный режим; автоматический допуск запрещён")
     need(re.fullmatch(r"\d+\.\d+\.\d+",plan["version"]) is not None,"Неверная версия")
     need(set(plan["sources"])=={"core","desktop"},"Неверный набор исходников")
     pins=literal(ROOT/"build_candidate_runtime.py","SOURCES")
@@ -49,7 +49,7 @@ def validate(plan):
         need(tuple(src[k] for k in ("commit","tree","files","bytes"))==pins[role],"План и исходники сборщика различаются")
         need(literal(ROOT/"package_candidate.py",role.upper())==src["commit"],"План и упаковщик различаются")
     need(literal(ROOT/"package_candidate.py","VERSION")==plan["version"],"Версия упаковщика не совпала")
-    need(isinstance(plan["pending"],list) and plan["pending"] and all(isinstance(x,str) and x for x in plan["pending"]),"Отсутствуют реальные блокеры")
+    need(isinstance(plan["pending"],list) and all(isinstance(x,str) and x for x in plan["pending"]) and bool(plan["pending"])==(plan["mode"]=="candidate-only"),"Некорректное состояние условий")
     need(isinstance(plan["evidence"],list) and len(plan["evidence"])>=3,"Недостаточно проверок")
     for item in plan["evidence"]:
         need(set(item)=={"run","sha"} and type(item["run"]) is int and re.fullmatch("[0-9a-f]{64}",item["sha"]),"Неверное доказательство")
@@ -70,7 +70,8 @@ def api(path):
         return json.load(r)
 def main():
     need(os.environ.get("GITHUB_REPOSITORY")=="Herurg123/pii-shield-releases","Неверный репозиторий")
-    plan=read(ROOT/"plan.json");validate(plan);verify_relink_evidence(plan)
+    from release_review import load
+    plan,review=load(ROOT,verify_pins=True);validate(plan);verify_relink_evidence(plan)
     for path in ROOT.glob("*.py"): compile(path.read_text(encoding="utf-8"),str(path),"exec")
     for path in ROOT.glob("*.json"): read(path)
     for change in ("source","mode","approval","pending"):
@@ -78,7 +79,7 @@ def main():
         if change=="source": bad["sources"]["core"]["commit"]="0"*64
         elif change=="mode": bad["mode"]="publish"
         elif change=="approval": bad["publication_approval"]={}
-        else: bad["pending"]=[]
+        else: bad["pending"]=[] if plan["mode"]=="candidate-only" else ["незакрытое условие"]
         try: validate(bad)
         except ValueError: pass
         else: raise ValueError("Не сработал отказ "+change)
@@ -96,8 +97,8 @@ def main():
     for e in plan["evidence"]:
         run=api("repos/Herurg123/pii-shield-releases/actions/runs/"+str(e["run"]))
         need(run["head_sha"]==e["sha"] and run["status"]=="completed" and run["conclusion"]=="success","Не подтверждён CI "+str(e["run"]))
-    with open(os.environ["GITHUB_OUTPUT"],"a",encoding="utf-8") as f: f.write("pending_count="+str(len(plan["pending"]))+"\n")
+    with open(os.environ["GITHUB_OUTPUT"],"a",encoding="utf-8") as f: f.write("pending_count="+str(len(plan["pending"]))+"\nmode="+plan["mode"]+"\n")
     with open(os.environ["GITHUB_STEP_SUMMARY"],"a",encoding="utf-8") as f:
         f.write("## План Windows "+plan["version"]+"\n\nИсходники и ранее пройденные проверки подтверждены. Публикация закрыта:\n\n"+"\n".join("- "+x for x in plan["pending"])+"\n")
-    print("RELEASE_PLAN_PASS_CANDIDATE_ONLY",flush=True)
+    print("RELEASE_PLAN_PASS",plan["mode"],"Публикация требует отдельного подтверждения",flush=True)
 if __name__=="__main__": main()

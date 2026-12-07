@@ -49,6 +49,11 @@ def verify_catalog(root):
         print("PYMUPDF_OFFICIAL_BUILD_METADATA",json.dumps(result,ensure_ascii=True,sort_keys=True),flush=True)
     else:
         print("PYMUPDF_OFFICIAL_BUILD_METADATA_UNAVAILABLE",len(build_rows),flush=True)
+    from release_review import load,provider_metadata
+    plan,review=load(source.ROOT)
+    if review is not None:
+        need(not notices["qt_missing"],"Отсутствуют обязательные уведомления Qt")
+        provider_metadata(doc,lambda name:(root/name).read_bytes(),review)
     print("LICENSE_CATALOG_BYTES_PASS",json.dumps({"archives":len(doc["archives"]),"materials":len(seen),"unique_files":len(files),"release_approved":False}),flush=True)
     return doc
 def prepare(out,observed=None,actual_native=None):
@@ -56,7 +61,9 @@ def prepare(out,observed=None,actual_native=None):
     source.main(out/"source-catalog")
     verify_catalog(out/"source-catalog")
     result=inventory.main(out/"components",observed,actual_native)
-    need(result["release_approved"] is False and result["pending"],"Кандидат не может сам себе выдать допуск")
+    from release_review import load
+    plan,review=load(source.ROOT)
+    need(result["release_approved"] is False and bool(result["pending"])==(review is None),"Некорректное состояние реестра")
     print("LICENSE_PACKAGING_INPUTS_PASS",flush=True)
     return result
 if __name__=="__main__":
