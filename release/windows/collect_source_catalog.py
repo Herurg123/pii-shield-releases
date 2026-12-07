@@ -30,7 +30,7 @@ def selected(name):
 class Catalog:
     def __init__(self,out):
         self.out=out;out.mkdir(parents=True,exist_ok=False)
-        self.materials=[];self.archives=[];self.sbom=[];self.crate_locks=[];self.qt=[];self.total=0;self.seen=set()
+        self.materials=[];self.archives=[];self.sbom=[];self.crate_locks=[];self.qt=[];self.parse_warnings=[];self.total=0;self.seen=set()
     def material(self,owner,name,data):
         need(safe(name) and 0<=len(data)<=8_000_000,"Неверный материал "+name)
         key=(owner,name);need(key not in self.seen,"Повтор материала "+name);self.seen.add(key)
@@ -49,10 +49,16 @@ class Catalog:
             doc=tomllib.loads(data.decode("utf-8"))
             self.crate_locks.append({"member":name,"packages":doc.get("package",[])})
         elif PurePosixPath(name).name=="qt_attribution.json":
-            doc=json.loads(data)
+            try: doc=json.loads(data);mode="strict"
+            except json.JSONDecodeError as exc:
+                # Сохраняем исходные байты, допускаем только необработанные управляющие символы в строках.
+                try: doc=json.loads(data,strict=False);mode="control-character-tolerant"
+                except json.JSONDecodeError:
+                    self.parse_warnings.append({"owner":owner,"member":name,"sha256":h,"error":str(exc),"mode":"unparsed"});return
+                self.parse_warnings.append({"owner":owner,"member":name,"sha256":h,"error":str(exc),"mode":mode})
             for x in (doc if isinstance(doc,list) else [doc]):
                 need(isinstance(x,dict),"Неверная атрибуция Qt")
-                self.qt.append({"source":owner,"member":name,"attribution":x})
+                self.qt.append({"source":owner,"member":name,"attribution":x,"parse_mode":mode})
     def scan(self,owner,path):
         count=0;before=len(self.materials);seen=set()
         def accept(name,data):
@@ -104,7 +110,8 @@ class Catalog:
         dump(self.out/"provider-sboms.json",self.sbom)
         dump(self.out/"qt-attribution-index.json",self.qt)
         dump(self.out/"cryptography-cargo-lock-index.json",self.crate_locks)
-        return {"archives":len(self.archives),"materials":len(self.materials),"bytes":self.total,"provider_sboms":len(self.sbom),"qt_attributions":len(self.qt),"cargo_locks":len(self.crate_locks)}
+        dump(self.out/"source-parse-warnings.json",self.parse_warnings)
+        return {"archives":len(self.archives),"materials":len(self.materials),"bytes":self.total,"provider_sboms":len(self.sbom),"qt_attributions":len(self.qt),"cargo_locks":len(self.crate_locks),"parse_warnings":len(self.parse_warnings)}
 def main(out):
     evidence=read(ROOT/"evidence.json");inputs=read(ROOT/"source-inputs.json");extra=read(ROOT/"native-source-inputs.json")
     c=Catalog(out)
@@ -135,6 +142,7 @@ def main(out):
         emit("PROVIDER_COMPONENTS",{"owner":doc["owner"],"member":doc["member"],"components":[{"name":x.get("name"),"version":x.get("version"),"purl":x.get("purl"),"bom-ref":x.get("bom-ref"),"scope":x.get("scope"),"licenses":[y.get("expression") or y.get("license",{}).get("id") or y.get("license",{}).get("name") for y in x.get("licenses",[])]} for x in components if isinstance(x,dict)],"dependencies":body.get("dependencies",[])})
     for lock in c.crate_locks:
         emit("CARGO_LOCK_PACKAGES",{"member":lock["member"],"packages":[{k:p.get(k) for k in ("name","version","source","checksum")} for p in lock["packages"]]})
+    for warning in c.parse_warnings: emit("SOURCE_PARSE_WARNING",warning)
     for x in c.qt:
         a=x["attribution"]
         emit("QT_ATTRIBUTION",{"source":x["source"],"member":x["member"],"id":a.get("Id"),"name":a.get("Name"),"version":a.get("Version"),"license":a.get("License"),"spdx":a.get("LicenseId"),"license_file":a.get("LicenseFile"),"license_files":a.get("LicenseFiles"),"module":a.get("QtModule")})
