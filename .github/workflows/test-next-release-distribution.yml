@@ -1,0 +1,45 @@
+name: Синтетическая проверка комплекта следующего выпуска
+on:
+  push:
+    branches: [diagnostics/next-release-distribution]
+    paths: ['.github/workflows/test-next-release-distribution.yml']
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Проверить точный кандидат без авторизации
+        shell: bash
+        run: |
+          set -euo pipefail
+          unset GH_TOKEN GITHUB_TOKEN
+          export HOME="$(mktemp -d)"
+          export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0 PYTHONDONTWRITEBYTECODE=1
+          git init --object-format=sha256 "$RUNNER_TEMP/next-release"
+          cd "$RUNNER_TEMP/next-release"
+          git -c credential.helper= fetch --depth 1 https://github.com/Herurg123/pii-shield-releases.git abbab4bc04b8472da033fbaf966b37d31ac7aae164ecacdef6a17b2c503a6369
+          test "$(git rev-parse FETCH_HEAD)" = "abbab4bc04b8472da033fbaf966b37d31ac7aae164ecacdef6a17b2c503a6369"
+          git checkout --detach FETCH_HEAD
+          cd release/windows
+          python -B - <<'PY'
+          import ast
+          from pathlib import Path
+          for p in Path('.').glob('*.py'):
+              compile(p.read_bytes(), str(p), 'exec')
+          from release_review import PINS,load
+          source=ast.parse(Path('build_candidate_runtime.py').read_text(encoding='utf-8'))
+          loops=[n for n in ast.walk(source) if isinstance(n,ast.For) and isinstance(n.target,ast.Name) and n.target.id=='filename' and isinstance(n.iter,ast.Tuple)]
+          matches=[set(ast.literal_eval(n.iter)) for n in loops if all(isinstance(x,ast.Constant) and isinstance(x.value,str) for x in n.iter.elts) and 'package_candidate.py' in ast.literal_eval(n.iter)]
+          assert len(matches)==1 and PINS<=matches[0]
+          try:
+              load(Path('.'),verify_pins=True)
+          except ValueError:
+              print('OLD_PROFILE_FAIL_CLOSED_PASS')
+          else:
+              raise AssertionError('Старый профиль не должен принимать изменённые входы')
+          print('DISTRIBUTION_PIN_WIRING_PASS')
+          PY
+          python -B test_release_handoff.py
+          python -B verify_candidate_zip.py
+          echo 'NEXT_RELEASE_DISTRIBUTION_SYNTHETIC_PASS'
