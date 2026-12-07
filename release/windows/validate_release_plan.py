@@ -33,10 +33,19 @@ def validate(plan):
     need(isinstance(plan["evidence"],list) and len(plan["evidence"])>=3,"Недостаточно проверок")
     for item in plan["evidence"]:
         need(set(item)=={"run","sha"} and type(item["run"]) is int and re.fullmatch("[0-9a-f]{64}",item["sha"]),"Неверное доказательство")
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self,req,fp,code,msg,headers,newurl):
+        raise ValueError("Перенаправление API запрещено")
 def api(path):
+    need(re.fullmatch(r"repos/Herurg123/pii-shield-(?:core|desktop|releases)(?:/git/(?:commits|trees)/[0-9a-f]{64}(?:\?recursive=1)?|/actions/runs/[0-9]+)?",path) is not None,"Неразрешённый адрес API")
     url="https://api.github.com/"+path
-    req=urllib.request.Request(url,headers={"User-Agent":"PII-Shield-release-plan","Accept":"application/vnd.github+json"})
-    with urllib.request.urlopen(req,timeout=60) as r:
+    headers={"User-Agent":"PII-Shield-release-plan","Accept":"application/vnd.github+json"}
+    token=os.environ.get("PLAN_API_TOKEN")
+    need(bool(token),"Нет штатного токена чтения плана")
+    headers["Authorization"]="Bearer "+token
+    opener=urllib.request.build_opener(NoRedirect())
+    req=urllib.request.Request(url,headers=headers)
+    with opener.open(req,timeout=60) as r:
         need(r.geturl()==url,"Неожиданное перенаправление API")
         return json.load(r)
 def main():
