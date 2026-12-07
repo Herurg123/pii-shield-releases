@@ -2,7 +2,7 @@ name: Уточнение нативных зависимостей Windows
 on:
   push:
     branches: [automation/windows-native-scope]
-    paths: ['release/windows/audit_native_scope.py', '.github/workflows/windows-native-scope.yml']
+    paths: ['release/windows/**', '.github/workflows/windows-native-scope.yml']
 permissions: {}
 jobs:
   scope:
@@ -27,4 +27,4 @@ jobs:
               run(git+["checkout","--detach","FETCH_HEAD"])
               root=Path(td)/"release/windows"
               for f in root.glob("*.py"):compile(f.read_text(encoding="utf-8"),str(f),"exec")
-              subprocess.run([sys.executable,str(root/"audit_native_scope.py")],cwd=td,env=env,check=True)
+              subprocess.run([sys.executable,str(root/"test_qt_mupdf_notices.py")],cwd=td,env=env,check=True)
