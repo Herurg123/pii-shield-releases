@@ -83,7 +83,7 @@ def main():
         # Только искусственное изменение: новый алиас кодировки для положительной проверки.
         src=root/"libiconv"/"source"/"lib"/"iconv.c";raw=src.read_bytes()
         old=b'#include "iconv_open1.h"';need(raw.count(old)==2,"Unexpected iconv implementation")
-        new=b'if (strcmp(fromcode, "X-PII-SHIELD-RELINK") == 0) fromcode = "UTF-8";\n\n'+old
+        new=b'if (strcmp(fromcode, "X-PII-SHIELD-RELINK") == 0) fromcode = "UTF-8";\n  if (strcmp(tocode, "X-PII-SHIELD-RELINK") == 0) tocode = "UTF-8";\n\n'+old
         src.write_bytes(raw.replace(old,new,1));emit("RELINK_MODIFICATION",source_sha256=hashlib.sha256(raw).hexdigest(),modified_sha256=digest(src))
         vswhere=Path(os.environ["ProgramFiles(x86)"])/"Microsoft Visual Studio"/"Installer"/"vswhere.exe"
         need(vswhere.is_file(),"vswhere unavailable")
