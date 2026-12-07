@@ -1,0 +1,30 @@
+name: Доказательства встроенных нативных компонентов
+on:
+  push:
+    branches: [automation/windows-final-native-evidence]
+    paths: ['release/windows/**', '.github/workflows/windows-final-native-evidence.yml']
+permissions: {}
+jobs:
+  scope:
+    if: github.repository == 'Herurg123/pii-shield-releases' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Сверить точные DLL и исходные уведомления
+        shell: python
+        run: |
+          import os,re,subprocess,sys,tempfile
+          from pathlib import Path
+          sha=os.environ["GITHUB_SHA"];assert re.fullmatch(r"[0-9a-f]{64}",sha)
+          with tempfile.TemporaryDirectory() as td:
+              env={k:v for k,v in os.environ.items() if not any(w in k.upper() for w in ("TOKEN","SECRET","PASSWORD","CREDENTIAL","AUTHORIZATION"))}
+              env.update({"GIT_CONFIG_NOSYSTEM":"1","GIT_CONFIG_GLOBAL":os.devnull,"GIT_TERMINAL_PROMPT":"0","PYTHONUTF8":"1"})
+              git=["git","-c","credential.helper=","-c","core.autocrlf=false","-c","protocol.file.allow=never"]
+              def run(args):return subprocess.check_output(args,cwd=td,env=env,text=True).strip()
+              run(git+["init","--object-format=sha256"])
+              run(git+["fetch","--depth","1","https://github.com/Herurg123/pii-shield-releases.git",sha])
+              assert run(git+["rev-parse","FETCH_HEAD"])==sha
+              run(git+["checkout","--detach","FETCH_HEAD"])
+              root=Path(td)/"release/windows"
+              for f in root.glob("*.py"):compile(f.read_text(encoding="utf-8"),str(f),"exec")
+              subprocess.run([sys.executable,str(root/"audit_final_native_evidence.py")],cwd=td,env=env,check=True)
