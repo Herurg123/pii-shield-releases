@@ -42,6 +42,9 @@ def rows(items):
     return result
 def verify(archive,manifest):
     m=decode(manifest.read_bytes())
+    sys.path.insert(0,str(Path(__file__).resolve().parent))
+    from release_review import load,provider_metadata
+    plan,review=load(Path(__file__).resolve().parent)
     with archive.open("rb") as f: digest=hashlib.file_digest(f,"sha256").hexdigest()
     need(m["archive_sha256"]==digest,"Хеш ZIP отличается")
     need(m["version"]=="0.20.011" and m["core_commit"]=="c527aef91bb4a379fdd01f3e903f5d198826ae514dfef49fedfddce658f8e4b9" and m["desktop_commit"]=="fd50ecf839897ea52db1bd12b2e590589fd3c4034affab3000181c25e12713f5","Неверные исходники")
@@ -57,7 +60,12 @@ def verify(archive,manifest):
         need(len(runtime)==225 and exe in runtime,"Неверный внешний состав")
         base="LICENSES/native-catalog/"
         component=obj(base+"components/component-inventory.json")
-        need(rows(component["outer"])==runtime and component["release_approved"] is False and len(component["frozen"])==708 and len(component["components"])>=138 and component["pending"],"Реестр компонентов не соответствует ZIP")
+        need(rows(component["outer"])==runtime and component["release_approved"] is False and len(component["frozen"])==708 and len(component["components"])>=138 and bool(component["pending"])==(review is None),"Реестр компонентов не соответствует ZIP")
+        if review is not None:
+            need(z.read("LICENSES/release-review.json")==Path(__file__).with_name("release-review.json").read_bytes(),"Подменена приёмка")
+            need(component.get("reviewed_for_draft") is True,"Реестр не прошёл приёмку")
+            need("Не предназначен для распространения до окончательного допуска".encode() not in z.read("README.md"),"В комплекте осталось описание кандидата")
+        else: need("LICENSES/release-review.json" not in actual,"Кандидат не может выдавать допуск")
         need(component["core_commit"]==m["core_commit"] and component["desktop_commit"]==m["desktop_commit"],"Неверный снимок реестра")
         rights=obj("LICENSES/msvc-rights.json");proof=obj("LICENSES/msvc-provenance-result.json")
         need(rights["status"]=="owner-confirmed" and rights["version"]==m["version"] and rights["release_approved"] is False and proof["run"]==rights["provenance_run"]==47749366639,"Нет подтверждения прав Microsoft")
@@ -90,6 +98,9 @@ def verify(archive,manifest):
         print("INDEPENDENT_MUPDF_GROUP_MATERIALS_PASS",json.dumps(mupdf_groups,sort_keys=True),flush=True)
         native_notice_status=notices.verify_native_notices(catalog,obj("LICENSES/native-provenance-result.json"))
         qt_mupdf_status=notices.verify_qt_mupdf_notices(catalog,obj(base+"source-catalog/qt-attribution-index.json"))
+        if review is not None:
+            need(not qt_mupdf_status["qt_missing"],"Отсутствуют обязательные уведомления Qt")
+            provider_metadata(catalog,lambda name:z.read(base+"source-catalog/"+name),review)
         print("INDEPENDENT_QT_MUPDF_NOTICES_PASS",json.dumps(qt_mupdf_status,sort_keys=True),flush=True)
         print("INDEPENDENT_NATIVE_NOTICES_PASS",json.dumps(native_notice_status,sort_keys=True),flush=True)
         materials={}

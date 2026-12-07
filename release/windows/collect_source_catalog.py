@@ -240,6 +240,11 @@ def main(out):
     summary=c.finish()
     summary["release_approved"]=False
     summary["pending"]=["Сопоставление каталога источников с каждым фактическим компонентом runtime","Проверка точного состава встроенных библиотек и уведомлений","Комплект пересборки/соответствующих исходников и окончательный допуск"]
+    from release_review import load
+    plan,review=load(ROOT)
+    if review is not None:
+        summary["scope_notes"]=review["scope_notes"]
+        summary["pending"]=[]
     dump(out/"catalog-summary.json",summary)
     emit("SOURCE_CATALOG_PASS",summary)
     # Выводим структурированные реестры без лицензионных текстов и без сырых документов.

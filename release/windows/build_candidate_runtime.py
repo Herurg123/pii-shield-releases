@@ -648,7 +648,7 @@ def b4_probe(root, src, wheelhouse, mapping, env):
     need(re.fullmatch(r"[0-9a-f]{64}",commit) is not None,"Неверный SHA упаковщика")
     run("package-git-fetch",[*git,"-C",repo,"fetch","--depth","1","https://github.com/Herurg123/pii-shield-releases.git",commit],root,env,timeout=180)
     need(run("package-git-commit",[*git,"-C",repo,"rev-parse","FETCH_HEAD"],root,env,capture=False).decode("ascii").strip()==commit,"Неверный снимок упаковщика")
-    for filename in ("package_candidate.py","evidence.json","source-inputs.json","source-audit-result.json","candidate-README.md","candidate-BUILD.md","candidate-UPDATE_WINDOWS.txt","candidate-THIRD_PARTY_NOTICES.md","collect_source_catalog.py","native-source-inputs.json","source-catalog-result.json","build_component_inventory.py","prepare_licensing.py","build_candidate_runtime.py","plan.json","native-provenance-result.json","verify_candidate_zip.py","msvc-rights.json","msvc-provenance-result.json","MICROSOFT-RUNTIME.md","verify_native_notices.py","final-native-evidence.json","qt-platform-bom-result.json","mupdf-source-scope-result.json"):
+    for filename in ("package_candidate.py","evidence.json","source-inputs.json","source-audit-result.json","candidate-README.md","candidate-BUILD.md","candidate-UPDATE_WINDOWS.txt","candidate-THIRD_PARTY_NOTICES.md","collect_source_catalog.py","native-source-inputs.json","source-catalog-result.json","build_component_inventory.py","prepare_licensing.py","build_candidate_runtime.py","plan.json","native-provenance-result.json","verify_candidate_zip.py","msvc-rights.json","msvc-provenance-result.json","MICROSOFT-RUNTIME.md","verify_native_notices.py","final-native-evidence.json","qt-platform-bom-result.json","mupdf-source-scope-result.json","release_review.py","release_handoff.py","release-review.json"):
         raw=run("package-file:"+filename,[*git,"-C",repo,"show",commit+":release/windows/"+filename],root,env,capture=False)
         need(raw and len(raw)<8*1024**2,"Неверный файл упаковщика")
         (bundle/filename).write_bytes(raw)
@@ -672,9 +672,21 @@ def b4_probe(root, src, wheelhouse, mapping, env):
     with open(os.environ["GITHUB_OUTPUT"],"a",encoding="utf-8") as f:
         f.write("archive_sha256="+digest+"\n")
     with open(os.environ["GITHUB_STEP_SUMMARY"],"a",encoding="utf-8") as f:
-        f.write("## Пробная сборка Windows\n\nSHA-256: "+digest+"\n\nФайлов: "+str(len(manifest["files"]))+"\n\nАрхив не загружен: окончательный допуск пока отсутствует.\n")
-    print("PACKAGING_TEST_ONLY_NO_UPLOAD",flush=True)
-    print("B4_PROBE_PASS; не бинарный допуск; нет сохранённого артефакта",flush=True)
+        f.write("## Пробная сборка Windows\n\nSHA-256: "+digest+"\n\nФайлов: "+str(len(manifest["files"]))+"\n\nАрхив не опубликован: окончательное подтверждение владельцем обязательно.\n")
+    sys.path.insert(0,str(bundle))
+    from release_review import load
+    plan,review=load(bundle)
+    folder=os.environ.get("PII_HANDOFF_DIR")
+    if review is not None:
+        need(bool(folder),"Принятый план требует защищённой передачи")
+        from release_handoff import handoff
+        h,m=handoff(root/"packaged-candidate"/"PII-Shield-windows-x64.CANDIDATE.zip",root/"packaged-candidate"/"manifest.json",Path(folder),plan,review,(bundle/"plan.json").read_bytes(),commit)
+        need(h==digest,"Передача изменила ZIP")
+        print("PROTECTED_LOCAL_HANDOFF_PASS",h,m,flush=True)
+    else:
+        need(not folder,"Кандидат не может сохраняться для публикации")
+        print("PACKAGING_TEST_ONLY_NO_UPLOAD",flush=True)
+    print("B4_PROBE_PASS; не бинарный допуск",flush=True)
 
 def main():
     inventory_selftest()

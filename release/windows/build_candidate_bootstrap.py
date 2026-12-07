@@ -54,6 +54,7 @@ with tempfile.TemporaryDirectory(prefix="pii-runtime-probe-") as temp:
     need(git is not None,"Нет Git в стандартном каталоге cmd")
     print("STANDARD_GIT_CMD_PASS",flush=True)
     env.update({k:os.environ[k] for k in ("GITHUB_REPOSITORY","GITHUB_REF","GITHUB_SHA","RUNNER_OS","RUNNER_ARCH","GITHUB_OUTPUT","GITHUB_STEP_SUMMARY")})
+    if "PII_HANDOFF_DIR" in os.environ: env["PII_HANDOFF_DIR"]=os.environ["PII_HANDOFF_DIR"]
     system=Path(env["SYSTEMROOT"])
     for name in ("home","tmp","appdata","localappdata"):
         (root/name).mkdir()
