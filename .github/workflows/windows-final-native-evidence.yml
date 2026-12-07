@@ -27,4 +27,5 @@ jobs:
               run(git+["checkout","--detach","FETCH_HEAD"])
               root=Path(td)/"release/windows"
               for f in root.glob("*.py"):compile(f.read_text(encoding="utf-8"),str(f),"exec")
-              subprocess.run([sys.executable,str(root/"audit_final_native_evidence.py")],cwd=td,env=env,check=True)
+              for name in ("test_native_notices.py","build_component_inventory.py","verify_candidate_zip.py","probe_qt_installer_metadata.py"):
+                  subprocess.run([sys.executable,str(root/name)],cwd=td,env=env,check=True)
