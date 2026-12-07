@@ -33,7 +33,8 @@ def check_local(archive,manifest,plan,commit):
         base="LICENSES/native-catalog/components/component-inventory.json"
         need(base in a,"Нет компонентного реестра")
         c=decode(z.read(base))
-        need(c["pending"]==[] and c["release_approved"] is False,"Не закрыт компонентный аудит или выдан самодопуск")
+        from distribution_inventory import check_public_component
+        check_public_component(c,plan,commit)
         need(c["version"]==m["version"] and c["core_commit"]==m["core_commit"] and c["desktop_commit"]==m["desktop_commit"],"Изменился реестр")
         for p in ("LICENSE","README.md","README.pdf","BUILD.md","SBOM.components.spdx.json","SBOM.spdx.json","THIRD_PARTY_NOTICES.md"):
             need(p in a,"Нет обязательного файла "+p)
@@ -154,8 +155,7 @@ def stage(api,folder,plan,review,plan_bytes,commit,run,owner):
           "\n\nСоответствующие исходники доступны бесплатно отдельно от ZIP:\n- Core: https://github.com/"+plan["sources"]["core"]["repository"]+"/tree/"+plan["sources"]["core"]["commit"]+
           "\n- Desktop: https://github.com/"+plan["sources"]["desktop"]["repository"]+"/tree/"+plan["sources"]["desktop"]["commit"]+
           "\n- [Соответствующие исходники зависимостей и лицензии]("+source_root+"/candidate-THIRD_PARTY_NOTICES.md)\n- [Рецепт сборки]("+source_root+"/candidate-BUILD.md)\n\nОригинальные тексты лицензий, уведомления, полный индекс ссылок и SBOM находятся в ZIP.\n\n"
-          "`release_approved: false` в лицензионных отчётах отражает состояние на момент их формирования, до окончательного допуска архива. "
-          "Статус публикации подтверждается отдельно в [журнале защищённого выпуска]("+WEB+"/actions/runs/"+str(run)+").")
+          "[Проверка и подтверждение выпуска]("+WEB+"/actions/runs/"+str(run)+").")
     rel=api.obj("/releases",201,"POST",{"tag_name":tag,"target_commitish":commit,"name":"PII Shield "+plan["version"]+" — предварительный выпуск","body":body,"draft":True,"prerelease":True,"generate_release_notes":False})
     need(type(rel["id"]) is int and rel["id"]>0 and rel["tag_name"]==tag and rel["draft"] is True and rel["prerelease"] is True,"Не подтверждён новый черновик")
     rid=rel["id"]

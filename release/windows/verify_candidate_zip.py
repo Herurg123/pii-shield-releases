@@ -44,7 +44,9 @@ def verify(archive,manifest):
     m=decode(manifest.read_bytes())
     sys.path.insert(0,str(Path(__file__).resolve().parent))
     from release_review import load,provider_metadata
-    plan,review=load(Path(__file__).resolve().parent)
+    root=Path(__file__).resolve().parent
+    plan,review=load(root,verify_pins=True)
+    from distribution_inventory import check_public_component,check_layout,no_control,SPDX_NAME,SCOPE,evidence_root
     with archive.open("rb") as f: digest=hashlib.file_digest(f,"sha256").hexdigest()
     need(m["archive_sha256"]==digest,"Хеш ZIP отличается")
     need(m["version"]=="0.20.011" and m["core_commit"]=="c527aef91bb4a379fdd01f3e903f5d198826ae514dfef49fedfddce658f8e4b9" and m["desktop_commit"]=="fd50ecf839897ea52db1bd12b2e590589fd3c4034affab3000181c25e12713f5","Неверные исходники")
@@ -60,14 +62,17 @@ def verify(archive,manifest):
         need(len(runtime)==225 and exe in runtime,"Неверный внешний состав")
         base="LICENSES/native-catalog/"
         component=obj(base+"components/component-inventory.json")
-        need(rows(component["outer"])==runtime and component["release_approved"] is False and len(component["frozen"])==708 and len(component["components"])>=138 and bool(component["pending"])==(review is None),"Реестр компонентов не соответствует ZIP")
+        check_public_component(component,plan,m["orchestrator_commit"])
+        need(rows(component["outer"])==runtime and len(component["frozen"])==708 and len(component["components"])>=138,"Реестр компонентов не соответствует ZIP")
         if review is not None:
-            need(z.read("LICENSES/release-review.json")==Path(__file__).with_name("release-review.json").read_bytes(),"Подменена приёмка")
-            need(component.get("reviewed_for_draft") is True,"Реестр не прошёл приёмку")
             need("Не предназначен для распространения до окончательного допуска".encode() not in z.read("README.md"),"В комплекте осталось описание кандидата")
-        else: need("LICENSES/release-review.json" not in actual,"Кандидат не может выдавать допуск")
+        # Доказательства приёмки читаются из точного закреплённого сценария,
+        # а не из пользовательского архива. Проверки не исключаются.
+        def report(name):
+            need("/" not in name and "\\" not in name,"Неверный путь доказательства")
+            return decode((root/name).read_bytes())
         need(component["core_commit"]==m["core_commit"] and component["desktop_commit"]==m["desktop_commit"],"Неверный снимок реестра")
-        rights=obj("LICENSES/msvc-rights.json");proof=obj("LICENSES/msvc-provenance-result.json")
+        rights=report("msvc-rights.json");proof=report("msvc-provenance-result.json")
         need(rights["status"]=="owner-confirmed" and rights["version"]==m["version"] and rights["release_approved"] is False and proof["run"]==rights["provenance_run"]==47749366639,"Нет подтверждения прав Microsoft")
         approved={x["path"]:x["sha256"] for x in rights["files"]}
         msvc={x["path"]:x["sha256"] for x in component["outer"] if x["owner"]=="msvc-runtime"}
@@ -76,6 +81,12 @@ def verify(archive,manifest):
         need(all(x["signature"]["Status"]=="Valid" and any(y["normalized_equal"] and y["sections_equal"] and y["signature"]["Status"]=="Valid" for y in x["redist_comparisons"]) for x in provenance),"Не подтверждено происхождение")
         need("LICENSES/MICROSOFT-RUNTIME.md" in actual and all(url.encode() in z.read("LICENSES/MICROSOFT-RUNTIME.md") for url in rights["terms"]),"Нет уведомления Microsoft")
         catalog=obj(base+"source-catalog/material-index.json")
+        check_layout(actual,runtime,catalog,report("evidence.json"))
+        for name in ("LICENSES/runtime-inventory.json","LICENSES/wheel-inventory.json"):
+            no_control(obj(name))
+        need(rows(obj("LICENSES/runtime-inventory.json")["files"])==runtime,"Фактический файловый реестр отличается")
+        native_report=report("final-native-evidence.json")
+        need(native_report["run"]==47773907152 and native_report["release_approved"] is False and len(native_report["binary"])==40 and all(runtime[x["path"]][1]==x["sha256"] for x in native_report["binary"]),"Изменились точные нативные бинарники")
         need(len(catalog["archives"])==92 and len(catalog["materials"])>=1147,"Неполный каталог")
         links=z.read("THIRD_PARTY_NOTICES.md").decode("utf-8")
         need(m["orchestrator_commit"] in links and m["core_commit"] in links and m["desktop_commit"] in links,"Нет ссылок на точные исходники")
@@ -92,11 +103,11 @@ def verify(archive,manifest):
         need(spec is not None and spec.loader is not None,"Нет сценария проверки уведомлений")
         notices=importlib.util.module_from_spec(spec);spec.loader.exec_module(notices)
         need(notices.verify_qt_platform_originals(catalog)==3,"Не хватает платформенных SPDX Qt")
-        qt_report=obj("LICENSES/qt-platform-bom-result.json")
+        qt_report=report("qt-platform-bom-result.json")
         need(qt_report["run"]==47774848191 and len(qt_report["roots"])==26 and all(runtime[x["path"]][1]==x["sha256"] for x in qt_report["roots"]),"Платформенная карта Qt не совпала с ZIP")
-        mupdf_groups=notices.verify_mupdf_group_materials(catalog,obj("LICENSES/mupdf-source-scope-result.json"))
+        mupdf_groups=notices.verify_mupdf_group_materials(catalog,report("mupdf-source-scope-result.json"))
         print("INDEPENDENT_MUPDF_GROUP_MATERIALS_PASS",json.dumps(mupdf_groups,sort_keys=True),flush=True)
-        native_notice_status=notices.verify_native_notices(catalog,obj("LICENSES/native-provenance-result.json"))
+        native_notice_status=notices.verify_native_notices(catalog,report("native-provenance-result.json"))
         qt_mupdf_status=notices.verify_qt_mupdf_notices(catalog,obj(base+"source-catalog/qt-attribution-index.json"))
         if review is not None:
             need(not qt_mupdf_status["qt_missing"],"Отсутствуют обязательные уведомления Qt")
@@ -112,7 +123,11 @@ def verify(archive,manifest):
         need(set(materials)=={p for p in actual if p.startswith(base+"source-catalog/materials/")},"Лишний материал")
         sbom=obj("SBOM.components.spdx.json")
         need(z.read("SBOM.components.spdx.json")==z.read(base+"components/SBOM.components.spdx.json") and len(sbom["packages"])==len(component["components"]),"Компонентный SPDX отличается")
+        need(sbom["name"]==SPDX_NAME and sbom["documentComment"]==SCOPE and sbom["documentNamespace"].endswith("/"+sha(z.read(base+"components/component-inventory.json"))),"Неверный итоговый компонентный SPDX")
+        no_control(sbom)
         spdx=obj("SBOM.spdx.json")
+        no_control(spdx)
+        need(spdx["name"]=="PII Shield Windows file inventory","Неверный итоговый файловый SPDX")
         files={}
         for x in spdx["files"]:
             p=x["fileName"];need(p.startswith("./"),"Неверный путь SPDX");p=p[2:]

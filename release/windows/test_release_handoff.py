@@ -28,7 +28,19 @@ def main():
     owner_review(Fake(),123,"owner","APPROVE "+"a"*64)
     for api in (Fake("rejected"),Fake(bypass=True),Fake(comment=""),Fake(login="other")):bad(lambda:owner_review(api,123,"owner","APPROVE "+"a"*64))
     with tempfile.TemporaryDirectory() as td:
-        root=Path(td);a=root/"a.zip";m=root/"m.json";c={"pending":[],"release_approved":False,"version":plan["version"],"core_commit":"1"*64,"desktop_commit":"2"*64}
+        root=Path(td);a=root/"a.zip";m=root/"m.json"
+        from distribution_inventory import public_component,check_public_component,check_layout,public_sbom
+        internal={"schema":1,"version":plan["version"],"core_commit":"1"*64,"desktop_commit":"2"*64,"scope":"synthetic","outer":[],"frozen":[],"components":[{"scope":"potential-native-link","license_declared":"NOASSERTION"}],"native_scope_evidence":{"release_approved":False},"pending":[],"reviewed_for_draft":True,"scope_notes":["synthetic"],"release_approved":False}
+        c=public_component(internal,plan,True,commit)
+        assert c["components"]==internal["components"] and "release_approved" not in c
+        for key,value in (("release_approved",True),("pending",["license"]),("reviewed_for_draft",False)):
+            broken=copy.deepcopy(internal);broken[key]=value
+            bad(lambda:public_component(broken,plan,True,commit))
+        broken=copy.deepcopy(c);broken["components"][0]["release_approved"]=False
+        bad(lambda:check_public_component(broken,plan,commit))
+        broken=copy.deepcopy(c);broken["release_approved"]=False
+        bad(lambda:check_public_component(broken,plan,commit))
+        bad(lambda:check_public_component(c,plan,"4"*64))
         content={x:b"synthetic" for x in ("LICENSE","README.md","README.pdf","BUILD.md","SBOM.components.spdx.json","SBOM.spdx.json","THIRD_PARTY_NOTICES.md")}
         content["LICENSES/native-catalog/components/component-inventory.json"]=json.dumps(c).encode()
         with zipfile.ZipFile(a,"w") as z:
@@ -75,7 +87,7 @@ def main():
         assert api.rel["draft"] and api.patch_count==0 and rid==5 and draft_h==h and draft_m==hm
         assert api.rel["body"].startswith("**[Описание программы и инструкция по использованию]("+WEB+"#readme)**")
         assert "[Структура проекта и исходный код]("+WEB+"#репозитории-pii-shield)" in api.rel["body"]
-        assert "`release_approved: false`" in api.rel["body"] and WEB+"/actions/runs/123" in api.rel["body"]
+        assert "release_approved" not in api.rel["body"] and WEB+"/actions/runs/123" in api.rel["body"]
         assert "SHA-256 ZIP: "+h in api.rel["body"] and "https://github.com/"+plan["sources"]["core"]["repository"]+"/tree/"+plan["sources"]["core"]["commit"] in api.rel["body"]
         bad(lambda:publish(api,rid,h,hm,commit,plan,review,raw,123,"owner"))
         assert api.patch_count==0
