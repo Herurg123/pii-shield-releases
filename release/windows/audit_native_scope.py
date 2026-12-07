@@ -110,6 +110,50 @@ def mupdf_notices(path, candidates):
             row[key].sort(key=lambda x: x["member"])
     return groups
 
+
+def embedded_notice_candidates(path):
+    """Ищем оригинальные условия в исходниках, не выводя их текст."""
+    result = {name: {"paths": [], "marker_counts": {}, "matching_sources": []}
+              for name in ("leptonica", "libjpeg")}
+    markers = {
+        "permission-use": re.compile(rb"permission to use,?\s*copy,?\s*modify", re.I),
+        "redistribution": re.compile(rb"redistribution and use", re.I),
+        "permission-granted": re.compile(rb"permission is hereby granted", re.I),
+        "legal-issues": re.compile(rb"legal issues", re.I),
+        "ijg-conditions": re.compile(rb"permission is granted to use,?\s*copy,?\s*modify", re.I),
+        "ijg-notice": re.compile(rb"independent jpeg group", re.I),
+        "as-is": re.compile(rb"as is", re.I),
+    }
+    with tarfile.open(path, "r:*") as archive:
+        for m in archive:
+            if not m.isfile():
+                continue
+            p = PurePosixPath(m.name)
+            if len(p.parts) < 4 or p.parts[1] != "thirdparty" or p.parts[2] not in result:
+                continue
+            row = result[p.parts[2]]
+            name = p.name.casefold()
+            if "readme" in name or "license" in name or "licence" in name or "copying" in name or "copyright" in name or "legal" in name:
+                row["paths"].append(m.name)
+            if not 0 < m.size <= 2_000_000:
+                continue
+            if p.suffix.lower() not in (".c", ".h", ".cpp", ".txt", ".md", ".ijg", ".html") and not ("readme" in name or "license" in name or "copying" in name):
+                continue
+            data = archive.extractfile(m).read()
+            matched = sorted(k for k, pattern in markers.items() if pattern.search(data))
+            for k in matched:
+                row["marker_counts"][k] = row["marker_counts"].get(k, 0) + 1
+            if any(k in matched for k in ("permission-use", "redistribution", "permission-granted", "ijg-conditions", "legal-issues")):
+                row["matching_sources"].append({"member": m.name, "bytes": m.size,
+                    "sha256": hashlib.sha256(data).hexdigest(), "markers": matched,
+                    "already_selected": source.selected(m.name)})
+    for row in result.values():
+        row["paths"].sort()
+        row["matching_source_count"] = len(row["matching_sources"])
+        row["matching_sources"].sort(key=lambda x: (-len(x["markers"]), x["bytes"], x["member"]))
+        row["matching_sources"] = row["matching_sources"][:12]
+    return result
+
 def selftest():
     fixture = [{"name": "a", "references": ["b", ""], "thirdparty": ["one"]},
                {"name": "b", "references": ["a"], "thirdparty": ["two"]}]
@@ -141,8 +185,10 @@ def main():
         path = Path(tmp) / MUPDF
         source.get(row["url"], path, row["bytes"], row["sha256"])
         groups = mupdf_notices(path, scope["thirdparty"])
+        embedded = embedded_notice_candidates(path)
     scope["archive_sha256"] = row["sha256"]
     scope["notice_candidates"] = groups
+    scope["embedded_notice_candidates"] = embedded
     scope["missing_explicit_notice"] = sorted(n for n, x in groups.items()
                                                 if not x["selected_notices"] and not x["unselected_notices"])
     scope["unselected_explicit_notice"] = sorted(n for n, x in groups.items() if x["unselected_notices"])
