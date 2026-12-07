@@ -285,6 +285,18 @@ def core_tests(root,src,wheelhouse,mapping,env):
     run("pytest:core-all",[py,"-m","pytest","-q","-rs",src/"tests"],root,env,timeout=1200)
     print("CORE_PROFILE_COMPLETED",flush=True)
 
+def check_public_gui_labels(src):
+    # Проверяем литералы пользовательских модулей, не переписывая исходники.
+    import ast
+    for name in ("ui.py","about.py","section_help.py"):
+        path=src/"src/pii_shield_windows"/name
+        tree=ast.parse(path.read_text(encoding="utf-8"),filename=name)
+        for node in ast.walk(tree):
+            if isinstance(node,ast.Constant) and isinstance(node.value,str):
+                if re.search(r"\bStage\s*\d+[a-z]*\b|\bНаш движок\b",node.value,re.IGNORECASE):
+                    raise ValueError("Внутреннее обозначение этапа в GUI: "+name+":"+str(node.lineno))
+    print("PUBLIC_GUI_LABELS_PASS",flush=True)
+
 def desktop_tests(root,src,wheelhouse,mapping,env):
     meta=tomllib.loads((src/"pyproject.toml").read_text(encoding="utf-8"))
     need(meta["project"]["version"]=="0.20.011","Версия Desktop")
@@ -648,7 +660,7 @@ def b4_probe(root, src, wheelhouse, mapping, env):
     need(re.fullmatch(r"[0-9a-f]{64}",commit) is not None,"Неверный SHA упаковщика")
     run("package-git-fetch",[*git,"-C",repo,"fetch","--depth","1","https://github.com/Herurg123/pii-shield-releases.git",commit],root,env,timeout=180)
     need(run("package-git-commit",[*git,"-C",repo,"rev-parse","FETCH_HEAD"],root,env,capture=False).decode("ascii").strip()==commit,"Неверный снимок упаковщика")
-    for filename in ("package_candidate.py","evidence.json","source-inputs.json","source-audit-result.json","candidate-README.md","candidate-BUILD.md","candidate-UPDATE_WINDOWS.txt","candidate-THIRD_PARTY_NOTICES.md","collect_source_catalog.py","native-source-inputs.json","source-catalog-result.json","build_component_inventory.py","prepare_licensing.py","build_candidate_runtime.py","plan.json","native-provenance-result.json","verify_candidate_zip.py","msvc-rights.json","msvc-provenance-result.json","MICROSOFT-RUNTIME.md","verify_native_notices.py","final-native-evidence.json","qt-platform-bom-result.json","mupdf-source-scope-result.json","release_review.py","release_handoff.py","release-review.json"):
+    for filename in ("package_candidate.py","evidence.json","source-inputs.json","source-audit-result.json","candidate-README.md","candidate-BUILD.md","candidate-UPDATE_WINDOWS.txt","candidate-THIRD_PARTY_NOTICES.md","collect_source_catalog.py","native-source-inputs.json","source-catalog-result.json","build_component_inventory.py","prepare_licensing.py","build_candidate_runtime.py","plan.json","native-provenance-result.json","verify_candidate_zip.py","msvc-rights.json","msvc-provenance-result.json","MICROSOFT-RUNTIME.md","verify_native_notices.py","final-native-evidence.json","qt-platform-bom-result.json","mupdf-source-scope-result.json","release_review.py","release_handoff.py","distribution_inventory.py","relink_lxml.py","relink-result.json","release-review.json"):
         raw=run("package-file:"+filename,[*git,"-C",repo,"show",commit+":release/windows/"+filename],root,env,capture=False)
         need(raw and len(raw)<8*1024**2,"Неверный файл упаковщика")
         (bundle/filename).write_bytes(raw)
@@ -702,6 +714,7 @@ def main():
         guimods={p.name:p.read_bytes() for p in (srcs["desktop"]/"src/pii_shield").glob("*.py")}
         need(len(coremods)==25 and coremods==guimods,"Различие байтов Core/Desktop")
         print("CORE_DESKTOP_25_MODULES_PASS",flush=True)
+        check_public_gui_labels(srcs["desktop"])
         wheelhouse=root/"wheels";wheelhouse.mkdir()
         for row in ROWS:
             dest=wheelhouse/row["filename"]

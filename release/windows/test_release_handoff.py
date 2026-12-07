@@ -41,6 +41,54 @@ def main():
         broken=copy.deepcopy(c);broken["release_approved"]=False
         bad(lambda:check_public_component(broken,plan,commit))
         bad(lambda:check_public_component(c,plan,"4"*64))
+        # Разрешённый состав и оригинальные байты проверяются отдельно от флага допуска.
+        from distribution_inventory import CATALOG_FILES,SPDX_NAME,SCOPE,public_sbom
+        base_path="LICENSES/native-catalog/"
+        fixed={"LICENSE","README.md","README.pdf","BUILD.md","UPDATE_WINDOWS.txt",
+               "THIRD_PARTY_NOTICES.md","SBOM.spdx.json","SBOM.components.spdx.json",
+               "LICENSES/docs-masked-MIT.txt","LICENSES/MICROSOFT-RUNTIME.md",
+               "LICENSES/runtime-inventory.json","LICENSES/wheel-inventory.json",
+               base_path+"components/component-inventory.json",base_path+"components/SBOM.components.spdx.json"}
+        fixed|={base_path+"source-catalog/"+x for x in CATALOG_FILES}
+        raw_license=b"Original license"
+        value=(len(raw_license),sha(raw_license))
+        material=base_path+"source-catalog/materials/example/LICENSE"
+        vendor="LICENSES/evidence/example/LICENSE"
+        runtime={"app.exe":(1,"a"*64)}
+        actual={**runtime,**{x:(1,"b"*64) for x in fixed},material:value,vendor:value}
+        catalog={"materials":[{"file":"materials/example/LICENSE","bytes":value[0],"sha256":value[1]}]}
+        evidence={"materials":[{"owner":"example","path":"LICENSE","bytes":value[0],"sha256":value[1]}]}
+        assert check_layout(actual,runtime,catalog,evidence)
+        for name in ("LICENSES/release-review.json","LICENSES/msvc-rights.json",
+                     base_path+"source-catalog/catalog-summary.json",
+                     base_path+"source-catalog/source-parse-warnings.json"):
+            broken=dict(actual);broken[name]=(1,"c"*64)
+            bad(lambda:check_layout(broken,runtime,catalog,evidence))
+        broken=dict(actual);broken.pop(material)
+        bad(lambda:check_layout(broken,runtime,catalog,evidence))
+        broken=dict(actual);broken[vendor]=(value[0],"c"*64)
+        bad(lambda:check_layout(broken,runtime,catalog,evidence))
+        internal_sbom={"spdxVersion":"SPDX-2.3","SPDXID":"SPDXRef-DOCUMENT","name":"candidate","documentComment":"intermediate","packages":[{"licenseConcluded":"NOASSERTION","filesAnalyzed":False}]}
+        final_sbom=public_sbom(internal_sbom,json.dumps(c).encode())
+        assert final_sbom["name"]==SPDX_NAME and final_sbom["documentComment"]==SCOPE
+        assert final_sbom["packages"]==internal_sbom["packages"]
+        # Синтетически запускаем точную функцию статической проверки GUI
+        # без зависимостей Windows и без выполнения кода GUI.
+        import ast,re
+        runtime_source=Path(__file__).with_name("build_candidate_runtime.py").read_text(encoding="utf-8")
+        fn=next(x for x in ast.parse(runtime_source).body if isinstance(x,ast.FunctionDef) and x.name=="check_public_gui_labels")
+        ns={"re":re}
+        exec(compile(ast.Module(body=[fn],type_ignores=[]),"public-label-test","exec"),ns)
+        gui=root/"src/pii_shield_windows";gui.mkdir(parents=True)
+        for name in ("ui.py","about.py","section_help.py"):
+            (gui/name).write_text('label="Предварительная проверка."\n# Stage 99Z\n',encoding="utf-8")
+        ns["check_public_gui_labels"](root)
+        (gui/"ui.py").write_text('label="Stage 99Z"\n',encoding="utf-8")
+        bad(lambda:ns["check_public_gui_labels"](root))
+        (gui/"ui.py").write_text('label="Наш движок"\n',encoding="utf-8")
+        bad(lambda:ns["check_public_gui_labels"](root))
+        print("PUBLIC_DISTRIBUTION_SELFTEST_PASS",flush=True)
+
         content={x:b"synthetic" for x in ("LICENSE","README.md","README.pdf","BUILD.md","SBOM.components.spdx.json","SBOM.spdx.json","THIRD_PARTY_NOTICES.md")}
         content["LICENSES/native-catalog/components/component-inventory.json"]=json.dumps(c).encode()
         with zipfile.ZipFile(a,"w") as z:

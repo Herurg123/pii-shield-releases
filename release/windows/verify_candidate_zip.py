@@ -81,6 +81,7 @@ def verify(archive,manifest):
         need(all(x["signature"]["Status"]=="Valid" and any(y["normalized_equal"] and y["sections_equal"] and y["signature"]["Status"]=="Valid" for y in x["redist_comparisons"]) for x in provenance),"Не подтверждено происхождение")
         need("LICENSES/MICROSOFT-RUNTIME.md" in actual and all(url.encode() in z.read("LICENSES/MICROSOFT-RUNTIME.md") for url in rights["terms"]),"Нет уведомления Microsoft")
         catalog=obj(base+"source-catalog/material-index.json")
+        no_control(catalog)
         check_layout(actual,runtime,catalog,report("evidence.json"))
         for name in ("LICENSES/runtime-inventory.json","LICENSES/wheel-inventory.json"):
             no_control(obj(name))
