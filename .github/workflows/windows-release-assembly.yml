@@ -1,7 +1,7 @@
-name: Автономная сборка и приёмка Windows
+name: Сборка и проверка Windows ZIP
 on:
   push:
-    branches: [main, automation/windows-plan-api-fix]
+    branches: [main, automation/windows-simple-release]
     paths: ['release/windows/**', '.github/workflows/windows-release-assembly.yml']
   workflow_dispatch:
 permissions: {}
@@ -29,7 +29,7 @@ jobs:
           from pathlib import Path
           repo=os.environ["GITHUB_REPOSITORY"];sha=os.environ["GITHUB_SHA"]
           assert repo=="Herurg123/pii-shield-releases" and re.fullmatch(r"[0-9a-f]{64}",sha)
-          assert os.environ["GITHUB_REF"] in ("refs/heads/main","refs/heads/automation/windows-plan-api-fix")
+          assert os.environ["GITHUB_REF"] in ("refs/heads/main","refs/heads/automation/windows-simple-release")
           with tempfile.TemporaryDirectory(prefix="pii-release-ci-") as td:
               dest=Path(td)/"checkout";dest.mkdir()
               env={k:v for k,v in os.environ.items() if not any(w in k.upper() for w in ("TOKEN","SECRET","PASSWORD","CREDENTIAL","AUTHORIZATION"))}
@@ -44,32 +44,6 @@ jobs:
               # Токен чтения передаётся только проверке плана после анонимной сверки checkout.
               env["PLAN_API_TOKEN"]=os.environ["PLAN_API_TOKEN"]
               subprocess.run([sys.executable,str(dest/"release"/"windows"/"validate_release_plan.py")],cwd=dest,env=env,check=True)
-  relink:
-    if: github.ref == 'refs/heads/main'
-    needs: plan
-    runs-on: windows-2022
-    timeout-minutes: 55
-    steps:
-      - name: Проверить пересборку статической зависимости
-        shell: python
-        run: |
-          import os, re, subprocess, sys, tempfile
-          from pathlib import Path
-          repo=os.environ["GITHUB_REPOSITORY"];sha=os.environ["GITHUB_SHA"]
-          assert repo=="Herurg123/pii-shield-releases" and re.fullmatch(r"[0-9a-f]{64}",sha)
-          assert os.environ["GITHUB_REF"] in ("refs/heads/main","refs/heads/automation/windows-plan-api-fix")
-          with tempfile.TemporaryDirectory(prefix="pii-release-ci-") as td:
-              dest=Path(td)/"checkout";dest.mkdir()
-              env={k:v for k,v in os.environ.items() if not any(w in k.upper() for w in ("TOKEN","SECRET","PASSWORD","CREDENTIAL","AUTHORIZATION"))}
-              env.update({"GIT_CONFIG_NOSYSTEM":"1","GIT_CONFIG_GLOBAL":os.devnull,"GIT_TERMINAL_PROMPT":"0","PYTHONUTF8":"1","PYTHONIOENCODING":"utf-8"})
-              git=["git","-c","credential.helper=","-c","core.autocrlf=false","-c","protocol.file.allow=never"]
-              def run(args): return subprocess.check_output(args,cwd=dest,env=env,text=True,stderr=None).strip()
-              run(git+["init","--object-format=sha256"])
-              run(git+["fetch","--depth","1","https://github.com/"+repo+".git",sha])
-              assert run(git+["rev-parse","FETCH_HEAD"])==sha
-              run(git+["checkout","--detach","FETCH_HEAD"])
-              assert run(git+["rev-parse","HEAD"])==sha
-              subprocess.run([sys.executable,str(dest/"release"/"windows"/"relink_lxml.py")],cwd=dest,env=env,check=True)
   build:
     if: github.ref == 'refs/heads/main'
     needs: plan
@@ -86,7 +60,7 @@ jobs:
           from pathlib import Path
           repo=os.environ["GITHUB_REPOSITORY"];sha=os.environ["GITHUB_SHA"]
           assert repo=="Herurg123/pii-shield-releases" and re.fullmatch(r"[0-9a-f]{64}",sha)
-          assert os.environ["GITHUB_REF"] in ("refs/heads/main","refs/heads/automation/windows-plan-api-fix")
+          assert os.environ["GITHUB_REF"] in ("refs/heads/main","refs/heads/automation/windows-simple-release")
           with tempfile.TemporaryDirectory(prefix="pii-release-ci-") as td:
               dest=Path(td)/"checkout";dest.mkdir()
               env={k:v for k,v in os.environ.items() if not any(w in k.upper() for w in ("TOKEN","SECRET","PASSWORD","CREDENTIAL","AUTHORIZATION"))}
@@ -99,29 +73,31 @@ jobs:
               run(git+["checkout","--detach","FETCH_HEAD"])
               assert run(git+["rev-parse","HEAD"])==sha
               subprocess.run([sys.executable,str(dest/"release"/"windows"/"build_candidate_bootstrap.py")],cwd=dest,env=env,check=True)
-  gate:
+  summary:
     if: always() && github.ref == 'refs/heads/main'
-    needs: [plan, relink, build]
+    needs: [plan, build]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Зафиксировать состояние допуска
+      - name: Показать результат сборки и отдельно состояние публикации
         shell: python
         env:
           PLAN_RESULT: ${{ needs.plan.result }}
-          RELINK_RESULT: ${{ needs.relink.result }}
           BUILD_RESULT: ${{ needs.build.result }}
           ARCHIVE_SHA256: ${{ needs.build.outputs.archive_sha256 }}
           PENDING_COUNT: ${{ needs.plan.outputs.pending_count }}
         run: |
           import os
           from pathlib import Path
-          status={k:os.environ.get(k,"") for k in ("PLAN_RESULT","RELINK_RESULT","BUILD_RESULT","ARCHIVE_SHA256","PENDING_COUNT")}
+          status={k:os.environ.get(k,"") for k in ("PLAN_RESULT","BUILD_RESULT","ARCHIVE_SHA256","PENDING_COUNT")}
           print(status,flush=True)
           with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a",encoding="utf-8") as f:
               f.write("## Итог конвейера\n\n")
               for k,v in status.items(): f.write("- "+k+": "+v+"\n")
               f.write("\nПубликация закрыта: текущая версия конвейера готовит кандидата, но не загружает непроверенный бинарник.\n")
-          if any(status[k]!="success" for k in ("PLAN_RESULT","RELINK_RESULT","BUILD_RESULT")):
+          if any(status[k]!="success" for k in ("PLAN_RESULT","BUILD_RESULT")):
               raise SystemExit("Один или несколько этапов не пройдены")
-          raise SystemExit("Публикация закрыта до окончательного лицензионного комплекта и допуска")
+          import re
+          if not re.fullmatch(r"[0-9a-f]{64}",status["ARCHIVE_SHA256"]) or not status["PENDING_COUNT"].isdigit():
+              raise SystemExit("Отсутствует результат проверки архива или плана")
+          print("Сборка PASS. Публикация НЕ РАЗРЕШЕНА; ZIP не загружен.",flush=True)

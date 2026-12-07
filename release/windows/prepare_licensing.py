@@ -30,6 +30,25 @@ def verify_catalog(root):
     verify_bytes(root,doc,json.loads((Path(__file__).resolve().parent/"native-provenance-result.json").read_text(encoding="utf-8")))
     notices=verify_qt_mupdf_notices(doc,json.loads((root/"qt-attribution-index.json").read_text(encoding="utf-8")))
     print("QT_MUPDF_NOTICES_PASS",json.dumps(notices,ensure_ascii=True,sort_keys=True),flush=True)
+    # Официальный wheel уже загружен и проверен. Не пересобираем PyMuPDF,
+    # а читаем только буквальные сведения производителя, не исполняя _build.py.
+    import ast
+    build_rows=[x for x in doc["materials"] if x["owner"].startswith("native-pymupdf-") and x["member"].endswith("/_build.py")]
+    if len(build_rows)==1:
+        tree=ast.parse((root/build_rows[0]["file"]).read_text(encoding="utf-8"))
+        values={}
+        for node in tree.body:
+            if isinstance(node,ast.Assign) and len(node.targets)==1 and isinstance(node.targets[0],ast.Name) and node.targets[0].id in ("mupdf_location","pymupdf_version","swig_version","pymupdf_git_id"):
+                try: values[node.targets[0].id]=ast.literal_eval(node.value)
+                except (ValueError,TypeError,SyntaxError): pass
+        expected=next(x["url"] for x in source.read(source.ROOT/"native-source-inputs.json") if x["name"]=="mupdf-1.28.2-source.tar.gz")
+        location=values.get("mupdf_location")
+        # Не выводим абсолютные пути чужого сборочного компьютера.
+        result={"pymupdf_version":values.get("pymupdf_version"),"swig_version":values.get("swig_version"),"source_url_matches":location==expected,"official_source_url":expected,"metadata_sha256":build_rows[0]["sha256"],"release_approved":False}
+        if isinstance(location,str) and location.startswith(("https://mupdf.com/","https://www.mupdf.com/","https://github.com/ArtifexSoftware/")):result["declared_source_url"]=location
+        print("PYMUPDF_OFFICIAL_BUILD_METADATA",json.dumps(result,ensure_ascii=True,sort_keys=True),flush=True)
+    else:
+        print("PYMUPDF_OFFICIAL_BUILD_METADATA_UNAVAILABLE",len(build_rows),flush=True)
     print("LICENSE_CATALOG_BYTES_PASS",json.dumps({"archives":len(doc["archives"]),"materials":len(seen),"unique_files":len(files),"release_approved":False}),flush=True)
     return doc
 def prepare(out,observed=None,actual_native=None):

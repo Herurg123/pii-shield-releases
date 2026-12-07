@@ -1,5 +1,5 @@
 """Проверка точного плана сборки. Не выдаёт разрешение на распространение."""
-import ast, json, os, re, urllib.request, copy
+import ast, hashlib, json, os, re, urllib.request, copy
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent
 def need(ok,msg):
@@ -16,6 +16,26 @@ def literal(path,name):
     hits=[n.value for n in tree.body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id==name for t in n.targets)]
     need(len(hits)==1,"Нет однозначной константы "+name)
     return ast.literal_eval(hits[0])
+def verify_relink_evidence(plan):
+    # Не пересобираем неизменившуюся стороннюю библиотеку на каждом выпуске.
+    # Изменение проверенного рецепта или входного wheel требует нового доказательства.
+    run=47745036843
+    commit="1c60135d7d4642655b4f85c93a2ba273b3b107107132203b30878774c4df3dfd"
+    expected="f0881bb8e8447c96395422d8d07a17b1b49330f6dcb1f658de8cb8d11b035c02"
+    path=ROOT/"relink_lxml.py";raw=path.read_bytes()
+    blob=hashlib.sha256(b"blob "+str(len(raw)).encode("ascii")+b"\0"+raw).hexdigest()
+    need(blob==expected,"Изменился проверенный рецепт libiconv; требуется новый тест")
+    need({"run":run,"sha":commit} in plan["evidence"],"Нет подтверждённого запуска libiconv")
+    report=read(ROOT/"relink-result.json")
+    need(report["run"]==run and report["sha"]==commit and report["release_approved"] is False,"Не совпало доказательство libiconv")
+    results=[x["data"] for x in report["records"] if x["kind"]=="RELINK_RESULT"]
+    need(results==[{"modified_libiconv_used":True,"original_negative_pass":True,"release_approved":False}],"Нет положительной и отрицательной проверки libiconv")
+    pinned=literal(path,"WHEELS")
+    evidence=read(ROOT/"evidence.json")["wheels"]
+    for name,version,filename,size,digest in pinned:
+        need(any((x["name"],x["version"],x["filename"],x["bytes"],x["sha256"])==(name,version,filename,size,digest) for x in evidence),"Изменился вход пересборки "+name)
+    print("RELINK_EVIDENCE_REUSED",run,flush=True)
+
 def validate(plan):
     need(set(plan)=={"schema","version","mode","sources","evidence","pending","publication_approval"},"Неизвестная структура плана")
     need(plan["schema"]==1 and plan["mode"]=="candidate-only" and plan["publication_approval"] is None,"Эта версия сборщика не разрешает публикацию")
@@ -50,7 +70,7 @@ def api(path):
         return json.load(r)
 def main():
     need(os.environ.get("GITHUB_REPOSITORY")=="Herurg123/pii-shield-releases","Неверный репозиторий")
-    plan=read(ROOT/"plan.json");validate(plan)
+    plan=read(ROOT/"plan.json");validate(plan);verify_relink_evidence(plan)
     for path in ROOT.glob("*.py"): compile(path.read_text(encoding="utf-8"),str(path),"exec")
     for path in ROOT.glob("*.json"): read(path)
     for change in ("source","mode","approval","pending"):

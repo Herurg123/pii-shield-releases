@@ -130,6 +130,22 @@ def assemble(payload, observed, native, archive_inventory, desktop, wheelhouse, 
     with (stage/"BUILD.md").open("a",encoding="utf-8") as f:
         f.write("\nТочный снимок сценариев сборки: https://github.com/Herurg123/pii-shield-releases/tree/"+orchestrator_commit+"/release/windows\n")
         f.write("Точные ссылки, ревизии и SHA-256 исходных архивов: LICENSES/native-catalog/source-catalog/material-index.json. Лицензионные материалы сохранены без изменения байтов. Компонентный реестр привязан к фактическому составу кандидата.\n")
+    # Один читаемый документ со ссылками; оригинальные тексты остаются в LICENSES.
+    source_index=read(catalog_dir/"material-index.json")
+    with (stage/"THIRD_PARTY_NOTICES.md").open("a",encoding="utf-8") as f:
+        root="https://github.com/Herurg123/pii-shield-releases/tree/"+orchestrator_commit+"/release/windows"
+        f.write("\n## Точный снимок исходников и сценариев этой сборки\n\n"+root+"\n\n")
+        f.write("Точные входы и сведения о лицензиях в репозитории:\n\n")
+        for name in ("source-inputs.json","native-source-inputs.json","evidence.json","source-catalog-result.json"):
+            f.write("- ["+name+"]("+root+"/"+name+")\n")
+        f.write("\n## Закреплённые архивы и ревизии\n\n")
+        f.write("Каталог содержит как исходные материалы, так и бинарные доказательства. Ссылка на бинарник не заменяет исходный код.\n\n")
+        for row in sorted(source_index["archives"],key=lambda x:x["owner"]):
+            if "repository" in row:
+                url="https://github.com/"+row["repository"]+"/tree/"+row["commit"]
+                f.write("- "+row["owner"]+": "+url+"\n")
+            else:
+                f.write("- "+row["owner"]+": "+row["url"]+"; SHA-256: "+row["sha256"]+"\n")
     # Файловый SPDX: неизвестные лицензии честно остаются NOASSERTION.
     # До выпуска требуется утверждённая привязка всех компонентов и текстов.
     files, relationships = [], []

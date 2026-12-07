@@ -69,6 +69,15 @@ def verify(archive,manifest):
         need("LICENSES/MICROSOFT-RUNTIME.md" in actual and all(url.encode() in z.read("LICENSES/MICROSOFT-RUNTIME.md") for url in rights["terms"]),"Нет уведомления Microsoft")
         catalog=obj(base+"source-catalog/material-index.json")
         need(len(catalog["archives"])==92 and len(catalog["materials"])>=1147,"Неполный каталог")
+        links=z.read("THIRD_PARTY_NOTICES.md").decode("utf-8")
+        need(m["orchestrator_commit"] in links and m["core_commit"] in links and m["desktop_commit"] in links,"Нет ссылок на точные исходники")
+        for row in catalog["archives"]:
+            if "repository" in row:
+                url="https://github.com/"+row["repository"]+"/tree/"+row["commit"]
+                need(url in links,"Нет ссылки на точную ревизию "+row["owner"])
+            else:
+                need(row["url"] in links and row["sha256"] in links,"Нет ссылки и хеша источника "+row["owner"])
+        print("SOURCE_LINKS_IN_ZIP_PASS",len(catalog["archives"]),flush=True)
         # Режим Python -I исключает каталог сценария из sys.path.
         import importlib.util
         spec=importlib.util.spec_from_file_location("verify_native_notices",Path(__file__).resolve().with_name("verify_native_notices.py"))
