@@ -1,0 +1,30 @@
+name: Независимая проверка опубликованного Windows ZIP
+on:
+  push:
+    branches: [diagnostics/verify-public-v0.20.011]
+    paths: ['.github/workflows/verify-public-v020011.yml']
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Проверить публичные байты и тег без авторизации
+        shell: bash
+        run: |
+          set -euo pipefail
+          unset GH_TOKEN GITHUB_TOKEN
+          export HOME="$(mktemp -d)"
+          cd "$HOME"
+          base=https://github.com/Herurg123/pii-shield-releases/releases/download/v0.20.011
+          fetch() {
+            curl -q --fail --location --silent --show-error --retry 5 --retry-all-errors --retry-delay 4 --max-time 60 --output "$2" "$1"
+          }
+          fetch "$base/PII-Shield-windows-x64.zip" PII-Shield-windows-x64.zip
+          fetch "$base/manifest.json" manifest.json
+          fetch "$base/SHA256SUMS.txt" SHA256SUMS.txt
+          printf '%s\n' 'a7646dcbe8dc86d186360d2f41459b93ecd733f8112bcc17a74efebf5b0069ce  PII-Shield-windows-x64.zip' 'b05ea0ffb68c5f7f2ffff5581af7d436f64aeb6a5ca4b75f52c0142a51492fc4  manifest.json' 'ca71fe09db03c3209f34bd1201568ea13fb61afe61db35ab35a72fe3ba2a306b  SHA256SUMS.txt' | sha256sum --check
+          test "$(wc -c < PII-Shield-windows-x64.zip)" -eq 72605714
+          fetch https://api.github.com/repos/Herurg123/pii-shield-releases/git/ref/tags/v0.20.011 tag.json
+          python -c 'import json; d=json.load(open("tag.json")); assert d["object"]["sha"]=="d5aff41b0d7028add213e8effd41ebcab2eb2b1bf5a7b030eb769f75a820e6e5" and d["object"]["type"]=="commit"'
+          echo 'PUBLIC_PRE_RELEASE_BYTES_PASS 472050510 a7646dcbe8dc86d186360d2f41459b93ecd733f8112bcc17a74efebf5b0069ce'
