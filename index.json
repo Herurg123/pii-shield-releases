@@ -1,0 +1,332 @@
+{
+  "schema": 1,
+  "repository": "Herurg123/pii-shield-releases",
+  "base": "e2b7d30a3c61c785638660175b6b7034217d08bb60b7989aacfa1c36bccb2c53",
+  "branches": [
+    {
+      "branch": "automation/windows-final-native-evidence",
+      "sha": "e9f29dfc2b368d01aaaaa83b9f2534f0186914c5c2e5408d2a57046266d09cc4",
+      "protected": false
+    },
+    {
+      "branch": "automation/windows-final-zip-verification",
+      "sha": "1294ac1a20a12abe7f41fee28926d988bfae8f5f4681c18eb03ed1560971d692",
+      "protected": false
+    },
+    {
+      "branch": "automation/windows-license-packaging",
+      "sha": "e1fee6473c57a7bf43200ed11411d42c0484a8fb4ae97d1f073f1e063ec0ee0e",
+      "protected": false
+    },
+    {
+      "branch": "automation/windows-msvc-license",
+      "sha": "8af3ab6290ec3e0e7917583feecd6c6554203e12959fec6b5d232d83c09e9301",
+      "protected": false
+    },
+    {
+      "branch": "automation/windows-msvc-provenance",
+      "sha": "0a5fba21ca5c1dc02fdc3a8f0c612aba8be0e164e0fbd056fd715b0c485b73d7",
+      "protected": false
+    },
+    {
+      "branch": "automation/windows-mupdf-completion",
+      "sha": "da343bc35b74b9539a3ead174f5091ab2363d1e09688094fdf83ed848568bf9f",
+      "protected": false
+    },
+    {
+      "branch": "automation/windows-native-notices",
+      "sha": "efbcc590ba83a7316480978253751e3d8c250c80317325eee34f1cf0b9f51b23",
+      "protected": false
+    },
+    {
+      "branch": "automation/windows-native-provenance",
+      "sha": "1958c6bc4ff6357b040c9bd5c06b394d5934c1f4a236e7d66cefde97d7ab68b7",
+      "protected": false
+    },
+    {
+      "branch": "automation/windows-native-scope",
+      "sha": "912accaecf2f233f191230a405baa47236d1f8bd8c224eb7168953cf2e2588f3",
+      "protected": false
+    },
+    {
+      "branch": "automation/windows-protected-handoff",
+      "sha": "f748d8a1ce371f2a40e450a6c863181642ba283a45feabf9d52e9387ac25d550",
+      "protected": false
+    },
+    {
+      "branch": "automation/windows-pymupdf-source-rebuild",
+      "sha": "d81dd120187bf57b244ef8299cdbb5e5911614044e1d5e3652675a2897f2c8d6",
+      "protected": false
+    },
+    {
+      "branch": "automation/windows-release-ready",
+      "sha": "78e7c640424aa061150ea028b6883b3e61d07050ff3d2ebf80d8fedc21f23648",
+      "protected": false
+    },
+    {
+      "branch": "automation/windows-source-catalog",
+      "sha": "77d8f67103a38ad98ec41397ec1890d76e6235581ae60c5d722b1d0580634c4e",
+      "protected": false
+    },
+    {
+      "branch": "diagnostics/verify-public-v0.20.011",
+      "sha": "748ade66b2159baa8320d1da6f2e8377117b228becbf7d29bb8666a84e04c553",
+      "protected": false
+    },
+    {
+      "branch": "docs/first-windows-release-readme",
+      "sha": "da20f107990ef09d164d433eb732bbb44e44d9197466ed0eeb416cb16b2ebf81",
+      "protected": false
+    },
+    {
+      "branch": "docs/public-repository-navigation",
+      "sha": "9872973519ad8bf16bc319beacfcd5bbacf850c4ec5844cb6ca31e2e1cec4ae9",
+      "protected": false
+    },
+    {
+      "branch": "fix/synthetic-draft-access-url",
+      "sha": "0dde6652f8200f12d6b6fb8bd8d021ee9ad7facea60943037320d3636f39355e",
+      "protected": false
+    },
+    {
+      "branch": "maintenance/public-inventory-review",
+      "sha": "a2f460feb2596b1757f5b4344a7fef8a964cd50ff675311131f4ed46805df74a",
+      "protected": false
+    },
+    {
+      "branch": "test/environment-branch-policy",
+      "sha": "79648659da72550b1de6ed1f927011a794b7cfbdd02ddfcebe046070ad63b4f6",
+      "protected": false
+    },
+    {
+      "branch": "test/public-bundle-smoke",
+      "sha": "0a9321ef3d5541a39249761411d64ea31205a0b70fc8daeb9a869a334bdfaa71",
+      "protected": false
+    },
+    {
+      "branch": "test/synthetic-draft-access-review",
+      "sha": "d65f7c028b52adc6bada3566ac293915a9e83a5fd86bc8bae1e7dd0743707447",
+      "protected": false
+    },
+    {
+      "branch": "test/windows-31216-release-candidate",
+      "sha": "830f73746147d0e04894f07c300dd491ecd603e3462e5a87488a4a14db02cee2",
+      "protected": false
+    },
+    {
+      "branch": "test/windows-python-31216-runtime",
+      "sha": "920eedfcd3a1b443cd216b367bdc8a95a8842f677d75bd0a9dcd5775a3d73e16",
+      "protected": false
+    },
+    {
+      "branch": "test/windows-rc5-build-probe",
+      "sha": "6b92629bc7308a5d437a86990e6ccfbe39791f8dd97efcceb7c35514dddc7d16",
+      "protected": false
+    },
+    {
+      "branch": "test/windows-rc5-content-provenance",
+      "sha": "a9d4e6f42beb033ab34f1480c702010663e0124d5d997bb2ec87d7adbadf2f23",
+      "protected": false
+    },
+    {
+      "branch": "test/windows-rc5-dependency-security",
+      "sha": "5ad1175e4d91921d6e6ee1ca19d5d799f5500117bcf9d64a5a6284ae006c6c2e",
+      "protected": false
+    },
+    {
+      "branch": "test/windows-rc5-exact-core",
+      "sha": "841de3ba44f8f4b015b9d4ca49dc962b598f7e7f701c65d6c9b836cd0424954a",
+      "protected": false
+    },
+    {
+      "branch": "test/windows-rc5-native-audit",
+      "sha": "2fb72552a21f89622fdd78532aaff3e9cea83cb5c45090c29cd5d3f94521f09e",
+      "protected": false
+    },
+    {
+      "branch": "test/windows-rc5-preflight",
+      "sha": "97db765d4024b328e35a7bf4f8a6f55539ff642d310a79708f5f571e2da48583",
+      "protected": false
+    },
+    {
+      "branch": "test/windows-rc5-remediation-core",
+      "sha": "37c201f06bb07ca3f2f929dd6d95ee02a848dce6a7cc373c877f761ecf67b57e",
+      "protected": false
+    },
+    {
+      "branch": "test/windows-rc5-remediation-deps",
+      "sha": "c56f1ea66418c00c8cbe1f9912119de56da02d8fc75f05fe571ea5a400d8d2ce",
+      "protected": false
+    },
+    {
+      "branch": "test/windows-rc5-remediation-gui-diagnostic",
+      "sha": "0ddf4cce4f00ec34f27d5fc6469f86008dda1efb21517606fdb3480c70716968",
+      "protected": false
+    },
+    {
+      "branch": "test/windows-rc5-source-tests",
+      "sha": "bda2348df7357a029ed710ad1b2ef9e0df03482b9a97ac8100d9e0772cbc6dc5",
+      "protected": false
+    },
+    {
+      "branch": "test/windows-rc5-wheel-audit",
+      "sha": "d845fa94cb3e2e4225fc0b259a063ca2d9a3510c87d6046b6732a3d09444561b",
+      "protected": false
+    },
+    {
+      "branch": "test/windows-release-license-materials",
+      "sha": "78eb427122896f6bf4aaa001b125b9a3a4dcb3bde79a3fe0f22e74d6eed180dd",
+      "protected": false
+    },
+    {
+      "branch": "test/windows-release-package",
+      "sha": "dad3f69a7c579b024e3bd9fc66b6e408ee5cc7c30806af0d93eb9cd2a955bd21",
+      "protected": false
+    },
+    {
+      "branch": "test/windows-remediation-acceptance",
+      "sha": "783ff769614603a66ff18398abb511f14594fb36118bd8188b1d1647a444f231",
+      "protected": false
+    }
+  ],
+  "evidence": [
+    {
+      "run": 47699606381,
+      "sha": "cc7e4d7c28b47b2f42af88da6eccd319d1ec3d63b8c160b8b273a31f5c62b6b1",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Herurg123/pii-shield-releases/actions/runs/47699606381"
+    },
+    {
+      "run": 47700577092,
+      "sha": "f2b715ab1bef8545a87f8a37d90adad763a890daede68d28bd704370524bc068",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Herurg123/pii-shield-releases/actions/runs/47700577092"
+    },
+    {
+      "run": 47742085740,
+      "sha": "1d26c12cb076eeae5e459547f6fc7d3a1ed6e91ec4d04b3489000ecad66106c4",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Herurg123/pii-shield-releases/actions/runs/47742085740"
+    },
+    {
+      "run": 47745036843,
+      "sha": "1c60135d7d4642655b4f85c93a2ba273b3b107107132203b30878774c4df3dfd",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Herurg123/pii-shield-releases/actions/runs/47745036843"
+    },
+    {
+      "run": 47746065030,
+      "sha": "77d8f67103a38ad98ec41397ec1890d76e6235581ae60c5d722b1d0580634c4e",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Herurg123/pii-shield-releases/actions/runs/47746065030"
+    },
+    {
+      "run": 47746427930,
+      "sha": "06819fc158cf7c4cd66b9553326301433d249130b986ad8126ebae72cbc60f14",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Herurg123/pii-shield-releases/actions/runs/47746427930"
+    },
+    {
+      "run": 47746832921,
+      "sha": "3868560a4642d58b90b0acd6bb9e37568897b5b6d261ddea0c03d87684ba2803",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Herurg123/pii-shield-releases/actions/runs/47746832921"
+    },
+    {
+      "run": 47748231364,
+      "sha": "f8ad1118eccc0dfd02b708ff500859d5a17b0ec475ad58579c28b0c71971631a",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Herurg123/pii-shield-releases/actions/runs/47748231364"
+    },
+    {
+      "run": 47749366639,
+      "sha": "04312bbb3051c98d5d2f484730b50fcc2310629ce105676a45d430c22ecdd41b",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Herurg123/pii-shield-releases/actions/runs/47749366639"
+    },
+    {
+      "run": 47749448722,
+      "sha": "1294ac1a20a12abe7f41fee28926d988bfae8f5f4681c18eb03ed1560971d692",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Herurg123/pii-shield-releases/actions/runs/47749448722"
+    },
+    {
+      "run": 47748518217,
+      "sha": "90d2423ea617caa5a566fe26baf409c067adced92e1b021a031fb082bd69cd7b",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Herurg123/pii-shield-releases/actions/runs/47748518217"
+    },
+    {
+      "run": 47751907971,
+      "sha": "8627b04b97c271b06eea5854a2ad466a97de6f630df3c5dbd085e9c9cb736e85",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Herurg123/pii-shield-releases/actions/runs/47751907971"
+    },
+    {
+      "run": 47785229931,
+      "sha": "858753e92e422e8be8b99b30286943589a99ceb1aa5b792f2f2fad6a1f91ff8e",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Herurg123/pii-shield-releases/actions/runs/47785229931"
+    },
+    {
+      "run": 47787892899,
+      "sha": "d5aff41b0d7028add213e8effd41ebcab2eb2b1bf5a7b030eb769f75a820e6e5",
+      "status": "completed",
+      "conclusion": "failure",
+      "attempt": 3,
+      "note": "Публикация состоялась; первоначальная анонимная проверка не подтвердилась.",
+      "url": "https://github.com/Herurg123/pii-shield-releases/actions/runs/47787892899"
+    },
+    {
+      "run": 47806274585,
+      "sha": "748ade66b2159baa8320d1da6f2e8377117b228becbf7d29bb8666a84e04c553",
+      "status": "completed",
+      "conclusion": "success",
+      "note": "Независимая анонимная проверка трёх файлов.",
+      "url": "https://github.com/Herurg123/pii-shield-releases/actions/runs/47806274585"
+    }
+  ],
+  "release": [
+    {
+      "tag": "v0.20.011",
+      "draft": false,
+      "prerelease": true,
+      "assets": [
+        {
+          "name": "manifest.json",
+          "size": 364517,
+          "digest": "sha256:b05ea0ffb68c5f7f2ffff5581af7d436f64aeb6a5ca4b75f52c0142a51492fc4"
+        },
+        {
+          "name": "PII-Shield-windows-x64.zip",
+          "size": 72605714,
+          "digest": "sha256:a7646dcbe8dc86d186360d2f41459b93ecd733f8112bcc17a74efebf5b0069ce"
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "size": 173,
+          "digest": "sha256:ca71fe09db03c3209f34bd1201568ea13fb61afe61db35ab35a72fe3ba2a306b"
+        }
+      ]
+    }
+  ],
+  "verification": [
+    "2026-12-07T11:03:48.9149338Z PII-Shield-windows-x64.zip: OK",
+    "2026-12-07T11:03:48.9150175Z manifest.json: OK",
+    "2026-12-07T11:03:48.9150716Z SHA256SUMS.txt: OK",
+    "2026-12-07T11:03:49.1429044Z PUBLIC_PRE_RELEASE_BYTES_PASS 472050510 a7646dcbe8dc86d186360d2f41459b93ecd733f8112bcc17a74efebf5b0069ce"
+  ]
+}
