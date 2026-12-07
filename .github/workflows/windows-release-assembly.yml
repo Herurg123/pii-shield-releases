@@ -1,7 +1,7 @@
 name: Автономная сборка и приёмка Windows
 on:
   push:
-    branches: [main, automation/windows-relink-fix]
+    branches: [main, automation/windows-release-assembly]
     paths: ['release/windows/**', '.github/workflows/windows-release-assembly.yml']
   workflow_dispatch:
 permissions: {}
@@ -24,7 +24,7 @@ jobs:
           from pathlib import Path
           repo=os.environ["GITHUB_REPOSITORY"];sha=os.environ["GITHUB_SHA"]
           assert repo=="Herurg123/pii-shield-releases" and re.fullmatch(r"[0-9a-f]{64}",sha)
-          assert os.environ["GITHUB_REF"] in ("refs/heads/main","refs/heads/automation/windows-relink-fix")
+          assert os.environ["GITHUB_REF"] in ("refs/heads/main","refs/heads/automation/windows-release-assembly")
           with tempfile.TemporaryDirectory(prefix="pii-release-ci-") as td:
               dest=Path(td)/"checkout";dest.mkdir()
               env={k:v for k,v in os.environ.items() if not any(w in k.upper() for w in ("TOKEN","SECRET","PASSWORD","CREDENTIAL","AUTHORIZATION"))}
@@ -38,7 +38,7 @@ jobs:
               assert run(git+["rev-parse","HEAD"])==sha
               subprocess.run([sys.executable,str(dest/"release"/"windows"/"validate_release_plan.py")],cwd=dest,env=env,check=True)
   relink:
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/automation/windows-relink-fix'
+    if: github.ref == 'refs/heads/main'
     needs: plan
     runs-on: windows-2022
     timeout-minutes: 55
@@ -50,7 +50,7 @@ jobs:
           from pathlib import Path
           repo=os.environ["GITHUB_REPOSITORY"];sha=os.environ["GITHUB_SHA"]
           assert repo=="Herurg123/pii-shield-releases" and re.fullmatch(r"[0-9a-f]{64}",sha)
-          assert os.environ["GITHUB_REF"] in ("refs/heads/main","refs/heads/automation/windows-relink-fix")
+          assert os.environ["GITHUB_REF"] in ("refs/heads/main","refs/heads/automation/windows-release-assembly")
           with tempfile.TemporaryDirectory(prefix="pii-release-ci-") as td:
               dest=Path(td)/"checkout";dest.mkdir()
               env={k:v for k,v in os.environ.items() if not any(w in k.upper() for w in ("TOKEN","SECRET","PASSWORD","CREDENTIAL","AUTHORIZATION"))}
@@ -79,7 +79,7 @@ jobs:
           from pathlib import Path
           repo=os.environ["GITHUB_REPOSITORY"];sha=os.environ["GITHUB_SHA"]
           assert repo=="Herurg123/pii-shield-releases" and re.fullmatch(r"[0-9a-f]{64}",sha)
-          assert os.environ["GITHUB_REF"] in ("refs/heads/main","refs/heads/automation/windows-relink-fix")
+          assert os.environ["GITHUB_REF"] in ("refs/heads/main","refs/heads/automation/windows-release-assembly")
           with tempfile.TemporaryDirectory(prefix="pii-release-ci-") as td:
               dest=Path(td)/"checkout";dest.mkdir()
               env={k:v for k,v in os.environ.items() if not any(w in k.upper() for w in ("TOKEN","SECRET","PASSWORD","CREDENTIAL","AUTHORIZATION"))}

@@ -10,6 +10,6 @@ Python 3.12.16 x64 из python-build-standalone 20261201, SHA-256 67d952ecde2c1e
 
 Qt/PySide6/Shiboken6 располагаются в заменяемых отдельных DLL/PYD. Изменённые библиотеки должны иметь совместимый ABI и ожидаемые имена. Не ограничиваются права, предоставленные LGPL/GPL. Проверка замены и конкретный соответствующий исходный код обязательны до выпуска.
 
-lxml Windows: точный upstream build https://github.com/lxml/lxml/actions/runs/46260964995/job/141366687176 ; рецепт нативных библиотек https://github.com/lxml/libxml2-win-binaries/tree/09829d8af2e63fff6891c7b9e1627fa53cb921b7 . Возможность пересборки с изменённой libiconv следует подтвердить отдельно.
+lxml Windows: точный upstream build https://github.com/lxml/lxml/actions/runs/46260964995/job/141366687176 ; рецепт нативных библиотек https://github.com/lxml/libxml2-win-binaries/tree/09829d8af2e63fff6891c7b9e1627fa53cb921b7 . Техническая возможность пересборки с изменённой libiconv подтверждена: https://github.com/Herurg123/pii-shield-releases/actions/runs/47745036843 . Рецепт: release/windows/relink_lxml.py; исходники всех четырёх библиотек закреплены в нём. Проверка не заменяет окончательный комплект соответствующих исходников и лицензионных уведомлений.
 
 Кандидат не содержит утверждения, что все условия дистрибуции выполнены.
