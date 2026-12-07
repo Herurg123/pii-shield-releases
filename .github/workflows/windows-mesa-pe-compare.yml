@@ -1,0 +1,66 @@
+name: Сверка содержимого Mesa без цифровой подписи
+on:
+  push:
+    branches: [test/windows-release-package]
+    paths: ['.github/workflows/windows-mesa-pe-compare.yml']
+permissions: {}
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Сравнить заголовки и секции PE
+        shell: python
+        run: |
+          import hashlib,json,pathlib,subprocess,tempfile,urllib.request,struct,zipfile,shutil
+          def sha(x): return hashlib.sha256(x).hexdigest()
+          def emit(k,v): print(k,json.dumps(v,ensure_ascii=True),flush=True)
+          def get(url,p,expected):
+              with urllib.request.urlopen(urllib.request.Request(url,headers={"User-Agent":"PII-Shield-audit"}),timeout=120) as r:
+                  if not r.geturl().startswith("https://"): raise ValueError("redirect")
+                  data=r.read(100_000_001)
+              if len(data)>100_000_000 or sha(data)!=expected: raise ValueError("archive digest")
+              p.write_bytes(data)
+          def pe(b):
+              def u16(o): return struct.unpack_from("<H",b,o)[0]
+              def u32(o): return struct.unpack_from("<I",b,o)[0]
+              h=u32(0x3c)
+              assert b[:2]==b"MZ" and b[h:h+4]==b"PE\0\0"
+              n=u16(h+6); opt=h+24; sz=u16(h+20); assert u16(opt)==0x20b and 0<n<100
+              secdir=opt+112+8*4
+              cert,cs=u32(secdir),u32(secdir+4)
+              sections=[]
+              for i in range(n):
+                  pos=opt+sz+40*i
+                  name=b[pos:pos+8].rstrip(b"\0").decode("ascii"); vs,va,rs,rp=struct.unpack_from("<IIII",b,pos+8)
+                  assert rp+rs<=len(b)
+                  sections.append({"name":name,"virtual_size":vs,"virtual_address":va,"raw_size":rs,"sha256":sha(b[rp:rp+rs]),"flags":u32(pos+36)})
+              x=bytearray(b)
+              x[opt+64:opt+68]=b"\0"*4
+              x[secdir:secdir+8]=b"\0"*8
+              if cert or cs:
+                  assert cert and cs and cert+cs==len(b)
+                  del x[cert:]
+              return {"size":len(b),"sha256":sha(b),"timestamp":u32(h+8),"certificate_size":cs,"sections":sections,"unsigned_normalized_sha256":sha(x)}
+          with tempfile.TemporaryDirectory() as td:
+              root=pathlib.Path(td)
+              wheel=root/"qt.whl"
+              get("https://files.pythonhosted.org/packages/6f/f0/8db372b4730d9a847edd7c1007f23a468e5ee529a322a2e7d26fc788186f/pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",wheel,"b5b31abbf2d5c64e8b756d81b198744ef62b0a3c47f0e33ca87523fdd369a9ea")
+              with zipfile.ZipFile(wheel) as z: data=z.read("PySide6/opengl32sw.dll")
+              assert sha(data)=="f1bc949f81f758f4c22357cf157e30409caf104d3c6b7293c15bd27c79434b9b"
+              original=pe(data);emit("PE_WHEEL",original)
+              matches=[]
+              tool=shutil.which("7z") or shutil.which("7zz");assert tool
+              for name,digest in [
+                  ("opengl32sw-64-mesa_11_2_2-signed_sha256.7z","c61f801c1760aa24b02c7a8354323cddf368b86f8f5c34b50b3b224f7d728afd"),
+                  ("opengl32sw-64-mesa_11_2_2-signed.7z","e2927d195699ef03685f38a64009b4c791d85f066a7d0ca580540eacb5b50a3d"),
+                  ("opengl32sw-64-mesa_11_2_2.7z","142a74bfbe7d2b1bf633925f130b29eb10ffa9fb87cc1bbd05ee2624ee81d261")]:
+                  try:
+                      f=root/name; get("https://download.qt.io/development_releases/prebuilt/llvmpipe/windows/"+name,f,digest)
+                      other=pe(subprocess.check_output([tool,"x","-so",str(f),"opengl32sw.dll"]))
+                      eq=original["unsigned_normalized_sha256"]==other["unsigned_normalized_sha256"]
+                      emit("PE_COMPARISON",{"archive":name,"pe":other,"equal_sections":original["sections"]==other["sections"],"equal_without_certificate_and_checksum":eq})
+                      if eq: matches.append(name)
+                  except Exception as exc: emit("PE_ERROR",{"archive":name,"error":str(exc)})
+              emit("PE_RESULT",{"normalized_matches":matches,"release_approved":False})
+              if not matches: raise SystemExit(1)
