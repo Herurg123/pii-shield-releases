@@ -73,6 +73,10 @@ def main():
         api=MockGitHub()
         rid,draft_h,draft_m=stage(api,root/"out",plan,review,raw,commit,123,"owner")
         assert api.rel["draft"] and api.patch_count==0 and rid==5 and draft_h==h and draft_m==hm
+        assert api.rel["body"].startswith("**[Описание программы и инструкция по использованию]("+WEB+"#readme)**")
+        assert "[Структура проекта и исходный код]("+WEB+"#репозитории-pii-shield)" in api.rel["body"]
+        assert "`release_approved: false`" in api.rel["body"] and WEB+"/actions/runs/123" in api.rel["body"]
+        assert "SHA-256 ZIP: "+h in api.rel["body"] and "https://github.com/"+plan["sources"]["core"]["repository"]+"/tree/"+plan["sources"]["core"]["commit"] in api.rel["body"]
         bad(lambda:publish(api,rid,h,hm,commit,plan,review,raw,123,"owner"))
         assert api.patch_count==0
         api.review_comment="APPROVE "+h
