@@ -127,15 +127,26 @@ def main(out, observed=None, actual_native=None):
     add("cpython-liblzma","cpython","liblzma","5.8.4","0BSD","PYTHON.json _lzma; downloads.json 20261201","provider-build-metadata")
     add("cpython-zlib","cpython","zlib","1.4","Zlib","PYTHON.json core; Windows recipe pythoncore.vcxproj","provider-build-metadata")
     add("cpython-hacl","cpython","HACL*","bb3d0dc8d9d15a5cd51094d5b69e70aa09005ff0","NOASSERTION","PYTHON.json core Hacl_Hash objects; CPython Modules/_hacl/refresh.sh","provider-build-metadata")
+    # Признаки встроенных компонентов из точных байтов, не подмена карты линковки.
+    native_evidence=read(ROOT/"final-native-evidence.json")
+    need(native_evidence["run"]==47773907152 and native_evidence["release_approved"] is False,"Нет доказательств нативной области")
+    actual_hashes={x["path"]:x["sha256"] for x in files}
+    need(len(native_evidence["binary"])==40 and all(actual_hashes.get(x["path"])==x["sha256"] for x in native_evidence["binary"]),"Изменились точные нативные бинарники")
+    native_scope=native_evidence["scope"]
+    need(len(native_scope["mupdf"]["thirdparty"])==16 and len(native_scope["qt"]["direct_qt_modules"])==6,"Изменилась нативная область")
+    # BLAKE2 присутствует в точных объектах CPython: дополнительно фиксируем источник.
+    add("cpython-blake2","cpython","BLAKE2", "CPython 3.12.16 vendored","NOASSERTION","PYTHON.json blake2b_impl/blake2s_impl; 29 дополнительных исходных уведомлений; final-native-evidence.json","provider-build-metadata")
+    add("cpython-dtoa","cpython","dtoa (David M. Gay)", "CPython 3.12.16 vendored","NOASSERTION","PYTHON.json dtoa.obj; Python/dtoa.c; final-native-evidence.json","provider-build-metadata")
+    add("cpython-dynamic-annotations","cpython","Dynamic Annotations", "CPython 3.12.16 vendored","NOASSERTION","PYTHON.json dynamic_annotations.obj; Python/dynamic_annotations.c; final-native-evidence.json","provider-build-metadata")
     # Каталог исходников Qt содержит также тесты, инструменты и код других ОС.
     # Не добавляем его целиком к фактическим компонентам, пока не доказана связь с бинарником.
     pending=[
       {"id":"qt-vendored","reason":"Точное сопоставление встроенных Qt-компонентов с конфигурацией Windows; 105 исходных атрибуций не равны runtime"},
       {"id":"mupdf-vendored","reason":"Точное сопоставление встроенных MuPDF-компонентов с проектами Windows"},
-      {"id":"cpython-vendored","reason":"Основные компоненты Python сопоставлены с рецептом и объектными файлами; 88 точных исходных файлов HACL*, mpdecimal, Expat с уведомлениями включаются в каталог, проверка 47751907971; остаётся проверка других встроенных компонентов и полноты уведомлений"},
+      {"id":"cpython-vendored","reason":"Основные компоненты Python сопоставлены с рецептом и объектными файлами; 88 точных исходных файлов HACL*, mpdecimal, Expat и 29 дополнительных файлов с уведомлениями CPython; 210 объектов ядра и 17 расширений сопоставлены в 47773907152; остаётся итоговая проверка"},
       {"id":"openssl-native","reason":"Оригинальные LICENSE.txt и AUTHORS.md обеих версий сверены, все 58 выбранных материалов получены; проверить итоговое включение и полноту уведомлений связанных компонентов"},
       {"id":"final-review","reason":"Окончательная проверка текстов, соответствующих исходников и точных байтов выпуска"}]
-    result={"schema":1,"version":plan["version"],"core_commit":plan["sources"]["core"]["commit"],"desktop_commit":plan["sources"]["desktop"]["commit"],"scope":"Реестр фактического кандидата; вложенные сторонние компоненты с доказательством отдельно, неподтверждённые области открыты","outer":files,"frozen":modules,"components":direct+embedded,"pending":pending,"release_approved":False}
+    result={"schema":1,"version":plan["version"],"core_commit":plan["sources"]["core"]["commit"],"desktop_commit":plan["sources"]["desktop"]["commit"],"scope":"Реестр фактического кандидата; вложенные сторонние компоненты с доказательством отдельно, неподтверждённые области открыты","outer":files,"frozen":modules,"components":direct+embedded,"native_scope_evidence":{"run":native_evidence["run"],"binary_markers":native_evidence["binary"],"mupdf_project_candidates":native_scope["mupdf"],"qt_direct_modules":native_scope["qt"]["direct_qt_modules"]},"pending":pending,"release_approved":False}
     out.mkdir(parents=True,exist_ok=False)
     (out/"component-inventory.json").write_text(json.dumps(result,ensure_ascii=False,sort_keys=True,indent=2)+"\n",encoding="utf-8")
     def spdxid(id): return "SPDXRef-"+re.sub(r"[^a-zA-Z0-9.-]","-",id)

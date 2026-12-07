@@ -4,7 +4,7 @@
 """
 import ast, hashlib, json, os, re, subprocess, sys, tarfile, tempfile, tomllib, urllib.request, zipfile
 from pathlib import Path, PurePosixPath
-from verify_native_notices import MUPDF_OWNER, MUPDF_NOTICE_HASHES, QT_SOURCE_OWNERS, qt_reference_rows
+from verify_native_notices import MUPDF_OWNER, MUPDF_NOTICE_HASHES, QT_SOURCE_OWNERS, qt_reference_rows, CPYTHON_EXTRA_NOTICE_HASHES
 ROOT=Path(__file__).resolve().parent
 def need(ok,msg):
     if not ok: raise ValueError(msg)
@@ -33,6 +33,7 @@ def cpython_notice_source(owner,name):
     # В этих исходниках уведомления находятся в комментариях C/H/ASM.
     # Сохраняются точные байты исходников из закреплённого архива, без исполнения.
     if owner!="native-cpython-3.12.16.tar.xz": return False
+    if name in CPYTHON_EXTRA_NOTICE_HASHES: return True
     p=PurePosixPath(name)
     if not p.parts or p.parts[0]!="Python-3.12.16": return False
     rel="/".join(p.parts[1:])
