@@ -69,6 +69,13 @@ def verify(archive,manifest):
         need("LICENSES/MICROSOFT-RUNTIME.md" in actual and all(url.encode() in z.read("LICENSES/MICROSOFT-RUNTIME.md") for url in rights["terms"]),"Нет уведомления Microsoft")
         catalog=obj(base+"source-catalog/material-index.json")
         need(len(catalog["archives"])==89 and len(catalog["materials"])>=1147,"Неполный каталог")
+        # Режим Python -I исключает каталог сценария из sys.path.
+        import importlib.util
+        spec=importlib.util.spec_from_file_location("verify_native_notices",Path(__file__).resolve().with_name("verify_native_notices.py"))
+        need(spec is not None and spec.loader is not None,"Нет сценария проверки уведомлений")
+        notices=importlib.util.module_from_spec(spec);spec.loader.exec_module(notices)
+        native_notice_status=notices.verify_native_notices(catalog,obj("LICENSES/native-provenance-result.json"))
+        print("INDEPENDENT_NATIVE_NOTICES_PASS",json.dumps(native_notice_status,sort_keys=True),flush=True)
         materials={}
         for x in catalog["materials"]:
             p=base+"source-catalog/"+x["file"];path_key(p)
