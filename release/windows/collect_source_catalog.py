@@ -26,7 +26,7 @@ def safe(name):
     return not p.is_absolute() and p.parts and all(x not in ("",".","..") and not any(c in x for c in '\\\x00') for x in p.parts)
 def selected(name):
     p=PurePosixPath(name);s=p.name.lower()
-    return bool(re.match(r"^(licen[cs]e|copying|copyright|notice|authors|third.party.licenses|thirdpartynotices)([._-].*)?$",s) or s in ("qt_attribution.json","cargo.lock",".tag","python.json","_build.py") or ("licenses" in [x.lower() for x in p.parts] and s.endswith((".txt",".md",".rst",".license"))) or ("/sboms/" in name.lower() and s.endswith(".json")))
+    return bool(re.match(r"^(licen[cs]e|copying|copyright|notice|authors|third.party.licenses|thirdpartynotices)([._-].*)?$",s) or s in ("qt_attribution.json","cargo.lock",".tag","python.json","_build.py","readme","readme.txt","readme.md") or ("licenses" in [x.lower() for x in p.parts] and s.endswith((".txt",".md",".rst",".license"))) or ("/sboms/" in name.lower() and s.endswith(".json")))
 class Catalog:
     def __init__(self,out):
         self.out=out;out.mkdir(parents=True,exist_ok=False)
@@ -91,7 +91,9 @@ class Catalog:
             finally:
                 if process and process.poll() is None: process.kill();process.wait()
         n=len(self.materials)-before
-        need(n>0,"Не найдено лицензионных материалов: "+owner)
+        if n==0 and owner.startswith(("native-iconv-","native-libxml2-","native-libxslt-","native-zlib-")):
+            self.parse_warnings.append({"owner":owner,"mode":"binary-archive-no-license","error":"Тексты берутся из точной ревизии исходников"})
+        else: need(n>0,"Не найдено лицензионных материалов: "+owner)
         return count,n
     def archive(self,owner,row,tmp):
         need(re.fullmatch(r"[a-z0-9._-]+",owner),"Неверный идентификатор")
@@ -105,6 +107,26 @@ class Catalog:
         result={"owner":owner,"url":row["url"],"bytes":row["bytes"],"sha256":row["sha256"],"members":members,"materials":materials,"independent_hash":row.get("independent_hash",True)}
         self.archives.append(result);emit("SOURCE_CATALOG_INPUT",result)
         p.unlink()
+    def git_source(self,owner,repo,sha,tmp):
+        need(re.fullmatch(r"[a-z0-9._-]+",owner) and re.fullmatch(r"[0-9a-f]{40}",sha),"Неверная ревизия источника")
+        need(repo in {"lxml/libxml2-win-binaries","winlibs/libiconv","winlibs/libxml2","winlibs/libxslt","winlibs/zlib"},"Неразрешённый репозиторий")
+        d=tmp/owner;d.mkdir()
+        env={k:v for k,v in os.environ.items() if not any(w in k.upper() for w in ("TOKEN","SECRET","PASSWORD","CREDENTIAL","AUTHORIZATION"))}
+        env.update({"GIT_CONFIG_NOSYSTEM":"1","GIT_CONFIG_GLOBAL":os.devnull,"GIT_TERMINAL_PROMPT":"0"})
+        git=["git","-c","credential.helper=","-c","core.autocrlf=false","-c","protocol.file.allow=never"]
+        def run(*args): return subprocess.check_output(git+list(args),cwd=d,env=env)
+        run("init");run("fetch","--depth","1","https://github.com/"+repo+".git",sha)
+        need(run("rev-parse","FETCH_HEAD").decode().strip()==sha,"Ревизия источника изменилась")
+        entries=run("ls-tree","-r","-z","FETCH_HEAD").split(b"\0");n=0;count=0
+        for line in entries:
+            if not line: continue
+            meta,name=line.split(b"\t",1);mode,kind,oid=meta.decode("ascii").split();name=name.decode("utf-8")
+            count+=1
+            if kind=="blob" and mode in ("100644","100755") and (selected(name) or name in ("libiconv.patch","build.ps1",".gitmodules","README.md",".github/workflows/main.yml")):
+                data=run("cat-file","blob",oid);self.material(owner,name,data);n+=1
+        need(n>0,"Нет материалов ревизии")
+        result={"owner":owner,"repository":repo,"commit":sha,"tree":run("rev-parse","FETCH_HEAD^{tree}").decode().strip(),"members":count,"materials":n}
+        self.archives.append(result);emit("SOURCE_CATALOG_GIT",result)
     def finish(self):
         dump(self.out/"material-index.json",{"scope":"Каталог точных источников, не заключение о составе исполняемого приложения","archives":self.archives,"materials":self.materials})
         dump(self.out/"provider-sboms.json",self.sbom)
@@ -130,6 +152,13 @@ def main(out):
             if row["url"].endswith(".7z") or row["sha256"] in used: continue
             owner="native-"+row["name"].lower().replace("_","-")
             c.archive(owner,row,tmp);used.add(row["sha256"])
+        for owner,repo,sha in [
+            ("recipe-lxml","lxml/libxml2-win-binaries","09829d8af2e63fff6891c7b9e1627fa53cb921b7"),
+            ("source-libiconv","winlibs/libiconv","accac417318a3eef7402685a268cab8037e62ba1"),
+            ("source-libxml2","winlibs/libxml2","c8797dc3b7964fabdb94d0b3176afb461afbd40b"),
+            ("source-libxslt","winlibs/libxslt","c0076eaa6e0d1f99e01107e8db225a308eb1e543"),
+            ("source-zlib","winlibs/zlib","cf7eb981cf4fce56a88608c68fd3f255a2c452c9")]:
+            c.git_source(owner,repo,sha,tmp)
     summary=c.finish()
     summary["release_approved"]=False
     summary["pending"]=["Сопоставление каталога источников с каждым фактическим компонентом runtime","Проверка точного состава встроенных библиотек и уведомлений","Комплект пересборки/соответствующих исходников и окончательный допуск"]
