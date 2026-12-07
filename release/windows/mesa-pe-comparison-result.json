@@ -1,0 +1,337 @@
+{
+  "run": 47742085740,
+  "job": 146375356126,
+  "release_approved": false,
+  "records": [
+    {
+      "kind": "PE_WHEEL",
+      "data": {
+        "size": 20639544,
+        "sha256": "f1bc949f81f758f4c22357cf157e30409caf104d3c6b7293c15bd27c79434b9b",
+        "timestamp": 1465899728,
+        "certificate_size": 12088,
+        "sections": [
+          {
+            "name": ".text",
+            "virtual_size": 14595892,
+            "virtual_address": 4096,
+            "raw_size": 14596096,
+            "sha256": "39880e8a7f5ca7e58e7aa0a635508842dace554d77f62267cb2927e48d951307",
+            "flags": 1610612768
+          },
+          {
+            "name": ".rdata",
+            "virtual_size": 5154952,
+            "virtual_address": 14602240,
+            "raw_size": 5155328,
+            "sha256": "bfb5d97db84e01d1a4582b95a2fa089ea1d4334197fb6255c5ad2ddc68728190",
+            "flags": 1073741888
+          },
+          {
+            "name": ".data",
+            "virtual_size": 469464,
+            "virtual_address": 19759104,
+            "raw_size": 102400,
+            "sha256": "92d30b6c15da74da87b4c3b895c3e8a60011a8148aba544411ba880adead4994",
+            "flags": 3221225536
+          },
+          {
+            "name": ".pdata",
+            "virtual_size": 671340,
+            "virtual_address": 20230144,
+            "raw_size": 671744,
+            "sha256": "d76fecd0034546cb4ee93b89731499d7fbe090bd902b85ea8e37dbf5f8f6ab38",
+            "flags": 1073741888
+          },
+          {
+            "name": ".gfids",
+            "virtual_size": 2208,
+            "virtual_address": 20901888,
+            "raw_size": 2560,
+            "sha256": "a5b43c1bda6b3849d8f0ce54e9a963c0bd9db7126628299015c46683a9cc6678",
+            "flags": 1073741888
+          },
+          {
+            "name": ".tls",
+            "virtual_size": 9,
+            "virtual_address": 20905984,
+            "raw_size": 512,
+            "sha256": "4c6474903705cb450bb6434c29e8854f17d8324efca1fdb9ee9008599060883a",
+            "flags": 3221225536
+          },
+          {
+            "name": "_RDATA",
+            "virtual_size": 5856,
+            "virtual_address": 20910080,
+            "raw_size": 6144,
+            "sha256": "1c959b16af1c1954ed8e22d0f900399174496c17c34dcbbde3393b8a0930ac9e",
+            "flags": 1073741888
+          },
+          {
+            "name": ".reloc",
+            "virtual_size": 91536,
+            "virtual_address": 20918272,
+            "raw_size": 91648,
+            "sha256": "bbb9a7cd9f484b2e2e45681562013b59925909a6d4361b1a71b56bc8207bf0ee",
+            "flags": 1107296320
+          }
+        ],
+        "unsigned_normalized_sha256": "d303dd60bbf11418063f4bb72292e481ca1e88d84915fbd049a21666b92c0ee0"
+      }
+    },
+    {
+      "kind": "PE_COMPARISON",
+      "data": {
+        "archive": "opengl32sw-64-mesa_11_2_2-signed_sha256.7z",
+        "pe": {
+          "size": 20639888,
+          "sha256": "b04de4541863bc7d8879040a78889c4849c1b1da2784c4630f734c146c2998ce",
+          "timestamp": 1465899728,
+          "certificate_size": 12432,
+          "sections": [
+            {
+              "name": ".text",
+              "virtual_size": 14595892,
+              "virtual_address": 4096,
+              "raw_size": 14596096,
+              "sha256": "39880e8a7f5ca7e58e7aa0a635508842dace554d77f62267cb2927e48d951307",
+              "flags": 1610612768
+            },
+            {
+              "name": ".rdata",
+              "virtual_size": 5154952,
+              "virtual_address": 14602240,
+              "raw_size": 5155328,
+              "sha256": "bfb5d97db84e01d1a4582b95a2fa089ea1d4334197fb6255c5ad2ddc68728190",
+              "flags": 1073741888
+            },
+            {
+              "name": ".data",
+              "virtual_size": 469464,
+              "virtual_address": 19759104,
+              "raw_size": 102400,
+              "sha256": "92d30b6c15da74da87b4c3b895c3e8a60011a8148aba544411ba880adead4994",
+              "flags": 3221225536
+            },
+            {
+              "name": ".pdata",
+              "virtual_size": 671340,
+              "virtual_address": 20230144,
+              "raw_size": 671744,
+              "sha256": "d76fecd0034546cb4ee93b89731499d7fbe090bd902b85ea8e37dbf5f8f6ab38",
+              "flags": 1073741888
+            },
+            {
+              "name": ".gfids",
+              "virtual_size": 2208,
+              "virtual_address": 20901888,
+              "raw_size": 2560,
+              "sha256": "a5b43c1bda6b3849d8f0ce54e9a963c0bd9db7126628299015c46683a9cc6678",
+              "flags": 1073741888
+            },
+            {
+              "name": ".tls",
+              "virtual_size": 9,
+              "virtual_address": 20905984,
+              "raw_size": 512,
+              "sha256": "4c6474903705cb450bb6434c29e8854f17d8324efca1fdb9ee9008599060883a",
+              "flags": 3221225536
+            },
+            {
+              "name": "_RDATA",
+              "virtual_size": 5856,
+              "virtual_address": 20910080,
+              "raw_size": 6144,
+              "sha256": "1c959b16af1c1954ed8e22d0f900399174496c17c34dcbbde3393b8a0930ac9e",
+              "flags": 1073741888
+            },
+            {
+              "name": ".reloc",
+              "virtual_size": 91536,
+              "virtual_address": 20918272,
+              "raw_size": 91648,
+              "sha256": "bbb9a7cd9f484b2e2e45681562013b59925909a6d4361b1a71b56bc8207bf0ee",
+              "flags": 1107296320
+            }
+          ],
+          "unsigned_normalized_sha256": "d303dd60bbf11418063f4bb72292e481ca1e88d84915fbd049a21666b92c0ee0"
+        },
+        "equal_sections": true,
+        "equal_without_certificate_and_checksum": true
+      }
+    },
+    {
+      "kind": "PE_COMPARISON",
+      "data": {
+        "archive": "opengl32sw-64-mesa_11_2_2-signed.7z",
+        "pe": {
+          "size": 20633208,
+          "sha256": "bca15d37fdd6dcec34a01459f7710a572b9eb7f6f8b5d382a8d66c65d65b16d5",
+          "timestamp": 1465899728,
+          "certificate_size": 5752,
+          "sections": [
+            {
+              "name": ".text",
+              "virtual_size": 14595892,
+              "virtual_address": 4096,
+              "raw_size": 14596096,
+              "sha256": "39880e8a7f5ca7e58e7aa0a635508842dace554d77f62267cb2927e48d951307",
+              "flags": 1610612768
+            },
+            {
+              "name": ".rdata",
+              "virtual_size": 5154952,
+              "virtual_address": 14602240,
+              "raw_size": 5155328,
+              "sha256": "bfb5d97db84e01d1a4582b95a2fa089ea1d4334197fb6255c5ad2ddc68728190",
+              "flags": 1073741888
+            },
+            {
+              "name": ".data",
+              "virtual_size": 469464,
+              "virtual_address": 19759104,
+              "raw_size": 102400,
+              "sha256": "92d30b6c15da74da87b4c3b895c3e8a60011a8148aba544411ba880adead4994",
+              "flags": 3221225536
+            },
+            {
+              "name": ".pdata",
+              "virtual_size": 671340,
+              "virtual_address": 20230144,
+              "raw_size": 671744,
+              "sha256": "d76fecd0034546cb4ee93b89731499d7fbe090bd902b85ea8e37dbf5f8f6ab38",
+              "flags": 1073741888
+            },
+            {
+              "name": ".gfids",
+              "virtual_size": 2208,
+              "virtual_address": 20901888,
+              "raw_size": 2560,
+              "sha256": "a5b43c1bda6b3849d8f0ce54e9a963c0bd9db7126628299015c46683a9cc6678",
+              "flags": 1073741888
+            },
+            {
+              "name": ".tls",
+              "virtual_size": 9,
+              "virtual_address": 20905984,
+              "raw_size": 512,
+              "sha256": "4c6474903705cb450bb6434c29e8854f17d8324efca1fdb9ee9008599060883a",
+              "flags": 3221225536
+            },
+            {
+              "name": "_RDATA",
+              "virtual_size": 5856,
+              "virtual_address": 20910080,
+              "raw_size": 6144,
+              "sha256": "1c959b16af1c1954ed8e22d0f900399174496c17c34dcbbde3393b8a0930ac9e",
+              "flags": 1073741888
+            },
+            {
+              "name": ".reloc",
+              "virtual_size": 91536,
+              "virtual_address": 20918272,
+              "raw_size": 91648,
+              "sha256": "bbb9a7cd9f484b2e2e45681562013b59925909a6d4361b1a71b56bc8207bf0ee",
+              "flags": 1107296320
+            }
+          ],
+          "unsigned_normalized_sha256": "d303dd60bbf11418063f4bb72292e481ca1e88d84915fbd049a21666b92c0ee0"
+        },
+        "equal_sections": true,
+        "equal_without_certificate_and_checksum": true
+      }
+    },
+    {
+      "kind": "PE_COMPARISON",
+      "data": {
+        "archive": "opengl32sw-64-mesa_11_2_2.7z",
+        "pe": {
+          "size": 20627456,
+          "sha256": "d303dd60bbf11418063f4bb72292e481ca1e88d84915fbd049a21666b92c0ee0",
+          "timestamp": 1465899728,
+          "certificate_size": 0,
+          "sections": [
+            {
+              "name": ".text",
+              "virtual_size": 14595892,
+              "virtual_address": 4096,
+              "raw_size": 14596096,
+              "sha256": "39880e8a7f5ca7e58e7aa0a635508842dace554d77f62267cb2927e48d951307",
+              "flags": 1610612768
+            },
+            {
+              "name": ".rdata",
+              "virtual_size": 5154952,
+              "virtual_address": 14602240,
+              "raw_size": 5155328,
+              "sha256": "bfb5d97db84e01d1a4582b95a2fa089ea1d4334197fb6255c5ad2ddc68728190",
+              "flags": 1073741888
+            },
+            {
+              "name": ".data",
+              "virtual_size": 469464,
+              "virtual_address": 19759104,
+              "raw_size": 102400,
+              "sha256": "92d30b6c15da74da87b4c3b895c3e8a60011a8148aba544411ba880adead4994",
+              "flags": 3221225536
+            },
+            {
+              "name": ".pdata",
+              "virtual_size": 671340,
+              "virtual_address": 20230144,
+              "raw_size": 671744,
+              "sha256": "d76fecd0034546cb4ee93b89731499d7fbe090bd902b85ea8e37dbf5f8f6ab38",
+              "flags": 1073741888
+            },
+            {
+              "name": ".gfids",
+              "virtual_size": 2208,
+              "virtual_address": 20901888,
+              "raw_size": 2560,
+              "sha256": "a5b43c1bda6b3849d8f0ce54e9a963c0bd9db7126628299015c46683a9cc6678",
+              "flags": 1073741888
+            },
+            {
+              "name": ".tls",
+              "virtual_size": 9,
+              "virtual_address": 20905984,
+              "raw_size": 512,
+              "sha256": "4c6474903705cb450bb6434c29e8854f17d8324efca1fdb9ee9008599060883a",
+              "flags": 3221225536
+            },
+            {
+              "name": "_RDATA",
+              "virtual_size": 5856,
+              "virtual_address": 20910080,
+              "raw_size": 6144,
+              "sha256": "1c959b16af1c1954ed8e22d0f900399174496c17c34dcbbde3393b8a0930ac9e",
+              "flags": 1073741888
+            },
+            {
+              "name": ".reloc",
+              "virtual_size": 91536,
+              "virtual_address": 20918272,
+              "raw_size": 91648,
+              "sha256": "bbb9a7cd9f484b2e2e45681562013b59925909a6d4361b1a71b56bc8207bf0ee",
+              "flags": 1107296320
+            }
+          ],
+          "unsigned_normalized_sha256": "d303dd60bbf11418063f4bb72292e481ca1e88d84915fbd049a21666b92c0ee0"
+        },
+        "equal_sections": true,
+        "equal_without_certificate_and_checksum": true
+      }
+    },
+    {
+      "kind": "PE_RESULT",
+      "data": {
+        "normalized_matches": [
+          "opengl32sw-64-mesa_11_2_2-signed_sha256.7z",
+          "opengl32sw-64-mesa_11_2_2-signed.7z",
+          "opengl32sw-64-mesa_11_2_2.7z"
+        ],
+        "release_approved": false
+      }
+    }
+  ]
+}
