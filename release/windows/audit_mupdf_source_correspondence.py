@@ -103,13 +103,16 @@ def main():
         tmp=Path(td);s=pin(sr[0],tmp);m=pin(mr,tmp)
         nested=tmp/"nested-mupdf.tgz";setup_info={}
         with tarfile.open(s,"r:*") as t:
-            hits=[x for x in t.getmembers() if x.isfile() and x.name=="pymupdf-1.28.2/mupdf.tgz"]
-            need(len(hits)==1,"Нет вложенного MuPDF в официальном sdist")
+            members=t.getmembers()
+            emit("PYMUPDF_SDIST_LAYOUT",{"roots":sorted({PurePosixPath(x.name).parts[0] for x in members if PurePosixPath(x.name).parts}),"large_members":[{"name":x.name,"bytes":x.size} for x in members if x.isfile() and x.size>20_000_000],"archive_names":[x.name for x in members if x.isfile() and PurePosixPath(x.name).name.lower().endswith((".tgz",".tar.gz",".tar.xz"))]})
+            hits=[x for x in members if x.isfile() and len(PurePosixPath(x.name).parts)==2 and re.fullmatch(r"mupdf(?:-1\.28\.2(?:-source)?)?\.(?:tgz|tar\.gz)",PurePosixPath(x.name).name,re.I)]
+            need(len(hits)==1,"Нет однозначного вложенного MuPDF в официальном sdist")
             f=t.extractfile(hits[0]);h=hashlib.sha256();nbytes=0
             with nested.open("xb") as out:
                 while b:=f.read(1024*1024):nbytes+=len(b);need(nbytes<=150_000_000,"Слишком большой вложенный архив");h.update(b);out.write(b)
             need(nbytes==hits[0].size,"Не совпал размер вложенного архива")
-            setup=t.extractfile("pymupdf-1.28.2/setup.py").read()
+            setup_path=str(PurePosixPath(hits[0].name).parent/"setup.py")
+            setup=t.extractfile(setup_path).read()
             setup_info={"sha256":digest(setup),"uses_nested_archive":b"if m is None and os.path.isfile(mupdf_tgz)" in setup,"default_archive_url":b"https://mupdf.com/downloads/archive/mupdf-" in setup}
         exact=h.hexdigest()==mr["sha256"] and nbytes==mr["bytes"]
         original_rows=tar_rows(m)
