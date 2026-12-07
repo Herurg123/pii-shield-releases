@@ -28,6 +28,15 @@ def safe(name):
 def selected(name):
     p=PurePosixPath(name);s=p.name.lower()
     return bool(re.match(r"^(licen[cs]e|copying|copyright|notice|authors|third.party.licenses|thirdpartynotices)([._-].*)?$",s) or s in ("qt_attribution.json","cargo.lock","cargo.toml","crtlicense.txt",".tag","python.json","_build.py","readme","readme.txt","readme.md") or ("licenses" in [x.lower() for x in p.parts] and s.endswith((".txt",".md",".rst",".license"))) or ("/sboms/" in name.lower() and s.endswith(".json")))
+def cpython_notice_source(owner,name):
+    # В этих исходниках уведомления находятся в комментариях C/H/ASM.
+    # Сохраняются точные байты исходников из закреплённого архива, без исполнения.
+    if owner!="native-cpython-3.12.16.tar.xz": return False
+    p=PurePosixPath(name)
+    if not p.parts or p.parts[0]!="Python-3.12.16": return False
+    rel="/".join(p.parts[1:])
+    if rel=="Modules/_hacl/refresh.sh": return True
+    return rel.startswith(("Modules/_hacl/","Modules/_decimal/libmpdec/","Modules/expat/")) and p.suffix.lower() in (".c",".h",".asm")
 class Catalog:
     def __init__(self,out):
         self.out=out;out.mkdir(parents=True,exist_ok=False)
@@ -87,7 +96,7 @@ class Catalog:
                 with tf as t:
                     for m in t:
                         count+=1;need(count<=500_000,"Слишком много объектов")
-                        if m.isfile() and selected(m.name):
+                        if m.isfile() and (selected(m.name) or cpython_notice_source(owner,m.name)):
                             need(m.size<=8_000_000,"Слишком большой материал")
                             accept(m.name,t.extractfile(m).read())
                 if process:

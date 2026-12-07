@@ -3,6 +3,7 @@ import hashlib, json, os, re, tempfile
 from pathlib import Path, PurePosixPath
 import collect_source_catalog as source
 import build_component_inventory as inventory
+from verify_native_notices import verify_bytes
 
 def need(ok,msg):
     if not ok: raise ValueError(msg)
@@ -23,6 +24,7 @@ def verify_catalog(root):
     required={"native-openssl-4.1.1.tar.gz","native-openssl-3.5.10.tar.gz","native-mupdf-1.28.2-source.tar.gz","source-libiconv","source-libxml2","source-libxslt","source-zlib","python-full","qtbase","pyside","recipe-cpython","native-cpython-3.12.16.tar.xz","native-bzip2-1.0.8.tar.gz","native-libffi-3.8.2.tar.gz","native-xz-5.8.4.tar.gz","native-zlib-1.4.tar.gz"}
     need(required<=owners,"Отсутствует обязательный источник")
     need(len(doc["archives"])==89 and len(seen)>=970,"Неполный каталог")
+    verify_bytes(root,doc,json.loads((Path(__file__).resolve().parent/"native-provenance-result.json").read_text(encoding="utf-8")))
     print("LICENSE_CATALOG_BYTES_PASS",json.dumps({"archives":len(doc["archives"]),"materials":len(seen),"unique_files":len(files),"release_approved":False}),flush=True)
     return doc
 def prepare(out,observed=None,actual_native=None):

@@ -69,6 +69,9 @@ def verify(archive,manifest):
         need("LICENSES/MICROSOFT-RUNTIME.md" in actual and all(url.encode() in z.read("LICENSES/MICROSOFT-RUNTIME.md") for url in rights["terms"]),"Нет уведомления Microsoft")
         catalog=obj(base+"source-catalog/material-index.json")
         need(len(catalog["archives"])==89 and len(catalog["materials"])>=1147,"Неполный каталог")
+        from verify_native_notices import verify_native_notices
+        native_notice_status=verify_native_notices(catalog,obj("LICENSES/native-provenance-result.json"))
+        print("INDEPENDENT_NATIVE_NOTICES_PASS",json.dumps(native_notice_status,sort_keys=True),flush=True)
         materials={}
         for x in catalog["materials"]:
             p=base+"source-catalog/"+x["file"];path_key(p)
