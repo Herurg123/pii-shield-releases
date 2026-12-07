@@ -46,7 +46,7 @@ def extract(archive,target):
         t.extractall(target,members=members,filter="data")
 def main():
     need(os.environ.get("GITHUB_REPOSITORY")=="Herurg123/pii-shield-releases" and sys.platform=="win32","Invalid execution context")
-    with tempfile.TemporaryDirectory(prefix="pii-relink-") as td:
+    with tempfile.TemporaryDirectory(prefix="pii-relink-",ignore_cleanup_errors=True) as td:
         root=Path(td)
         env={k:v for k,v in os.environ.items() if k.upper() in {"SYSTEMROOT","WINDIR","COMSPEC","SYSTEMDRIVE","NUMBER_OF_PROCESSORS","PROCESSOR_ARCHITECTURE","OS","PATHEXT","PROGRAMFILES","PROGRAMFILES(X86)","PROGRAMDATA","PROGRAMW6432"}}
         system=Path(env["SYSTEMROOT"])
@@ -83,7 +83,7 @@ def main():
         # Только искусственное изменение: новый алиас кодировки для положительной проверки.
         src=root/"libiconv"/"source"/"lib"/"iconv.c";raw=src.read_bytes()
         old=b'#include "iconv_open1.h"';need(raw.count(old)==2,"Unexpected iconv implementation")
-        new=b'if (strcmp(fromcode, "X-PII-SHIELD-RELINK") == 0) fromcode = "UTF-8";\n\n'+old
+        new=b'if (strcmp(fromcode, "X-PII-SHIELD-RELINK") == 0) fromcode = "UTF-8";\n  if (strcmp(tocode, "X-PII-SHIELD-RELINK") == 0) tocode = "UTF-8";\n\n'+old
         src.write_bytes(raw.replace(old,new,1));emit("RELINK_MODIFICATION",source_sha256=hashlib.sha256(raw).hexdigest(),modified_sha256=digest(src))
         vswhere=Path(os.environ["ProgramFiles(x86)"])/"Microsoft Visual Studio"/"Installer"/"vswhere.exe"
         need(vswhere.is_file(),"vswhere unavailable")
@@ -97,14 +97,18 @@ def main():
         out=run([env["COMSPEC"],"/d","/c",setup.name],root,env,capture=True).decode("mbcs","replace")
         for line in out.splitlines():
             if "=" in line and not line.startswith("="):
-                k,v=line.split("=",1);env[k]=v
-        need(env.get("VCToolsVersion","").rstrip("\\/")==version,"MSVC selection mismatch")
+                k,v=line.split("=",1);env[k.upper()]=v
+        need(env.get("VCTOOLSVERSION","").rstrip("\\/")==version,"MSVC selection mismatch")
         msbuild=vs/"MSBuild"/"Current"/"Bin"/"MSBuild.exe";need(msbuild.is_file(),"MSBuild unavailable")
         probe=root/"probe.c";probe.write_text("_MSC_FULL_VER\n",encoding="ascii")
-        compiler=run(["cl.exe","/nologo","/EP","/TC",probe],root,env,capture=True).decode("ascii","replace").strip()
+        compiler_bin=vs/"VC"/"Tools"/"MSVC"/version/"bin"/"Hostx64"/"x64"
+        cl=compiler_bin/"cl.exe";nmake=compiler_bin/"nmake.exe"
+        need(cl.is_file() and nmake.is_file(),"Compiler tools unavailable")
+        os.environ["PATH"]=env["PATH"]
+        compiler=run([cl,"/nologo","/EP","/TC",probe],root,env,capture=True).decode("ascii","replace").strip()
         need(re.fullmatch(r"\d+",compiler),"Compiler identity unavailable");emit("RELINK_COMPILER",toolset=version,msc_full_ver=compiler)
         icon=root/"libiconv"/"MSVC17"
-        sdk=(env.get("WindowsSDKVersion") or "").rstrip("\\/")
+        sdk=(env.get("WINDOWSSDKVERSION") or "").rstrip("\\/")
         need(re.fullmatch(r"\d+\.\d+\.\d+\.\d+",sdk),"SDK unavailable")
         run([msbuild,icon/"libiconv_static"/"libiconv_static.vcxproj","/p:Configuration=Release","/p:Platform=x64","/p:PlatformToolset=v143","/p:VCToolsVersion="+version,"/p:WindowsTargetPlatformVersion="+sdk],icon,env)
         icon_lib=icon/"x64"/"lib";icon_inc=root/"libiconv"/"source"/"include"
@@ -112,14 +116,14 @@ def main():
         # Все четыре библиотеки строятся одним установленным MSVC; /GL не смешивается с чужим компилятором.
         import shutil
         shutil.copyfile(icon_lib/"libiconv_a.lib",icon_lib/"iconv_a.lib")
-        z=root/"zlib";run(["nmake.exe","/f","win32/Makefile.msc","zlib_a.lib"],z,env)
+        z=root/"zlib";run([nmake,"/f","win32/Makefile.msc","zlib_a.lib"],z,env)
         need((z/"zlib_a.lib").is_file(),"zlib build missing");shutil.copyfile(z/"zlib_a.lib",z/"zlib.lib")
         xml=root/"libxml2"/"win32";xml_inc=root/"libxml2"/"include"
-        run(["cscript.exe","//nologo","configure.js","lib="+str(z)+";"+str(icon_lib),"include="+str(z)+";"+str(icon_inc),"vcmanifest=yes","zlib=yes"],xml,env)
-        run(["nmake.exe","libxmla"],xml,env);xml_lib=xml/"bin.msvc"
+        run([system/"System32"/"cscript.exe","//nologo","configure.js","lib="+str(z)+";"+str(icon_lib),"include="+str(z)+";"+str(icon_inc),"vcmanifest=yes","zlib=yes"],xml,env)
+        run([nmake,"libxmla"],xml,env);xml_lib=xml/"bin.msvc"
         xslt=root/"libxslt"/"win32";xslt_inc=root/"libxslt";xslt_lib=xslt/"bin.msvc"
-        run(["cscript.exe","//nologo","configure.js","lib="+str(z)+";"+str(icon_lib)+";"+str(xml_lib),"include="+str(z)+";"+str(icon_inc)+";"+str(xml_inc),"vcmanifest=yes","zlib=yes"],xslt,env)
-        run(["nmake.exe","libxslta","libexslta"],xslt,env)
+        run([system/"System32"/"cscript.exe","//nologo","configure.js","lib="+str(z)+";"+str(icon_lib)+";"+str(xml_lib),"include="+str(z)+";"+str(icon_inc)+";"+str(xml_inc),"vcmanifest=yes","zlib=yes"],xslt,env)
+        run([nmake,"libxslta","libexslta"],xslt,env)
         for lib in (icon_lib/"iconv_a.lib",z/"zlib.lib",xml_lib/"libxml2_a.lib",xslt_lib/"libxslt_a.lib",xslt_lib/"libexslt_a.lib"):
             need(lib.is_file(),"Static library missing: "+lib.name);emit("RELINK_STATIC",name=lib.name,sha256=digest(lib),bytes=lib.stat().st_size)
         sdist=root/"lxml-6.2.1.tar.gz"
