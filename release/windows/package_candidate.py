@@ -1,0 +1,136 @@
+"""Сборка проверяемого ZIP-кандидата. Не публикует и не выдаёт лицензионный допуск."""
+from pathlib import Path
+import hashlib, json, shutil, zipfile, stat, sys, datetime
+
+VERSION = "0.20.011"
+EXE = f"PII-Shield-v{VERSION}.exe"
+MUTABLE = {EXE, "_internal/base_library.zip"}
+OPTIONAL_DROP = {"_internal/PySide6/"+n+".dll" for n in ("Qt6Qml","Qt6QmlMeta","Qt6QmlModels","Qt6QmlWorkerScript","Qt6Quick")}
+CORE = "c527aef91bb4a379fdd01f3e903f5d198826ae514dfef49fedfddce658f8e4b9"
+DESKTOP = "fd50ecf839897ea52db1bd12b2e590589fd3c4034affab3000181c25e12713f5"
+
+def need(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+def dump(path, obj):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(obj, ensure_ascii=False, sort_keys=True, indent=2)+"\n", encoding="utf-8")
+
+def read(path):
+    def pairs(xs):
+        d = {}
+        for k,v in xs:
+            need(k not in d, "Повтор ключа JSON")
+            d[k] = v
+        return d
+    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=pairs)
+
+def scan(root, path_key, file_hash):
+    rows, seen = [], set()
+    for p in sorted(root.rglob("*")):
+        name = p.relative_to(root).as_posix()
+        key = path_key(name)
+        need(key not in seen, "Коллизия пути: "+name)
+        seen.add(key)
+        st = p.lstat()
+        need(not p.is_symlink() and not getattr(st,"st_file_attributes",0)&0x400, "Ссылка: "+name)
+        if p.is_dir():
+            continue
+        need(stat.S_ISREG(st.st_mode), "Особый файл: "+name)
+        need(not any(x in {".git","pii-shield-data","writer.lock",".env"} or x.startswith(".env.") or x.endswith(".pii") for x in key.split("/")), "Закрытый объект: "+name)
+        with p.open("rb") as f:
+            size, digest = file_hash(f)
+        rows.append({"path":name,"bytes":size,"sha256":digest})
+    need(0<len(rows)<=20000 and sum(x["bytes"] for x in rows)<=2*1024**3, "Размер комплекта")
+    return rows
+
+def by_path(rows):
+    d = {x["path"]:(x["bytes"],x["sha256"]) for x in rows}
+    need(len(d)==len(rows), "Повтор пути")
+    return d
+
+def assemble(payload, observed, native, archive_inventory, desktop, wheelhouse, python_root, bundle, output):
+    # Используются только инструменты точного, уже сверенного публичного Desktop.
+    sys.path.insert(0,str(desktop/"scripts"))
+    from release_evidence import path_key, inventory, file_hash
+    from build_readme_pdf import build, verify_pdf
+    evidence = read(bundle/"evidence.json")
+    runtime = scan(payload,path_key,file_hash)
+    actual, baseline = by_path(runtime), by_path(evidence["runtime"])
+    need(len(runtime)==225 and actual==by_path(observed), "Изменение после автономных проверок")
+    need(set(actual)==set(baseline)-OPTIONAL_DROP, "Изменился разрешённый состав")
+    need(all(actual[p]==baseline[p] for p in actual if p not in MUTABLE), "Изменились байты зависимости")
+    need(len(native)==81 and all(x["source_equals_payload"] for x in native), "Нет полной нативной сверки")
+    need({x["path"]:x["sha256"] for x in native}=={x["path"]:x["sha256"] for x in observed if x["native"]}, "Нативный состав отличается")
+    need({x["path"]:(x["origin"],x["source_relative"],x["wheel_matches"]) for x in native}=={x["path"]:(x["origin"],x["source_relative"],x["wheel_matches"]) for x in evidence["native"] if x["path"] not in OPTIONAL_DROP}, "Изменился источник DLL")
+    for p,(size,digest) in actual.items():
+        need(p==EXE or p.startswith("_internal/"),"Неожиданный файл")
+        if Path(p).suffix.lower() in {".docx",".xlsx",".xlsm",".doc",".xls",".csv",".vault"}:
+            need((p,size,digest)==("_internal/docx/templates/default.docx",38116,"2094b5bddffe9cf973d61fe03388413804f034160718494a65db7e98da40d35d"),"Неожиданный документ")
+    output.mkdir(parents=True,exist_ok=False)
+    stage=output/"stage"
+    shutil.copytree(payload,stage)
+    for name in ("LICENSE","LICENSES/docs-masked-MIT.txt"):
+        target=stage/name
+        target.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copyfile(desktop/name,target)
+    for name in ("README.md","BUILD.md","UPDATE_WINDOWS.txt","THIRD_PARTY_NOTICES.md"):
+        shutil.copyfile(bundle/("candidate-"+name),stage/name)
+    build(stage/"README.md",stage/"README.pdf",VERSION)
+    wheels={w["name"]:w for w in evidence["wheels"]}
+    # Сохраняем материалы проверенного профиля, включая сборочные зависимости.
+    # Они не считаются автоматически частью runtime.
+    for m in evidence["materials"]:
+        owner,p=m["owner"],m["path"]
+        rel="LICENSES/evidence/"+owner+"/"+p
+        path_key(rel)
+        if owner=="python-archive":
+            need(p.startswith("python/"),"Неожиданный путь Python")
+            raw=(python_root/p.removeprefix("python/")).read_bytes()
+        else:
+            w=wheels[owner]
+            with zipfile.ZipFile(wheelhouse/w["filename"]) as z:
+                raw=z.read(p)
+        need(len(raw)==m["bytes"] and sha(raw)==m["sha256"],"Изменились исходные материалы")
+        dest=stage/rel
+        dest.parent.mkdir(parents=True,exist_ok=True)
+        need(not dest.exists(),"Повтор материала")
+        dest.write_bytes(raw)
+    for name in ("source-inputs.json","source-audit-result.json"):
+        shutil.copyfile(bundle/name,stage/"LICENSES"/name)
+    dump(stage/"LICENSES"/"runtime-inventory.json",{"files":runtime,"native":native,"archive_inventory":archive_inventory})
+    dump(stage/"LICENSES"/"wheel-inventory.json",{"wheels":evidence["wheels"],"sdists":evidence["sdists"],"materials":evidence["materials"],"scope":"Сборочное окружение, не утверждение включения всех пакетов"})
+    # Файловый SPDX: неизвестные лицензии честно остаются NOASSERTION.
+    # До выпуска требуется утверждённая привязка всех компонентов и текстов.
+    files, relationships = [], []
+    for i,x in enumerate(scan(stage,path_key,file_hash),1):
+        p=stage/x["path"]
+        with p.open("rb") as f:
+            h1=hashlib.file_digest(f,"sha1").hexdigest()
+        fid=f"SPDXRef-File-{i}"
+        files.append({"fileName":"./"+x["path"],"SPDXID":fid,"checksums":[{"algorithm":"SHA1","checksumValue":h1},{"algorithm":"SHA256","checksumValue":x["sha256"]}],"licenseConcluded":"NOASSERTION","licenseInfoInFiles":["NOASSERTION"],"copyrightText":"NOASSERTION"})
+        relationships.append({"spdxElementId":"SPDXRef-Application","relationshipType":"CONTAINS","relatedSpdxElement":fid})
+    relationships.append({"spdxElementId":"SPDXRef-DOCUMENT","relationshipType":"DESCRIBES","relatedSpdxElement":"SPDXRef-Application"})
+    package={"name":"PII Shield Desktop","SPDXID":"SPDXRef-Application","versionInfo":VERSION,"downloadLocation":"https://github.com/Herurg123/pii-shield-desktop/tree/"+DESKTOP,"filesAnalyzed":False,"licenseDeclared":"AGPL-3.0-only","licenseConcluded":"NOASSERTION","copyrightText":"NOASSERTION"}
+    dump(stage/"SBOM.spdx.json",{"spdxVersion":"SPDX-2.3","dataLicense":"CC0-1.0","SPDXID":"SPDXRef-DOCUMENT","name":"PII Shield Windows candidate file inventory","documentNamespace":"https://github.com/Herurg123/pii-shield-releases/spdx/"+sha(json.dumps(files,sort_keys=True).encode()),"creationInfo":{"created":datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),"creators":["Tool: PII Shield candidate packager"]},"documentComment":"Предварительный файловый реестр, не полный компонентный SBOM и не лицензионный допуск; внешний манифест включает сам SBOM.","packages":[package],"files":files,"relationships":relationships})
+    rows=scan(stage,path_key,file_hash)
+    need({x["path"]:(x["bytes"],x["sha256"]) for x in rows if x["path"]==EXE or x["path"].startswith("_internal/")}==actual,"Упаковка изменила приложение")
+    archive=output/"PII-Shield-windows-x64.CANDIDATE.zip"
+    with zipfile.ZipFile(archive,"x",compression=zipfile.ZIP_DEFLATED,compresslevel=6,allowZip64=False) as z:
+        for x in rows:
+            z.write(stage/x["path"],x["path"])
+    with archive.open("rb") as f:
+        size,digest=file_hash(f)
+    manifest={"schema":1,"scope":"windows-x64-outer-payload","version":VERSION,"core_commit":CORE,"desktop_commit":DESKTOP,"archive_sha256":digest,"files":rows}
+    dump(output/"manifest.json",manifest)
+    with zipfile.ZipFile(archive) as z:
+        need(by_path(inventory(z))==by_path(rows),"ZIP не совпал с манифестом")
+        verify_pdf(z.read("README.pdf"),z.read("README.md"),VERSION)
+    with archive.open("rb") as f:
+        need(file_hash(f)==(size,digest),"ZIP изменился")
+    print("CANDIDATE_ZIP_CHECK_PASS",json.dumps({"bytes":size,"sha256":digest,"files":len(rows),"manifest_sha256":sha((output/"manifest.json").read_bytes()),"release_approved":False}),flush=True)
+    return archive,output/"manifest.json"

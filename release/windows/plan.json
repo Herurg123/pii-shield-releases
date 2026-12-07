@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "version": "0.20.011",
+  "mode": "candidate-only",
+  "sources": {
+    "core": {
+      "repository": "Herurg123/pii-shield-core",
+      "repository_id": 1483492777,
+      "commit": "c527aef91bb4a379fdd01f3e903f5d198826ae514dfef49fedfddce658f8e4b9",
+      "tree": "f58baade2a2f8bb6023650281f221e143a37b97cb41b83f455004e43a7c3ba35",
+      "files": 45,
+      "bytes": 620903
+    },
+    "desktop": {
+      "repository": "Herurg123/pii-shield-desktop",
+      "repository_id": 1483493581,
+      "commit": "fd50ecf839897ea52db1bd12b2e590589fd3c4034affab3000181c25e12713f5",
+      "tree": "262c0c9e8fe4766cb391a47b6af85ed2bfb12bebb84c2a4fcf7564c77621de6a",
+      "files": 201,
+      "bytes": 2115725
+    }
+  },
+  "evidence": [
+    {
+      "run": 47699606381,
+      "sha": "cc7e4d7c28b47b2f42af88da6eccd319d1ec3d63b8c160b8b273a31f5c62b6b1"
+    },
+    {
+      "run": 47700577092,
+      "sha": "f2b715ab1bef8545a87f8a37d90adad763a890daede68d28bd704370524bc068"
+    },
+    {
+      "run": 47742085740,
+      "sha": "1d26c12cb076eeae5e459547f6fc7d3a1ed6e91ec4d04b3489000ecad66106c4"
+    }
+  ],
+  "pending": [
+    "Подтверждённая пересборка статической libiconv",
+    "Полный комплект нативных лицензионных уведомлений и соответствующих исходников",
+    "Окончательный компонентный реестр SBOM",
+    "Независимая приёмка точного архива",
+    "Защищённое сохранение и допуск точного артефакта"
+  ],
+  "publication_approval": null
+}

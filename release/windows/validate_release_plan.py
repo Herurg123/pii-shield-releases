@@ -1,0 +1,74 @@
+"""Проверка точного плана сборки. Не выдаёт разрешение на распространение."""
+import ast, json, os, re, urllib.request, copy
+from pathlib import Path
+ROOT=Path(__file__).resolve().parent
+def need(ok,msg):
+    if not ok: raise ValueError(msg)
+def read(path):
+    def pairs(xs):
+        d={}
+        for k,v in xs:
+            need(k not in d,"Повтор ключа "+k);d[k]=v
+        return d
+    return json.loads(path.read_text(encoding="utf-8"),object_pairs_hook=pairs)
+def literal(path,name):
+    tree=ast.parse(path.read_text(encoding="utf-8"),filename=str(path))
+    hits=[n.value for n in tree.body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id==name for t in n.targets)]
+    need(len(hits)==1,"Нет однозначной константы "+name)
+    return ast.literal_eval(hits[0])
+def validate(plan):
+    need(set(plan)=={"schema","version","mode","sources","evidence","pending","publication_approval"},"Неизвестная структура плана")
+    need(plan["schema"]==1 and plan["mode"]=="candidate-only" and plan["publication_approval"] is None,"Эта версия сборщика не разрешает публикацию")
+    need(re.fullmatch(r"\d+\.\d+\.\d+",plan["version"]) is not None,"Неверная версия")
+    need(set(plan["sources"])=={"core","desktop"},"Неверный набор исходников")
+    pins=literal(ROOT/"build_candidate_runtime.py","SOURCES")
+    for role,src in plan["sources"].items():
+        need(set(src)=={"repository","repository_id","commit","tree","files","bytes"},"Неизвестные данные исходника")
+        need(src["repository"]=="Herurg123/pii-shield-"+role,"Неверный репозиторий")
+        need(all(re.fullmatch("[0-9a-f]{64}",src[k]) for k in ("commit","tree")),"Неверный SHA")
+        need(tuple(src[k] for k in ("commit","tree","files","bytes"))==pins[role],"План и исходники сборщика различаются")
+        need(literal(ROOT/"package_candidate.py",role.upper())==src["commit"],"План и упаковщик различаются")
+    need(literal(ROOT/"package_candidate.py","VERSION")==plan["version"],"Версия упаковщика не совпала")
+    need(isinstance(plan["pending"],list) and plan["pending"] and all(isinstance(x,str) and x for x in plan["pending"]),"Отсутствуют реальные блокеры")
+    need(isinstance(plan["evidence"],list) and len(plan["evidence"])>=3,"Недостаточно проверок")
+    for item in plan["evidence"]:
+        need(set(item)=={"run","sha"} and type(item["run"]) is int and re.fullmatch("[0-9a-f]{64}",item["sha"]),"Неверное доказательство")
+def api(path):
+    url="https://api.github.com/"+path
+    req=urllib.request.Request(url,headers={"User-Agent":"PII-Shield-release-plan","Accept":"application/vnd.github+json"})
+    with urllib.request.urlopen(req,timeout=60) as r:
+        need(r.geturl()==url,"Неожиданное перенаправление API")
+        return json.load(r)
+def main():
+    need(os.environ.get("GITHUB_REPOSITORY")=="Herurg123/pii-shield-releases","Неверный репозиторий")
+    plan=read(ROOT/"plan.json");validate(plan)
+    for path in ROOT.glob("*.py"): compile(path.read_text(encoding="utf-8"),str(path),"exec")
+    for path in ROOT.glob("*.json"): read(path)
+    for change in ("source","mode","approval","pending"):
+        bad=copy.deepcopy(plan)
+        if change=="source": bad["sources"]["core"]["commit"]="0"*64
+        elif change=="mode": bad["mode"]="publish"
+        elif change=="approval": bad["publication_approval"]={}
+        else: bad["pending"]=[]
+        try: validate(bad)
+        except ValueError: pass
+        else: raise ValueError("Не сработал отказ "+change)
+    for role,src in plan["sources"].items():
+        repo=api("repos/"+src["repository"])
+        need(repo["id"]==src["repository_id"] and repo["private"] is False,"Неверная публичная цель")
+        commit=api("repos/"+src["repository"]+"/git/commits/"+src["commit"])
+        need(commit["sha"]==src["commit"] and commit["tree"]["sha"]==src["tree"],"Снимок изменён")
+        tree=api("repos/"+src["repository"]+"/git/trees/"+src["tree"]+"?recursive=1")
+        need(tree["sha"]==src["tree"] and not tree["truncated"],"Неполное дерево")
+        blobs=[x for x in tree["tree"] if x["type"]!="tree"]
+        need(all(x["type"]=="blob" and x["mode"] in ("100644","100755") for x in blobs),"Особый объект")
+        need(len(blobs)==src["files"] and sum(x["size"] for x in blobs)==src["bytes"],"Состав исходников изменён")
+        print("SOURCE_PLAN_PASS",role,src["commit"],len(blobs),flush=True)
+    for e in plan["evidence"]:
+        run=api("repos/Herurg123/pii-shield-releases/actions/runs/"+str(e["run"]))
+        need(run["head_sha"]==e["sha"] and run["status"]=="completed" and run["conclusion"]=="success","Не подтверждён CI "+str(e["run"]))
+    with open(os.environ["GITHUB_OUTPUT"],"a",encoding="utf-8") as f: f.write("pending_count="+str(len(plan["pending"]))+"\n")
+    with open(os.environ["GITHUB_STEP_SUMMARY"],"a",encoding="utf-8") as f:
+        f.write("## План Windows "+plan["version"]+"\n\nИсходники и ранее пройденные проверки подтверждены. Публикация закрыта:\n\n"+"\n".join("- "+x for x in plan["pending"])+"\n")
+    print("RELEASE_PLAN_PASS_CANDIDATE_ONLY",flush=True)
+if __name__=="__main__": main()
