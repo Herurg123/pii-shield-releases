@@ -125,7 +125,7 @@ def assemble(payload, observed, native, archive_inventory, desktop, wheelhouse, 
     shutil.copytree(license_bundle,stage/"LICENSES"/"native-catalog")
     need(by_path(scan(stage/"LICENSES"/"native-catalog",path_key,file_hash))==by_path(license_rows),"Лицензионные материалы изменились при копировании")
     shutil.copyfile(component_dir/"SBOM.components.spdx.json",stage/"SBOM.components.spdx.json")
-    for filename in ("native-source-inputs.json","native-provenance-result.json","source-catalog-result.json","msvc-rights.json","msvc-provenance-result.json","MICROSOFT-RUNTIME.md"):
+    for filename in ("native-source-inputs.json","native-provenance-result.json","source-catalog-result.json","msvc-rights.json","msvc-provenance-result.json","MICROSOFT-RUNTIME.md","final-native-evidence.json","qt-platform-bom-result.json"):
         shutil.copyfile(bundle/filename,stage/"LICENSES"/filename)
     with (stage/"BUILD.md").open("a",encoding="utf-8") as f:
         f.write("\nТочный снимок сценариев сборки: https://github.com/Herurg123/pii-shield-releases/tree/"+orchestrator_commit+"/release/windows\n")

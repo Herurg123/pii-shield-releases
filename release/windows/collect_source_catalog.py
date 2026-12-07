@@ -4,7 +4,7 @@
 """
 import ast, hashlib, json, os, re, subprocess, sys, tarfile, tempfile, tomllib, urllib.request, zipfile
 from pathlib import Path, PurePosixPath
-from verify_native_notices import MUPDF_OWNER, MUPDF_NOTICE_HASHES, QT_SOURCE_OWNERS, qt_reference_rows
+from verify_native_notices import MUPDF_OWNER, MUPDF_NOTICE_HASHES, QT_SOURCE_OWNERS, qt_reference_rows, CPYTHON_EXTRA_NOTICE_HASHES, QT_PLATFORM_PINS
 ROOT=Path(__file__).resolve().parent
 def need(ok,msg):
     if not ok: raise ValueError(msg)
@@ -33,6 +33,7 @@ def cpython_notice_source(owner,name):
     # В этих исходниках уведомления находятся в комментариях C/H/ASM.
     # Сохраняются точные байты исходников из закреплённого архива, без исполнения.
     if owner!="native-cpython-3.12.16.tar.xz": return False
+    if name in CPYTHON_EXTRA_NOTICE_HASHES: return True
     p=PurePosixPath(name)
     if not p.parts or p.parts[0]!="Python-3.12.16": return False
     rel="/".join(p.parts[1:])
@@ -148,6 +149,21 @@ class Catalog:
         result={"owner":owner,"url":row["url"],"bytes":actual_size,"sha256":row["sha256"],"members":members,"materials":materials,"independent_hash":row.get("independent_hash",True)}
         self.archives.append(result);emit("SOURCE_CATALOG_INPUT",result)
         p.unlink()
+    def qt_platform_originals(self,tmp):
+        import shutil
+        seven=str(Path(os.environ["ProgramFiles"])/"7-Zip"/"7z.exe") if os.name=="nt" else (shutil.which("7z") or shutil.which("7zz") or shutil.which("7za"))
+        need(seven and Path(seven).is_file(),"Нет штатного 7-Zip для SPDX Qt")
+        for p in QT_PLATFORM_PINS:
+            path=tmp/(p["owner"]+".7z")
+            size=get(p["url"],path,p["bytes"],p["sha256"])
+            data=subprocess.check_output([seven,"x","-so","-y","-spd",str(path),p["member"]],timeout=120)
+            need(0<len(data)<=8_000_000 and digest(data)==p["bom_sha256"],"Не совпал оригинал SPDX Qt")
+            need(json.loads(data).get("spdxVersion","").startswith("SPDX-"),"Неверный SPDX")
+            self.material(p["owner"],p["member"],data)
+            row={"owner":p["owner"],"url":p["url"],"bytes":size,"sha256":p["sha256"],"materials":1}
+            self.archives.append(row);emit("SOURCE_CATALOG_INPUT",row)
+            path.unlink()
+        emit("QT_PLATFORM_ORIGINALS_PASS",{"documents":len(QT_PLATFORM_PINS)})
     def rust_sources(self,tmp):
         need(len(self.crate_locks)==1,"Нет единственного точного Cargo.lock")
         lock=self.crate_locks[0]["packages"]
@@ -220,6 +236,7 @@ def main(out):
             ("recipe-cpython","astral-sh/python-build-standalone","f629dd15aab2fc16cfaf0ac089b620702e08d379")]:
             c.git_source(owner,repo,sha,tmp)
         c.rust_sources(tmp)
+        c.qt_platform_originals(tmp)
     summary=c.finish()
     summary["release_approved"]=False
     summary["pending"]=["Сопоставление каталога источников с каждым фактическим компонентом runtime","Проверка точного состава встроенных библиотек и уведомлений","Комплект пересборки/соответствующих исходников и окончательный допуск"]

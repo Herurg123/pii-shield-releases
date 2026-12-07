@@ -127,23 +127,47 @@ def main(out, observed=None, actual_native=None):
     add("cpython-liblzma","cpython","liblzma","5.8.4","0BSD","PYTHON.json _lzma; downloads.json 20261201","provider-build-metadata")
     add("cpython-zlib","cpython","zlib","1.4","Zlib","PYTHON.json core; Windows recipe pythoncore.vcxproj","provider-build-metadata")
     add("cpython-hacl","cpython","HACL*","bb3d0dc8d9d15a5cd51094d5b69e70aa09005ff0","NOASSERTION","PYTHON.json core Hacl_Hash objects; CPython Modules/_hacl/refresh.sh","provider-build-metadata")
+    # Признаки встроенных компонентов из точных байтов, не подмена карты линковки.
+    native_evidence=read(ROOT/"final-native-evidence.json")
+    need(native_evidence["run"]==47773907152 and native_evidence["release_approved"] is False,"Нет доказательств нативной области")
+    actual_hashes={x["path"]:x["sha256"] for x in files}
+    need(len(native_evidence["binary"])==40 and all(actual_hashes.get(x["path"])==x["sha256"] for x in native_evidence["binary"]),"Изменились точные нативные бинарники")
+    native_scope=native_evidence["scope"]
+    need(len(native_scope["mupdf"]["thirdparty"])==16 and len(native_scope["qt"]["direct_qt_modules"])==6,"Изменилась нативная область")
+    # BLAKE2 присутствует в точных объектах CPython: дополнительно фиксируем источник.
+    add("cpython-blake2","cpython","BLAKE2", "CPython 3.12.16 vendored","NOASSERTION","PYTHON.json blake2b_impl/blake2s_impl; 29 дополнительных исходных уведомлений; final-native-evidence.json","provider-build-metadata")
+    add("cpython-dtoa","cpython","dtoa (David M. Gay)", "CPython 3.12.16 vendored","NOASSERTION","PYTHON.json dtoa.obj; Python/dtoa.c; final-native-evidence.json","provider-build-metadata")
+    add("cpython-dynamic-annotations","cpython","Dynamic Annotations", "CPython 3.12.16 vendored","NOASSERTION","PYTHON.json dynamic_annotations.obj; Python/dynamic_annotations.c; final-native-evidence.json","provider-build-metadata")
+    qt=read(ROOT/"qt-platform-bom-result.json")
+    need(qt["run"]==47774848191 and qt["release_approved"] is False,"Не подтверждён платформенный реестр Qt")
+    need(len(qt["roots"])==26 and all(actual_hashes.get(x["path"])==x["sha256"] for x in qt["roots"]),"Изменились бинарники Qt")
+    need(len(qt["attributions"])==49 and len({x["attribution"]["id"] for x in qt["attributions"]})==47,"Изменилась карта Qt")
+    groups={}
+    for x in qt["attributions"]:
+        if x["scope"]=="build-support": continue
+        a=x["attribution"]; key=(a["source"],a["id"])
+        groups.setdefault(key,[]).append(x)
+    for (parent,id),rows in sorted(groups.items()):
+        a=rows[0]["attribution"]
+        need(parent in owners and all(x["attribution"]==a for x in rows),"Неоднозначная атрибуция Qt")
+        add("qt-"+parent+"-"+id,parent,a["name"],a["version"] or "NOASSERTION",a["spdx"] or "NOASSERTION",{"member":a["member"],"provider_packages":[x["package"] for x in rows],"report":"qt-platform-bom-result.json"},"provider-platform-dependency")
     # Каталог исходников Qt содержит также тесты, инструменты и код других ОС.
     # Не добавляем его целиком к фактическим компонентам, пока не доказана связь с бинарником.
     pending=[
-      {"id":"qt-vendored","reason":"Точное сопоставление встроенных Qt-компонентов с конфигурацией Windows; 105 исходных атрибуций не равны runtime"},
+      {"id":"qt-vendored","reason":"26 нормализованных PE совпали; 47 атрибуций графа поставщика; остаётся проверка исходных SPDX и итоговых уведомлений"},
       {"id":"mupdf-vendored","reason":"Точное сопоставление встроенных MuPDF-компонентов с проектами Windows"},
-      {"id":"cpython-vendored","reason":"Основные компоненты Python сопоставлены с рецептом и объектными файлами; 88 точных исходных файлов HACL*, mpdecimal, Expat с уведомлениями включаются в каталог, проверка 47751907971; остаётся проверка других встроенных компонентов и полноты уведомлений"},
+      {"id":"cpython-vendored","reason":"Основные компоненты Python сопоставлены с рецептом и объектными файлами; 88 точных исходных файлов HACL*, mpdecimal, Expat и 29 дополнительных файлов с уведомлениями CPython; 210 объектов ядра и 17 расширений сопоставлены в 47773907152; остаётся итоговая проверка"},
       {"id":"openssl-native","reason":"Оригинальные LICENSE.txt и AUTHORS.md обеих версий сверены, все 58 выбранных материалов получены; проверить итоговое включение и полноту уведомлений связанных компонентов"},
       {"id":"final-review","reason":"Окончательная проверка текстов, соответствующих исходников и точных байтов выпуска"}]
-    result={"schema":1,"version":plan["version"],"core_commit":plan["sources"]["core"]["commit"],"desktop_commit":plan["sources"]["desktop"]["commit"],"scope":"Реестр фактического кандидата; вложенные сторонние компоненты с доказательством отдельно, неподтверждённые области открыты","outer":files,"frozen":modules,"components":direct+embedded,"pending":pending,"release_approved":False}
+    result={"schema":1,"version":plan["version"],"core_commit":plan["sources"]["core"]["commit"],"desktop_commit":plan["sources"]["desktop"]["commit"],"scope":"Реестр фактического кандидата; вложенные сторонние компоненты с доказательством отдельно, неподтверждённые области открыты","outer":files,"frozen":modules,"components":direct+embedded,"native_scope_evidence":{"run":native_evidence["run"],"binary_markers":native_evidence["binary"],"mupdf_project_candidates":native_scope["mupdf"],"qt_direct_modules":native_scope["qt"]["direct_qt_modules"],"qt_platform":{"run":qt["run"],"roots":qt["roots"],"attribution_count":len(qt["attributions"])}},"pending":pending,"release_approved":False}
     out.mkdir(parents=True,exist_ok=False)
     (out/"component-inventory.json").write_text(json.dumps(result,ensure_ascii=False,sort_keys=True,indent=2)+"\n",encoding="utf-8")
     def spdxid(id): return "SPDXRef-"+re.sub(r"[^a-zA-Z0-9.-]","-",id)
     packages=[];relations=[]
     for x in direct+embedded:
         id=spdxid(x["id"])
-        packages.append({"name":x["name"],"SPDXID":id,"versionInfo":x["version"],"downloadLocation":"NOASSERTION","filesAnalyzed":False,"licenseDeclared":x["license_declared"],"licenseConcluded":"NOASSERTION","copyrightText":"NOASSERTION","comment":x["scope"]+"; см. component-inventory.json"})
-        if "parent" in x: relations.append({"spdxElementId":spdxid(x["parent"]),"relationshipType":"CONTAINS","relatedSpdxElement":id})
+        packages.append({"name":x["name"],"SPDXID":id,"versionInfo":x["version"],"downloadLocation":"NOASSERTION","filesAnalyzed":False,"licenseDeclared":x["license_declared"] if "LicenseRef-" not in x["license_declared"] else "NOASSERTION","licenseConcluded":"NOASSERTION","copyrightText":"NOASSERTION","comment":x["scope"]+"; см. component-inventory.json"})
+        if "parent" in x: relations.append({"spdxElementId":spdxid(x["parent"]),"relationshipType":"DEPENDS_ON" if x["scope"]=="provider-platform-dependency" else "CONTAINS","relatedSpdxElement":id})
         elif x["id"]!="pii-shield-desktop": relations.append({"spdxElementId":"SPDXRef-pii-shield-desktop","relationshipType":"CONTAINS","relatedSpdxElement":id})
     relations.append({"spdxElementId":"SPDXRef-DOCUMENT","relationshipType":"DESCRIBES","relatedSpdxElement":"SPDXRef-pii-shield-desktop"})
     import datetime
