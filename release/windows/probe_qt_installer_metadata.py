@@ -15,7 +15,7 @@ def get(url,limit):
         return data
 def main():
     checked=[]
-    for suffix in ("qt6_6121/Updates.xml","qt6_6121_x86_64/Updates.xml"):
+    for suffix in ("qt6_6121/qt6_6121_msvc2022_64/Updates.xml","qt6_6121/Updates.xml","qt6_6121_x86_64/Updates.xml"):
         url=BASE+suffix
         try:
             raw=get(url,32*1024*1024)
