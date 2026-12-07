@@ -648,7 +648,7 @@ def b4_probe(root, src, wheelhouse, mapping, env):
     need(re.fullmatch(r"[0-9a-f]{64}",commit) is not None,"Неверный SHA упаковщика")
     run("package-git-fetch",[*git,"-C",repo,"fetch","--depth","1","https://github.com/Herurg123/pii-shield-releases.git",commit],root,env,timeout=180)
     need(run("package-git-commit",[*git,"-C",repo,"rev-parse","FETCH_HEAD"],root,env,capture=False).decode("ascii").strip()==commit,"Неверный снимок упаковщика")
-    for filename in ("package_candidate.py","evidence.json","source-inputs.json","source-audit-result.json","candidate-README.md","candidate-BUILD.md","candidate-UPDATE_WINDOWS.txt","candidate-THIRD_PARTY_NOTICES.md","collect_source_catalog.py","native-source-inputs.json","source-catalog-result.json","build_component_inventory.py","prepare_licensing.py","build_candidate_runtime.py","plan.json","native-provenance-result.json"):
+    for filename in ("package_candidate.py","evidence.json","source-inputs.json","source-audit-result.json","candidate-README.md","candidate-BUILD.md","candidate-UPDATE_WINDOWS.txt","candidate-THIRD_PARTY_NOTICES.md","collect_source_catalog.py","native-source-inputs.json","source-catalog-result.json","build_component_inventory.py","prepare_licensing.py","build_candidate_runtime.py","plan.json","native-provenance-result.json","verify_candidate_zip.py"):
         raw=run("package-file:"+filename,[*git,"-C",repo,"show",commit+":release/windows/"+filename],root,env,capture=False)
         need(raw and len(raw)<8*1024**2,"Неверный файл упаковщика")
         (bundle/filename).write_bytes(raw)
@@ -665,6 +665,7 @@ def b4_probe(root, src, wheelhouse, mapping, env):
     driver=bundle/"driver.py"
     driver.write_text((bundle/"package_candidate.py").read_text(encoding="utf-8")+"\nif __name__ == '__main__':\n    a=read(Path(sys.argv[1]))\n    for key in ('payload','desktop','wheelhouse','python_root','bundle','license_bundle','output'): a[key]=Path(a[key])\n    assemble(**a)\n",encoding="utf-8")
     run("assemble-checked-candidate",[py,"-I",driver,inputs],root,buildenv,timeout=600)
+    run("independent-final-zip",[py,"-I",bundle/"verify_candidate_zip.py",root/"packaged-candidate"/"PII-Shield-windows-x64.CANDIDATE.zip",root/"packaged-candidate"/"manifest.json"],root,buildenv,timeout=240)
     manifest=json.loads((root/"packaged-candidate"/"manifest.json").read_text(encoding="utf-8"))
     digest=manifest["archive_sha256"]
     need(re.fullmatch(r"[0-9a-f]{64}",digest) is not None,"Неверный SHA архива")
