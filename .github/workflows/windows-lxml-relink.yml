@@ -101,7 +101,7 @@ jobs:
                       run([*g,"-C",dest,"checkout","--detach","FETCH_HEAD"],root,env)
                       emit("RELINK_SOURCE",name=name,commit=sha)
                   run([git,"-c","core.autocrlf=false","-C",root/"libiconv","apply","--check","--ignore-space-change",root/"recipe"/"libiconv.patch"],root,env)
-          run([git,"-c","core.autocrlf=false","-C",root/"libiconv","apply","--ignore-space-change",root/"recipe"/"libiconv.patch"],root,env)
+                  run([git,"-c","core.autocrlf=false","-C",root/"libiconv","apply","--ignore-space-change",root/"recipe"/"libiconv.patch"],root,env)
                   # Только искусственное изменение: новый алиас кодировки для положительной проверки.
                   src=root/"libiconv"/"source"/"lib"/"iconv.c";raw=src.read_bytes()
                   old=b'#include "iconv_open1.h"';need(raw.count(old)==2,"Unexpected iconv implementation")
