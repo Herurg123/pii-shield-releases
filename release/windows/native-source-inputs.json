@@ -103,5 +103,40 @@
     "bytes": 53337293,
     "sha256": "809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03",
     "independent_hash": true
+  },
+  {
+    "name": "cpython-3.12.16.tar.xz",
+    "url": "https://www.python.org/ftp/python/3.12.16/Python-3.12.16.tar.xz",
+    "bytes": 20839652,
+    "sha256": "b5796915dc45ff745cfb4e990a7e7c93d6f546328a102ce31448d69ebc37575c",
+    "independent_hash": true
+  },
+  {
+    "name": "bzip2-1.0.8.tar.gz",
+    "url": "https://astral-sh.github.io/mirror/files/bzip2-1.0.8.tar.gz",
+    "bytes": 810029,
+    "sha256": "ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269",
+    "independent_hash": true
+  },
+  {
+    "name": "libffi-3.8.2.tar.gz",
+    "url": "https://github.com/libffi/libffi/releases/download/v3.8.2/libffi-3.8.2.tar.gz",
+    "bytes": 1676680,
+    "sha256": "a699fda2b090c4b46cb79cf60c4dacfce480eb05742c0de66acf3af174a47f92",
+    "independent_hash": true
+  },
+  {
+    "name": "xz-5.8.4.tar.gz",
+    "url": "https://github.com/tukaani-project/xz/releases/download/v5.8.4/xz-5.8.4.tar.gz",
+    "bytes": 2799797,
+    "sha256": "0014c7886930454fe8bd4228665b51af55eeae560ea135c9c4cd33f55b2591d9",
+    "independent_hash": true
+  },
+  {
+    "name": "zlib-1.4.tar.gz",
+    "url": "https://github.com/madler/zlib/releases/download/v1.4/zlib-1.4.tar.gz",
+    "bytes": 1507140,
+    "sha256": "02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584",
+    "independent_hash": true
   }
 ]

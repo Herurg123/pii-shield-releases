@@ -76,7 +76,7 @@ def main(out, observed=None, actual_native=None):
       "pii-shield-desktop":("PII Shield Desktop",plan["version"],"AGPL-3.0-only",plan["sources"]["desktop"]["commit"]),
       "cpython":("CPython","3.12.16","PSF-2.0","python-full"),
       "openssl-python":("OpenSSL (CPython)","3.5.10","Apache-2.0","python-full"),
-      "libffi-python":("libffi (CPython)","NOASSERTION","NOASSERTION","python-full"),
+      "libffi-python":("libffi (CPython)","3.8.2","MIT","python-build-standalone 20261201: exact downloads.json; PYTHON.json _ctypes"),
       "msvc-runtime":("Microsoft Visual C++ Runtime","14.44.35211.0","NOASSERTION","Точные бинарники Python/PySide6/Shiboken6; право распространения требует отдельной проверки"),
       "mesa":("Mesa software OpenGL","11.2.2","NOASSERTION","native-mesa-11.2.2.tar.xz"),
       "mupdf":("MuPDF","1.28.2","AGPL-3.0-or-later","native-mupdf-1.28.2-source.tar.gz")}
@@ -110,13 +110,21 @@ def main(out, observed=None, actual_native=None):
         need(source in sources,"Нет точного исходника Rust "+source)
         add("rust-"+name+"-"+version,"cryptography",name,version," OR ".join(licenses) or "NOASSERTION",source,"provider-declared-required")
     need(sum(x["scope"]=="provider-declared-required" for x in embedded)==33,"Не совпал реестр Rust")
+    # Версии установлены по точному рецепту Windows CPython 3.12.16 и его исходникам.
+    # Объектные файлы и связи подтверждены PYTHON.json, см. native-provenance-result.json.
+    add("cpython-bzip2","cpython","bzip2","1.0.8","bzip2-1.0.6","PYTHON.json _bz2; downloads.json 20261201","provider-build-metadata")
+    add("cpython-libmpdec","cpython","mpdecimal","2.5.1","BSD-2-Clause","PYTHON.json _decimal; CPython Modules/_decimal/libmpdec/mpdecimal.h","provider-build-metadata")
+    add("cpython-expat","cpython","Expat","2.9.0","MIT","PYTHON.json _elementtree/pyexpat; CPython Modules/expat/expat.h","provider-build-metadata")
+    add("cpython-liblzma","cpython","liblzma","5.8.4","0BSD","PYTHON.json _lzma; downloads.json 20261201","provider-build-metadata")
+    add("cpython-zlib","cpython","zlib","1.4","Zlib","PYTHON.json core; Windows recipe pythoncore.vcxproj","provider-build-metadata")
+    add("cpython-hacl","cpython","HACL*","bb3d0dc8d9d15a5cd51094d5b69e70aa09005ff0","NOASSERTION","PYTHON.json core Hacl_Hash objects; CPython Modules/_hacl/refresh.sh","provider-build-metadata")
     # Каталог исходников Qt содержит также тесты, инструменты и код других ОС.
     # Не добавляем его целиком к фактическим компонентам, пока не доказана связь с бинарником.
     pending=[
       {"id":"qt-vendored","reason":"Точное сопоставление встроенных Qt-компонентов с конфигурацией Windows; 105 исходных атрибуций не равны runtime"},
       {"id":"mupdf-vendored","reason":"Точное сопоставление встроенных MuPDF-компонентов с проектами Windows"},
-      {"id":"cpython-vendored","reason":"Точные сведения о встроенных libffi/bzip2/xz/expat/mpdecimal и иных компонентах из метаданных сборки"},
-      {"id":"openssl-native","reason":"Соответствующие источники OpenSSL 4.1.1 и 3.5.10, тексты и проверка состава"},
+      {"id":"cpython-vendored","reason":"Основные компоненты Python сопоставлены с рецептом и объектными файлами; проверить оставшиеся встроенные уведомления, HACL* и полный комплект"},
+      {"id":"openssl-native","reason":"Официальные источники OpenSSL 4.1.1 и 3.5.10 получены; проверить включение всех необходимых уведомлений"},
       {"id":"msvc-rights","reason":"Подтвердить основание распространения неизменённых DLL MSVC или утвердить отдельную поставку системного runtime"},
       {"id":"final-review","reason":"Окончательная проверка текстов, соответствующих исходников и точных байтов выпуска"}]
     result={"schema":1,"version":plan["version"],"core_commit":plan["sources"]["core"]["commit"],"desktop_commit":plan["sources"]["desktop"]["commit"],"scope":"Реестр фактического кандидата; вложенные сторонние компоненты с доказательством отдельно, неподтверждённые области открыты","outer":files,"frozen":modules,"components":direct+embedded,"pending":pending,"release_approved":False}
