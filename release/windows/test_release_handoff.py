@@ -30,8 +30,53 @@ def main():
         h,hm=handoff(a,m,root/"out",plan,review,raw,commit)
         assert h==digest_file(a) and hm==digest_file(m) and (root/"out"/NAME).read_bytes()==a.read_bytes()
         bad(lambda:handoff(a,m,root/"out",plan,review,raw,commit))
+
+        class MockGitHub:
+            def __init__(self):
+                self.rel=None;self.assets={};self.patch_count=0;self.review_comment="";self.fail_upload=False
+            def obj(self,path,expected=200,method="GET",body=None,auth=True):
+                if path.endswith("/approvals"):return [{"state":"approved","user":{"login":"owner"},"environments":[{"name":"release-publish","can_admins_bypass":False}],"comment":self.review_comment}]
+                if path.startswith("/actions/runs/"):return {"head_sha":commit,"status":"completed","conclusion":"success"}
+                if path=="/releases?per_page=100":return [] if self.rel is None or (not auth and self.rel["draft"]) else [copy.deepcopy(self.rel)]
+                if path=="/releases" and method=="POST":
+                    assert body["draft"] and body["prerelease"]
+                    self.rel={**body,"id":5,"assets":[],"html_url":WEB+"/releases/edit/untagged-test"}
+                    return copy.deepcopy(self.rel)
+                if path=="/releases/5":
+                    if method=="PATCH":
+                        assert self.rel["draft"] and body=={"draft":False,"prerelease":True,"make_latest":"false"}
+                        self.patch_count+=1;self.rel.update(body)
+                    return copy.deepcopy(self.rel)
+                raise AssertionError(path)
+            def request(self,url,method="GET",body=None,accept=None,content_type=None,auth=True,follow=False,limit=MAX):
+                if url.startswith("https://uploads.github.com/") and method=="POST":
+                    if self.fail_upload:return 500,b""
+                    name=urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)["name"][0]
+                    item={"id":10+len(self.assets),"name":name,"size":len(body),"digest":"sha256:"+sha(body),"state":"uploaded","browser_download_url":WEB+"/releases/download/untagged-test/"+name}
+                    self.assets[name]=body;self.rel["assets"].append(item)
+                    return 201,json.dumps(item).encode()
+                if method=="DELETE":
+                    assert self.rel["draft"];self.rel=None;self.assets={};return 204,b""
+                if not auth and self.rel is not None and not self.rel["draft"] and url.startswith(WEB+"/releases/download/v"+plan["version"]+"/"):
+                    return 200,self.assets[url.rsplit("/",1)[1]]
+                return 404,b""
+            def asset_bytes(self,a,auth=True):return self.assets[a["name"]]
+        api=MockGitHub()
+        rid,draft_h,draft_m=stage(api,root/"out",plan,review,raw,commit,123,"owner")
+        assert api.rel["draft"] and api.patch_count==0 and rid==5 and draft_h==h and draft_m==hm
+        bad(lambda:publish(api,rid,h,hm,commit,plan,review,raw,123,"owner"))
+        assert api.patch_count==0
+        api.review_comment="APPROVE "+h
+        bad(lambda:publish(api,rid,"f"*64,hm,commit,plan,review,raw,123,"owner"))
+        assert api.patch_count==0
+        publish(api,rid,h,hm,commit,plan,review,raw,123,"owner")
+        assert api.patch_count==1 and not api.rel["draft"] and api.rel["prerelease"] and api.assets[NAME]==a.read_bytes()
+        api2=MockGitHub();api2.fail_upload=True
+        bad(lambda:stage(api2,root/"out",plan,review,raw,commit,123,"owner"))
+        assert api2.rel is None and api2.patch_count==0
+
         bad(lambda:check_local(a,m,plan,"4"*64))
         obj["files"][0]["sha256"]="0"*64;m.write_text(json.dumps(obj),encoding="utf-8")
         bad(lambda:check_local(a,m,plan,commit))
-    print("PROTECTED_HANDOFF_SELFTEST_PASS",12,flush=True)
+    print("PROTECTED_HANDOFF_SELFTEST_PASS",17,flush=True)
 if __name__=="__main__":main()
