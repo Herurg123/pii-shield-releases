@@ -648,14 +648,22 @@ def b4_probe(root, src, wheelhouse, mapping, env):
     need(re.fullmatch(r"[0-9a-f]{64}",commit) is not None,"Неверный SHA упаковщика")
     run("package-git-fetch",[*git,"-C",repo,"fetch","--depth","1","https://github.com/Herurg123/pii-shield-releases.git",commit],root,env,timeout=180)
     need(run("package-git-commit",[*git,"-C",repo,"rev-parse","FETCH_HEAD"],root,env,capture=False).decode("ascii").strip()==commit,"Неверный снимок упаковщика")
-    for filename in ("package_candidate.py","evidence.json","source-inputs.json","source-audit-result.json","candidate-README.md","candidate-BUILD.md","candidate-UPDATE_WINDOWS.txt","candidate-THIRD_PARTY_NOTICES.md"):
+    for filename in ("package_candidate.py","evidence.json","source-inputs.json","source-audit-result.json","candidate-README.md","candidate-BUILD.md","candidate-UPDATE_WINDOWS.txt","candidate-THIRD_PARTY_NOTICES.md","collect_source_catalog.py","native-source-inputs.json","source-catalog-result.json","build_component_inventory.py","prepare_licensing.py","build_candidate_runtime.py","plan.json","native-provenance-result.json"):
         raw=run("package-file:"+filename,[*git,"-C",repo,"show",commit+":release/windows/"+filename],root,env,capture=False)
         need(raw and len(raw)<8*1024**2,"Неверный файл упаковщика")
         (bundle/filename).write_bytes(raw)
+    license_bundle=root/"license-bundle"
     inputs=root/"pack-inputs.json"
-    inputs.write_text(json.dumps({"observed":records,"native":native,"archive_inventory":listing.decode("utf-8"),"payload":str(payload),"desktop":str(src),"wheelhouse":str(wheelhouse),"python_root":str(python_root),"bundle":str(bundle),"output":str(root/"packaged-candidate")},ensure_ascii=False),encoding="utf-8")
+    inputs.write_text(json.dumps({"observed":records,"native":native,"archive_inventory":listing.decode("utf-8"),"payload":str(payload),"desktop":str(src),"wheelhouse":str(wheelhouse),"python_root":str(python_root),"bundle":str(bundle),"license_bundle":str(license_bundle),"orchestrator_commit":commit,"output":str(root/"packaged-candidate")},ensure_ascii=False),encoding="utf-8")
+    # Получение публичных материалов отдельно от исполнения EXE; Git только здесь.
+    license_code="import sys,json; from pathlib import Path; sys.path.insert(0,sys.argv[1]); from prepare_licensing import prepare; a=json.loads(Path(sys.argv[2]).read_text(encoding='utf-8')); prepare(Path(a['license_bundle']),a['observed'],a['native'])"
+    liclog=run("prepare-checked-license-bundle",[py,"-I","-c",license_code,bundle,inputs],root,env,timeout=1200,capture=False)
+    for line in liclog.decode("utf-8",errors="strict").splitlines():
+        if line.startswith(("SOURCE_CATALOG_PASS ","LICENSE_CATALOG_BYTES_PASS ","COMPONENT_INVENTORY_PASS ","LICENSE_PACKAGING_INPUTS_PASS")):
+            print(line,flush=True)
+    need(b"LICENSE_PACKAGING_INPUTS_PASS" in liclog,"Нет проверенного лицензионного комплекта")
     driver=bundle/"driver.py"
-    driver.write_text((bundle/"package_candidate.py").read_text(encoding="utf-8")+"\nif __name__ == '__main__':\n    a=read(Path(sys.argv[1]))\n    for key in ('payload','desktop','wheelhouse','python_root','bundle','output'): a[key]=Path(a[key])\n    assemble(**a)\n",encoding="utf-8")
+    driver.write_text((bundle/"package_candidate.py").read_text(encoding="utf-8")+"\nif __name__ == '__main__':\n    a=read(Path(sys.argv[1]))\n    for key in ('payload','desktop','wheelhouse','python_root','bundle','license_bundle','output'): a[key]=Path(a[key])\n    assemble(**a)\n",encoding="utf-8")
     run("assemble-checked-candidate",[py,"-I",driver,inputs],root,buildenv,timeout=600)
     manifest=json.loads((root/"packaged-candidate"/"manifest.json").read_text(encoding="utf-8"))
     digest=manifest["archive_sha256"]

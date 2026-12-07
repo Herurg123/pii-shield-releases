@@ -53,7 +53,7 @@ def by_path(rows):
     need(len(d)==len(rows), "Повтор пути")
     return d
 
-def assemble(payload, observed, native, archive_inventory, desktop, wheelhouse, python_root, bundle, output):
+def assemble(payload, observed, native, archive_inventory, desktop, wheelhouse, python_root, bundle, license_bundle, orchestrator_commit, output):
     # Используются только инструменты точного, уже сверенного публичного Desktop.
     sys.path.insert(0,str(desktop/"scripts"))
     from release_evidence import path_key, inventory, file_hash
@@ -104,6 +104,32 @@ def assemble(payload, observed, native, archive_inventory, desktop, wheelhouse, 
         shutil.copyfile(bundle/name,stage/"LICENSES"/name)
     dump(stage/"LICENSES"/"runtime-inventory.json",{"files":runtime,"native":native,"archive_inventory":archive_inventory})
     dump(stage/"LICENSES"/"wheel-inventory.json",{"wheels":evidence["wheels"],"sdists":evidence["sdists"],"materials":evidence["materials"],"scope":"Сборочное окружение, не утверждение включения всех пакетов"})
+    # Каталог сформирован из закреплённых публичных источников, а не из окружения приложения.
+    import re
+    need(re.fullmatch(r"[0-9a-f]{64}",orchestrator_commit),"Неверный снимок сценариев")
+    sys.path.insert(0,str(bundle))
+    from prepare_licensing import verify_catalog
+    need({p.name for p in license_bundle.iterdir()}=={"source-catalog","components"},"Лишний каталог лицензий")
+    catalog_dir=license_bundle/"source-catalog"
+    need({p.name for p in catalog_dir.iterdir()}=={"materials","material-index.json","provider-sboms.json","qt-attribution-index.json","cryptography-cargo-lock-index.json","source-parse-warnings.json","catalog-summary.json"},"Лишний объект каталога источников")
+    verify_catalog(catalog_dir)
+    component_dir=license_bundle/"components"
+    need({p.name for p in component_dir.iterdir()}=={"component-inventory.json","SBOM.components.spdx.json"},"Лишний объект реестра")
+    component=read(component_dir/"component-inventory.json")
+    need(component["release_approved"] is False and component["pending"],"Неожиданный допуск")
+    need(by_path(component["outer"])==actual,"Реестр не соответствует фактическим байтам")
+    need(len(component["frozen"])==708 and len(component["components"])>=68,"Неполный реестр")
+    need(component["core_commit"]==CORE and component["desktop_commit"]==DESKTOP,"Неверный снимок реестра")
+    # Сканируем подготовленное дерево до копирования и сверяем повторно после.
+    license_rows=scan(license_bundle,path_key,file_hash)
+    shutil.copytree(license_bundle,stage/"LICENSES"/"native-catalog")
+    need(by_path(scan(stage/"LICENSES"/"native-catalog",path_key,file_hash))==by_path(license_rows),"Лицензионные материалы изменились при копировании")
+    shutil.copyfile(component_dir/"SBOM.components.spdx.json",stage/"SBOM.components.spdx.json")
+    for filename in ("native-source-inputs.json","native-provenance-result.json","source-catalog-result.json"):
+        shutil.copyfile(bundle/filename,stage/"LICENSES"/filename)
+    with (stage/"BUILD.md").open("a",encoding="utf-8") as f:
+        f.write("\nТочный снимок сценариев сборки: https://github.com/Herurg123/pii-shield-releases/tree/"+orchestrator_commit+"/release/windows\n")
+        f.write("Точные ссылки, ревизии и SHA-256 исходных архивов: LICENSES/native-catalog/source-catalog/material-index.json. Лицензионные материалы сохранены без изменения байтов. Компонентный реестр привязан к фактическому составу кандидата.\n")
     # Файловый SPDX: неизвестные лицензии честно остаются NOASSERTION.
     # До выпуска требуется утверждённая привязка всех компонентов и текстов.
     files, relationships = [], []
@@ -125,7 +151,7 @@ def assemble(payload, observed, native, archive_inventory, desktop, wheelhouse, 
             z.write(stage/x["path"],x["path"])
     with archive.open("rb") as f:
         size,digest=file_hash(f)
-    manifest={"schema":1,"scope":"windows-x64-outer-payload","version":VERSION,"core_commit":CORE,"desktop_commit":DESKTOP,"archive_sha256":digest,"files":rows}
+    manifest={"schema":1,"scope":"windows-x64-outer-payload","version":VERSION,"core_commit":CORE,"desktop_commit":DESKTOP,"archive_sha256":digest,"orchestrator_commit":orchestrator_commit,"files":rows}
     dump(output/"manifest.json",manifest)
     with zipfile.ZipFile(archive) as z:
         need(by_path(inventory(z))==by_path(rows),"ZIP не совпал с манифестом")

@@ -27,7 +27,7 @@ def safe(name):
     return not p.is_absolute() and p.parts and all(x not in ("",".","..") and not any(c in x for c in '\\\x00') for x in p.parts)
 def selected(name):
     p=PurePosixPath(name);s=p.name.lower()
-    return bool(re.match(r"^(licen[cs]e|copying|copyright|notice|authors|third.party.licenses|thirdpartynotices)([._-].*)?$",s) or s in ("qt_attribution.json","cargo.lock","cargo.toml",".tag","python.json","_build.py","readme","readme.txt","readme.md") or ("licenses" in [x.lower() for x in p.parts] and s.endswith((".txt",".md",".rst",".license"))) or ("/sboms/" in name.lower() and s.endswith(".json")))
+    return bool(re.match(r"^(licen[cs]e|copying|copyright|notice|authors|third.party.licenses|thirdpartynotices)([._-].*)?$",s) or s in ("qt_attribution.json","cargo.lock","cargo.toml","crtlicense.txt",".tag","python.json","_build.py","readme","readme.txt","readme.md") or ("licenses" in [x.lower() for x in p.parts] and s.endswith((".txt",".md",".rst",".license"))) or ("/sboms/" in name.lower() and s.endswith(".json")))
 class Catalog:
     def __init__(self,out):
         self.out=out;out.mkdir(parents=True,exist_ok=False)
@@ -76,7 +76,12 @@ class Catalog:
             process=None
             try:
                 if path.name.endswith(".zst"):
-                    process=subprocess.Popen(["zstd","-dc",str(path)],stdout=subprocess.PIPE)
+                    if os.name=="nt":
+                        seven=Path(os.environ["ProgramFiles"])/"7-Zip"/"7z.exe"
+                        need(seven.is_file(),"Нет штатного 7-Zip для чтения zstd")
+                        command=[str(seven),"x","-so","-y",str(path)]
+                    else: command=["zstd","-dc",str(path)]
+                    process=subprocess.Popen(command,stdout=subprocess.PIPE)
                     tf=tarfile.open(fileobj=process.stdout,mode="r|")
                 else: tf=tarfile.open(path,mode="r:*")
                 with tf as t:
@@ -128,7 +133,7 @@ class Catalog:
         emit("RUST_SOURCE_CHECK",{"registry_crates":len(registry),"required_components":len(required),"lock":self.crate_locks[0]["member"]})
     def git_source(self,owner,repo,sha,tmp):
         need(re.fullmatch(r"[a-z0-9._-]+",owner) and re.fullmatch(r"[0-9a-f]{40}",sha),"Неверная ревизия источника")
-        need(repo in {"lxml/libxml2-win-binaries","winlibs/libiconv","winlibs/libxml2","winlibs/libxslt","winlibs/zlib"},"Неразрешённый репозиторий")
+        need(repo in {"lxml/libxml2-win-binaries","winlibs/libiconv","winlibs/libxml2","winlibs/libxslt","winlibs/zlib","astral-sh/python-build-standalone"},"Неразрешённый репозиторий")
         d=tmp/owner;d.mkdir()
         env={k:v for k,v in os.environ.items() if not any(w in k.upper() for w in ("TOKEN","SECRET","PASSWORD","CREDENTIAL","AUTHORIZATION"))}
         env.update({"GIT_CONFIG_NOSYSTEM":"1","GIT_CONFIG_GLOBAL":os.devnull,"GIT_TERMINAL_PROMPT":"0"})
@@ -141,7 +146,7 @@ class Catalog:
             if not line: continue
             meta,name=line.split(b"\t",1);mode,kind,oid=meta.decode("ascii").split();name=name.decode("utf-8")
             count+=1
-            if kind=="blob" and mode in ("100644","100755") and (selected(name) or name in ("libiconv.patch","build.ps1",".gitmodules","README.md",".github/workflows/main.yml")):
+            if kind=="blob" and mode in ("100644","100755") and (selected(name) or name in ("libiconv.patch","build.ps1",".gitmodules","README.md",".github/workflows/main.yml","cpython-windows/build.py","cpython-windows/generate_metadata.py","pythonbuild/downloads.json") or (repo=="astral-sh/python-build-standalone" and name.startswith("cpython-windows/") and name.endswith(".patch"))):
                 data=run("cat-file","blob",oid);self.material(owner,name,data);n+=1
         need(n>0,"Нет материалов ревизии")
         result={"owner":owner,"repository":repo,"commit":sha,"tree":run("rev-parse","FETCH_HEAD^{tree}").decode().strip(),"members":count,"materials":n}
@@ -176,7 +181,8 @@ def main(out):
             ("source-libiconv","winlibs/libiconv","accac417318a3eef7402685a268cab8037e62ba1"),
             ("source-libxml2","winlibs/libxml2","c8797dc3b7964fabdb94d0b3176afb461afbd40b"),
             ("source-libxslt","winlibs/libxslt","c0076eaa6e0d1f99e01107e8db225a308eb1e543"),
-            ("source-zlib","winlibs/zlib","cf7eb981cf4fce56a88608c68fd3f255a2c452c9")]:
+            ("source-zlib","winlibs/zlib","cf7eb981cf4fce56a88608c68fd3f255a2c452c9"),
+            ("recipe-cpython","astral-sh/python-build-standalone","f629dd15aab2fc16cfaf0ac089b620702e08d379")]:
             c.git_source(owner,repo,sha,tmp)
         c.rust_sources(tmp)
     summary=c.finish()

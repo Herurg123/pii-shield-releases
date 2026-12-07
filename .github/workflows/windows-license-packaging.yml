@@ -1,0 +1,30 @@
+name: Проверка комплекта лицензионных материалов Windows
+on:
+  push:
+    branches: [automation/windows-license-packaging]
+    paths: ['release/windows/**','.github/workflows/windows-license-packaging.yml']
+permissions: {}
+jobs:
+  materials:
+    if: github.repository == 'Herurg123/pii-shield-releases' && github.event.repository.private == false
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Подготовить и сверить лицензионные материалы для автономного ZIP
+        shell: python
+        run: |
+          import os,re,subprocess,sys,tempfile
+          from pathlib import Path
+          sha=os.environ["GITHUB_SHA"];assert re.fullmatch(r"[0-9a-f]{64}",sha)
+          with tempfile.TemporaryDirectory() as td:
+              env={k:v for k,v in os.environ.items() if not any(w in k.upper() for w in ("TOKEN","SECRET","PASSWORD","CREDENTIAL","AUTHORIZATION"))}
+              env.update({"GIT_CONFIG_NOSYSTEM":"1","GIT_CONFIG_GLOBAL":os.devnull,"GIT_TERMINAL_PROMPT":"0","PYTHONUTF8":"1","PYTHONIOENCODING":"utf-8"})
+              git=["git","-c","credential.helper=","-c","core.autocrlf=false","-c","protocol.file.allow=never"]
+              def run(args):return subprocess.check_output(args,cwd=td,env=env,text=True).strip()
+              run(git+["init","--object-format=sha256"])
+              run(git+["fetch","--depth","1","https://github.com/Herurg123/pii-shield-releases.git",sha])
+              assert run(git+["rev-parse","FETCH_HEAD"])==sha
+              run(git+["checkout","--detach","FETCH_HEAD"])
+              script=Path(td)/"release/windows/prepare_licensing.py"
+              compile(script.read_text(encoding="utf-8"),str(script),"exec")
+              subprocess.run([sys.executable,str(script)],cwd=td,env=env,check=True)
