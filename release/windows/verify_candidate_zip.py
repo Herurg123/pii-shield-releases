@@ -75,6 +75,8 @@ def verify(archive,manifest):
         need(spec is not None and spec.loader is not None,"Нет сценария проверки уведомлений")
         notices=importlib.util.module_from_spec(spec);spec.loader.exec_module(notices)
         native_notice_status=notices.verify_native_notices(catalog,obj("LICENSES/native-provenance-result.json"))
+        qt_mupdf_status=notices.verify_qt_mupdf_notices(catalog,obj(base+"source-catalog/qt-attribution-index.json"))
+        print("INDEPENDENT_QT_MUPDF_NOTICES_PASS",json.dumps(qt_mupdf_status,sort_keys=True),flush=True)
         print("INDEPENDENT_NATIVE_NOTICES_PASS",json.dumps(native_notice_status,sort_keys=True),flush=True)
         materials={}
         for x in catalog["materials"]:

@@ -4,6 +4,7 @@
 """
 import ast, hashlib, json, os, re, subprocess, sys, tarfile, tempfile, tomllib, urllib.request, zipfile
 from pathlib import Path, PurePosixPath
+from verify_native_notices import MUPDF_OWNER, MUPDF_NOTICE_HASHES, QT_SOURCE_OWNERS, qt_reference_rows
 ROOT=Path(__file__).resolve().parent
 def need(ok,msg):
     if not ok: raise ValueError(msg)
@@ -40,7 +41,7 @@ def cpython_notice_source(owner,name):
 class Catalog:
     def __init__(self,out):
         self.out=out;out.mkdir(parents=True,exist_ok=False)
-        self.materials=[];self.archives=[];self.sbom=[];self.crate_locks=[];self.qt=[];self.parse_warnings=[];self.total=0;self.seen=set()
+        self.materials=[];self.archives=[];self.sbom=[];self.crate_locks=[];self.qt=[];self.parse_warnings=[];self.total=0;self.seen=set();self.qt_notice_references=[]
     def material(self,owner,name,data):
         need(safe(name) and 0<=len(data)<=8_000_000,"Неверный материал "+name)
         key=(owner,name);need(key not in self.seen,"Повтор материала "+name);self.seen.add(key)
@@ -96,7 +97,7 @@ class Catalog:
                 with tf as t:
                     for m in t:
                         count+=1;need(count<=500_000,"Слишком много объектов")
-                        if m.isfile() and (selected(m.name) or cpython_notice_source(owner,m.name)):
+                        if m.isfile() and (selected(m.name) or cpython_notice_source(owner,m.name) or (owner==MUPDF_OWNER and m.name in MUPDF_NOTICE_HASHES)):
                             need(m.size<=8_000_000,"Слишком большой материал")
                             accept(m.name,t.extractfile(m).read())
                 if process:
@@ -105,11 +106,36 @@ class Catalog:
                     process.stdout.close();need(process.wait()==0,"Ошибка zstd")
             finally:
                 if process and process.poll() is None: process.kill();process.wait()
+        if owner in QT_SOURCE_OWNERS:
+            self.qt_declared_notices(owner,path)
         n=len(self.materials)-before
         if n==0 and owner.startswith(("native-iconv-","native-libxml2-","native-libxslt-","native-zlib-")):
             self.parse_warnings.append({"owner":owner,"mode":"binary-archive-no-license","error":"Тексты берутся из точной ревизии исходников"})
         else: need(n>0,"Не найдено лицензионных материалов: "+owner)
         return count,n
+    def qt_declared_notices(self,owner,path):
+        # Включаем объявленные файлы, даже если название не начинается с LICENSE.
+        refs=qt_reference_rows(self.qt,owner)
+        targets={r[3] for r in refs if (owner,r[3]) not in self.seen}
+        found=set()
+        if targets:
+            with tarfile.open(path,"r:*") as archive:
+                for m in archive:
+                    if m.name not in targets: continue
+                    need(m.name not in found,"Повтор объявленного уведомления Qt")
+                    found.add(m.name)
+                    if not m.isfile(): continue
+                    need(0<=m.size<=8_000_000,"Неверный размер уведомления Qt")
+                    self.material(owner,m.name,archive.extractfile(m).read())
+        index={(x["owner"],x["member"]):x for x in self.materials}
+        for owner,member,declared,resolved in refs:
+            material=index.get((owner,resolved))
+            self.qt_notice_references.append({"owner":owner,"attribution":member,"declared":declared,
+                "member":resolved,"status":"included" if material else "missing",
+                "sha256":material["sha256"] if material else None})
+            if material is None:
+                self.parse_warnings.append({"owner":owner,"member":member,"mode":"missing-qt-license-reference",
+                    "error":"Не найден объявленный материал: "+declared})
     def archive(self,owner,row,tmp):
         need(re.fullmatch(r"[a-z0-9._-]+",owner),"Неверный идентификатор")
         filename=row["url"].split("/")[-1].split("?")[0]
@@ -161,7 +187,7 @@ class Catalog:
         result={"owner":owner,"repository":repo,"commit":sha,"tree":run("rev-parse","FETCH_HEAD^{tree}").decode().strip(),"members":count,"materials":n}
         self.archives.append(result);emit("SOURCE_CATALOG_GIT",result)
     def finish(self):
-        dump(self.out/"material-index.json",{"scope":"Каталог точных источников, не заключение о составе исполняемого приложения","archives":self.archives,"materials":self.materials})
+        dump(self.out/"material-index.json",{"scope":"Каталог точных источников, не заключение о составе исполняемого приложения","archives":self.archives,"materials":self.materials,"qt_notice_references":self.qt_notice_references})
         dump(self.out/"provider-sboms.json",self.sbom)
         dump(self.out/"qt-attribution-index.json",self.qt)
         dump(self.out/"cryptography-cargo-lock-index.json",self.crate_locks)

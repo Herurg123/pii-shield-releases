@@ -3,7 +3,7 @@ import hashlib, json, os, re, tempfile
 from pathlib import Path, PurePosixPath
 import collect_source_catalog as source
 import build_component_inventory as inventory
-from verify_native_notices import verify_bytes
+from verify_native_notices import verify_bytes,verify_qt_mupdf_notices
 
 def need(ok,msg):
     if not ok: raise ValueError(msg)
@@ -25,6 +25,8 @@ def verify_catalog(root):
     need(required<=owners,"Отсутствует обязательный источник")
     need(len(doc["archives"])==89 and len(seen)>=970,"Неполный каталог")
     verify_bytes(root,doc,json.loads((Path(__file__).resolve().parent/"native-provenance-result.json").read_text(encoding="utf-8")))
+    notices=verify_qt_mupdf_notices(doc,json.loads((root/"qt-attribution-index.json").read_text(encoding="utf-8")))
+    print("QT_MUPDF_NOTICES_PASS",json.dumps(notices,ensure_ascii=True,sort_keys=True),flush=True)
     print("LICENSE_CATALOG_BYTES_PASS",json.dumps({"archives":len(doc["archives"]),"materials":len(seen),"unique_files":len(files),"release_approved":False}),flush=True)
     return doc
 def prepare(out,observed=None,actual_native=None):
