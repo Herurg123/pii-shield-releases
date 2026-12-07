@@ -27,5 +27,5 @@ jobs:
               run(git+["checkout","--detach","FETCH_HEAD"])
               root=Path(td)/"release/windows"
               for f in root.glob("*.py"):compile(f.read_text(encoding="utf-8"),str(f),"exec")
-              for name in ("audit_mupdf_source_correspondence.py",):
+              for name in ("test_mupdf_group_materials.py","build_component_inventory.py","verify_candidate_zip.py"):
                   subprocess.run([sys.executable,str(root/name)],cwd=td,env=env,check=True)

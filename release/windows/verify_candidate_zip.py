@@ -57,7 +57,7 @@ def verify(archive,manifest):
         need(len(runtime)==225 and exe in runtime,"Неверный внешний состав")
         base="LICENSES/native-catalog/"
         component=obj(base+"components/component-inventory.json")
-        need(rows(component["outer"])==runtime and component["release_approved"] is False and len(component["frozen"])==708 and len(component["components"])>=122 and component["pending"],"Реестр компонентов не соответствует ZIP")
+        need(rows(component["outer"])==runtime and component["release_approved"] is False and len(component["frozen"])==708 and len(component["components"])>=138 and component["pending"],"Реестр компонентов не соответствует ZIP")
         need(component["core_commit"]==m["core_commit"] and component["desktop_commit"]==m["desktop_commit"],"Неверный снимок реестра")
         rights=obj("LICENSES/msvc-rights.json");proof=obj("LICENSES/msvc-provenance-result.json")
         need(rights["status"]=="owner-confirmed" and rights["version"]==m["version"] and rights["release_approved"] is False and proof["run"]==rights["provenance_run"]==47749366639,"Нет подтверждения прав Microsoft")
@@ -77,6 +77,8 @@ def verify(archive,manifest):
         need(notices.verify_qt_platform_originals(catalog)==3,"Не хватает платформенных SPDX Qt")
         qt_report=obj("LICENSES/qt-platform-bom-result.json")
         need(qt_report["run"]==47774848191 and len(qt_report["roots"])==26 and all(runtime[x["path"]][1]==x["sha256"] for x in qt_report["roots"]),"Платформенная карта Qt не совпала с ZIP")
+        mupdf_groups=notices.verify_mupdf_group_materials(catalog,obj("LICENSES/mupdf-source-scope-result.json"))
+        print("INDEPENDENT_MUPDF_GROUP_MATERIALS_PASS",json.dumps(mupdf_groups,sort_keys=True),flush=True)
         native_notice_status=notices.verify_native_notices(catalog,obj("LICENSES/native-provenance-result.json"))
         qt_mupdf_status=notices.verify_qt_mupdf_notices(catalog,obj(base+"source-catalog/qt-attribution-index.json"))
         print("INDEPENDENT_QT_MUPDF_NOTICES_PASS",json.dumps(qt_mupdf_status,sort_keys=True),flush=True)

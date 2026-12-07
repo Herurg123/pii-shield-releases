@@ -3,7 +3,7 @@ import hashlib, json, os, re, tempfile
 from pathlib import Path, PurePosixPath
 import collect_source_catalog as source
 import build_component_inventory as inventory
-from verify_native_notices import verify_bytes,verify_qt_mupdf_notices,verify_qt_platform_originals
+from verify_native_notices import verify_bytes,verify_qt_mupdf_notices,verify_qt_platform_originals,verify_mupdf_group_materials
 
 def need(ok,msg):
     if not ok: raise ValueError(msg)
@@ -25,6 +25,8 @@ def verify_catalog(root):
     need(required<=owners,"Отсутствует обязательный источник")
     need(len(doc["archives"])==92 and len(seen)>=970,"Неполный каталог")
     need(verify_qt_platform_originals(doc)==3,"Не хватает платформенных SPDX Qt")
+    groups=verify_mupdf_group_materials(doc,json.loads((Path(__file__).resolve().parent/"mupdf-source-scope-result.json").read_text(encoding="utf-8")))
+    print("MUPDF_GROUP_MATERIALS_PASS",json.dumps(groups,sort_keys=True),flush=True)
     verify_bytes(root,doc,json.loads((Path(__file__).resolve().parent/"native-provenance-result.json").read_text(encoding="utf-8")))
     notices=verify_qt_mupdf_notices(doc,json.loads((root/"qt-attribution-index.json").read_text(encoding="utf-8")))
     print("QT_MUPDF_NOTICES_PASS",json.dumps(notices,ensure_ascii=True,sort_keys=True),flush=True)

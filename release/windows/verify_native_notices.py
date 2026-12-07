@@ -53,6 +53,8 @@ MUPDF_NOTICE_HASHES = {
     "mupdf-1.28.2-source/thirdparty/leptonica/leptonica-license.txt": "87829abb5bbb00b55a107365da89e9a33f86c4250169e5a1e5588505be7d5806",
     "mupdf-1.28.2-source/thirdparty/leptonica/src/leptonica-license.txt": "87829abb5bbb00b55a107365da89e9a33f86c4250169e5a1e5588505be7d5806",
     "mupdf-1.28.2-source/thirdparty/libjpeg/README": "913af09f785683accdf660b85dcf27fdd567d4ad649daa95cb8771b040db79d1",
+    "mupdf-1.28.2-source/thirdparty/freetype/docs/FTL.TXT": "5a5ee54c5001bbad1cdc1a57cc3dd4c42199b2da09d39c7ee41fab002d02967f",
+    "mupdf-1.28.2-source/thirdparty/freetype/docs/GPLv2.TXT": "c4120c6752c910c299e3bd9cb3a46ff262c268303ca2069b61f92f10a5656c18",
 }
 QT_SOURCE_OWNERS = {"qtbase", "qtimageformats", "qttools", "qtsvg", "qttranslations", "pyside"}
 
@@ -178,3 +180,19 @@ def verify_qt_platform_originals(catalog):
         need(all(a.get(k)==p[k] for k in ("url","bytes","sha256")),"Не совпал архив платформенного SPDX Qt")
         need(m.get("sha256")==p["bom_sha256"],"Не совпал оригинал платформенного SPDX Qt")
     return len(QT_PLATFORM_PINS)
+
+
+def verify_mupdf_group_materials(catalog, report):
+    need(report["run"]==47779866751 and report["release_approved"] is False, "Не подтверждён исходный аудит MuPDF")
+    groups=report["groups"]
+    need(len(groups)==16, "Не совпала область Windows MuPDF")
+    index={(x["owner"],x["member"]):x for x in catalog["materials"]}
+    checked=0
+    for group, row in groups.items():
+        required=[m for m in row["materials"] if m["already_selected"] or m["member"] in MUPDF_NOTICE_HASHES]
+        need(required, "Нет материалов для потенциальной зависимости "+group)
+        for m in required:
+            actual=index.get((MUPDF_OWNER,m["member"]))
+            need(actual is not None and actual["sha256"]==m["sha256"] and actual["bytes"]==m["bytes"], "Не совпали материалы MuPDF: "+m["member"])
+            checked+=1
+    return {"potential_groups":len(groups),"checked_records":checked,"release_approved":False}
