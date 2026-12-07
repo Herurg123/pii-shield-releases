@@ -132,8 +132,8 @@ def main(out, observed=None, actual_native=None):
     pending=[
       {"id":"qt-vendored","reason":"Точное сопоставление встроенных Qt-компонентов с конфигурацией Windows; 105 исходных атрибуций не равны runtime"},
       {"id":"mupdf-vendored","reason":"Точное сопоставление встроенных MuPDF-компонентов с проектами Windows"},
-      {"id":"cpython-vendored","reason":"Основные компоненты Python сопоставлены с рецептом и объектными файлами; проверить оставшиеся встроенные уведомления, HACL* и полный комплект"},
-      {"id":"openssl-native","reason":"Официальные источники OpenSSL 4.1.1 и 3.5.10 получены; проверить включение всех необходимых уведомлений"},
+      {"id":"cpython-vendored","reason":"Основные компоненты Python сопоставлены с рецептом и объектными файлами; 88 точных исходных файлов HACL*, mpdecimal, Expat с уведомлениями включаются в каталог, проверка 47751907971; остаётся проверка других встроенных компонентов и полноты уведомлений"},
+      {"id":"openssl-native","reason":"Оригинальные LICENSE.txt и AUTHORS.md обеих версий сверены, все 58 выбранных материалов получены; проверить итоговое включение и полноту уведомлений связанных компонентов"},
       {"id":"final-review","reason":"Окончательная проверка текстов, соответствующих исходников и точных байтов выпуска"}]
     result={"schema":1,"version":plan["version"],"core_commit":plan["sources"]["core"]["commit"],"desktop_commit":plan["sources"]["desktop"]["commit"],"scope":"Реестр фактического кандидата; вложенные сторонние компоненты с доказательством отдельно, неподтверждённые области открыты","outer":files,"frozen":modules,"components":direct+embedded,"pending":pending,"release_approved":False}
     out.mkdir(parents=True,exist_ok=False)
