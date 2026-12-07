@@ -13,20 +13,21 @@ def dump(path,obj):
 def emit(label,obj): print(label,json.dumps(obj,ensure_ascii=True,sort_keys=True),flush=True)
 def digest(b): return hashlib.sha256(b).hexdigest()
 def get(url,path,size,sha):
-    need(url.startswith("https://") and re.fullmatch("[0-9a-f]{64}",sha) and 0<size<=300_000_000,"Незакреплённый источник")
+    need(url.startswith("https://") and re.fullmatch("[0-9a-f]{64}",sha) and (size is None or 0<size<=300_000_000),"Незакреплённый источник")
     h=hashlib.sha256();n=0
     req=urllib.request.Request(url,headers={"User-Agent":"PII-Shield-source-catalog"})
     with urllib.request.urlopen(req,timeout=120) as r,path.open("xb") as f:
         need(r.geturl().startswith("https://"),"Небезопасное перенаправление")
         while b:=r.read(1024*1024):
-            n+=len(b);need(n<=size,"Лишние байты");h.update(b);f.write(b)
-    need(n==size and h.hexdigest()==sha,"Не совпал архив "+path.name)
+            n+=len(b);need(n<=(size if size is not None else 30_000_000),"Лишние байты");h.update(b);f.write(b)
+    need((size is None or n==size) and h.hexdigest()==sha,"Не совпал архив "+path.name)
+    return n
 def safe(name):
     p=PurePosixPath(name)
     return not p.is_absolute() and p.parts and all(x not in ("",".","..") and not any(c in x for c in '\\\x00') for x in p.parts)
 def selected(name):
     p=PurePosixPath(name);s=p.name.lower()
-    return bool(re.match(r"^(licen[cs]e|copying|copyright|notice|authors|third.party.licenses|thirdpartynotices)([._-].*)?$",s) or s in ("qt_attribution.json","cargo.lock",".tag","python.json","_build.py","readme","readme.txt","readme.md") or ("licenses" in [x.lower() for x in p.parts] and s.endswith((".txt",".md",".rst",".license"))) or ("/sboms/" in name.lower() and s.endswith(".json")))
+    return bool(re.match(r"^(licen[cs]e|copying|copyright|notice|authors|third.party.licenses|thirdpartynotices)([._-].*)?$",s) or s in ("qt_attribution.json","cargo.lock","cargo.toml",".tag","python.json","_build.py","readme","readme.txt","readme.md") or ("licenses" in [x.lower() for x in p.parts] and s.endswith((".txt",".md",".rst",".license"))) or ("/sboms/" in name.lower() and s.endswith(".json")))
 class Catalog:
     def __init__(self,out):
         self.out=out;out.mkdir(parents=True,exist_ok=False)
@@ -102,11 +103,29 @@ class Catalog:
         suffix=next((x for x in (".tar.zst",".tar.gz",".tar.xz",".zip",".whl",".crate") if filename.endswith(x)),None)
         need(suffix is not None,"Неизвестный тип архива")
         p=tmp/(owner+suffix)
-        get(row["url"],p,row["bytes"],row["sha256"])
+        actual_size=get(row["url"],p,row["bytes"],row["sha256"])
         members,materials=self.scan(owner,p)
-        result={"owner":owner,"url":row["url"],"bytes":row["bytes"],"sha256":row["sha256"],"members":members,"materials":materials,"independent_hash":row.get("independent_hash",True)}
+        result={"owner":owner,"url":row["url"],"bytes":actual_size,"sha256":row["sha256"],"members":members,"materials":materials,"independent_hash":row.get("independent_hash",True)}
         self.archives.append(result);emit("SOURCE_CATALOG_INPUT",result)
         p.unlink()
+    def rust_sources(self,tmp):
+        need(len(self.crate_locks)==1,"Нет единственного точного Cargo.lock")
+        lock=self.crate_locks[0]["packages"]
+        doc=[x["document"] for x in self.sbom if x["member"].endswith("cryptography-rust.cyclonedx.json")]
+        need(len(doc)==1,"Нет реестра Rust")
+        required=[x for x in doc[0].get("components",[]) if x.get("scope")=="required"]
+        need(required,"Нет требуемых Rust-компонентов")
+        registry={(p["name"],p["version"]):p for p in lock if p.get("source")=="registry+https://github.com/rust-lang/crates.io-index" and p.get("checksum")}
+        for x in required:
+            key=(x["name"],x["version"])
+            if key not in registry:
+                need(x["name"].startswith("cryptography-") and any(p["name"]==key[0] and p["version"]==key[1] and not p.get("source") for p in lock),"Не сопоставлен компонент Rust "+str(key))
+        for (name,version),p in sorted(registry.items()):
+            need(re.fullmatch(r"[a-zA-Z0-9_-]+",name) and re.fullmatch(r"[0-9A-Za-z.+-]+",version),"Неверное имя crate")
+            owner="crate-"+name.lower()+"-"+version.lower()
+            row={"url":"https://static.crates.io/crates/"+name+"/"+name+"-"+version+".crate","bytes":None,"sha256":p["checksum"],"independent_hash":True}
+            self.archive(owner,row,tmp)
+        emit("RUST_SOURCE_CHECK",{"registry_crates":len(registry),"required_components":len(required),"lock":self.crate_locks[0]["member"]})
     def git_source(self,owner,repo,sha,tmp):
         need(re.fullmatch(r"[a-z0-9._-]+",owner) and re.fullmatch(r"[0-9a-f]{40}",sha),"Неверная ревизия источника")
         need(repo in {"lxml/libxml2-win-binaries","winlibs/libiconv","winlibs/libxml2","winlibs/libxslt","winlibs/zlib"},"Неразрешённый репозиторий")
@@ -159,6 +178,7 @@ def main(out):
             ("source-libxslt","winlibs/libxslt","c0076eaa6e0d1f99e01107e8db225a308eb1e543"),
             ("source-zlib","winlibs/zlib","cf7eb981cf4fce56a88608c68fd3f255a2c452c9")]:
             c.git_source(owner,repo,sha,tmp)
+        c.rust_sources(tmp)
     summary=c.finish()
     summary["release_approved"]=False
     summary["pending"]=["Сопоставление каталога источников с каждым фактическим компонентом runtime","Проверка точного состава встроенных библиотек и уведомлений","Комплект пересборки/соответствующих исходников и окончательный допуск"]
