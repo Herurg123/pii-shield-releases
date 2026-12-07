@@ -1,0 +1,132 @@
+"""Компонентный реестр точного кандидата: фактические внешние файлы и вложенные модули.
+Не превращает список исходных архивов в утверждение о составе runtime.
+"""
+import ast, hashlib, json, os, re, sys, tempfile
+from pathlib import Path, PurePosixPath
+ROOT=Path(__file__).resolve().parent
+def need(ok,msg):
+    if not ok: raise ValueError(msg)
+def read(path): return json.loads(path.read_text(encoding="utf-8"))
+def literal(path,name):
+    tree=ast.parse(path.read_text(encoding="utf-8"),filename=str(path))
+    hits=[n.value for n in tree.body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id==name for t in n.targets)]
+    need(len(hits)==1,"Нет однозначной константы "+name)
+    return ast.literal_eval(hits[0])
+def emit(k,v): print(k,json.dumps(v,ensure_ascii=True,sort_keys=True),flush=True)
+MODULES={"PySide6":"pyside6-essentials","shiboken6":"shiboken6","bs4":"beautifulsoup4","charset_normalizer":"charset-normalizer","cryptography":"cryptography","docx":"python-docx","et_xmlfile":"et-xmlfile","fitz":"pymupdf","pymupdf":"pymupdf","lxml":"lxml","markdownify":"markdownify","openpyxl":"openpyxl","six":"six","soupsieve":"soupsieve","typing_extensions":"typing-extensions","pii_shield":"pii-shield-core","pii_shield_windows":"pii-shield-desktop","_pyi_rth_utils":"pyinstaller"}
+STDLIB=set("""__future__ _aix_support _compat_pickle _compression _markupbase _py_abc _pydatetime _pydecimal _strptime _threading_local argparse ast asyncio base64 bdb bisect bz2 calendar cgi cmd code codeop concurrent contextlib contextvars copy csv ctypes dataclasses datetime decimal difflib dis doctest email encodings fnmatch fractions ftplib getopt getpass gettext glob gzip hashlib hmac html http importlib inspect ipaddress json logging lzma mimetypes multiprocessing netrc nturl2path numbers opcode optparse pathlib pdb pickle pkgutil platform pprint py_compile pydoc pydoc_data queue quopri random runpy secrets selectors shlex shutil signal socket socketserver ssl statistics string stringprep struct subprocess sysconfig tarfile tempfile textwrap threading token tokenize tracemalloc tty typing unittest urllib uuid webbrowser xml xmlrpc zipfile zipimport""".split())
+DROP={"_internal/PySide6/"+x+".dll" for x in ("Qt6Qml","Qt6QmlMeta","Qt6QmlModels","Qt6QmlWorkerScript","Qt6Quick")}
+def owner_module(name,section):
+    top=name.split(".")[0]
+    if section=="carchive":
+        if name=="launch_demo": return "pii-shield-desktop"
+        if name=="PYZ.pyz": return "pyinstaller"
+        if name.startswith(("pyimod","pyi_rth_","pyiboot")): return "pyinstaller"
+    if top in MODULES: return MODULES[top]
+    if top in STDLIB: return "cpython"
+    raise ValueError("Не сопоставлен модуль "+name)
+def owner_file(row,native):
+    p=row["path"];name=PurePosixPath(p).name
+    if row["native"]:
+        x=native[p];need(x["source_equals_payload"],"Нативный источник не совпал")
+        if re.fullmatch(r"(?i)(?:msvcp140(?:_[12])?|vcruntime140(?:_1)?)\.dll",name): return "msvc-runtime"
+        if p=="_internal/PySide6/opengl32sw.dll": return "mesa"
+        if p.startswith("_internal/PySide6/"):
+            if name in ("Qt6Svg.dll","qsvg.dll","qsvgicon.dll"): return "qtsvg"
+            if name in ("qicns.dll","qtga.dll","qtiff.dll","qwbmp.dll","qwebp.dll"): return "qtimageformats"
+            if name.startswith("Qt6") or "/plugins/" in p: return "qtbase"
+        if p=="_internal/pymupdf/mupdfcpp64.dll": return "mupdf"
+        if x["origin"]=="python-installation":
+            if name in ("libcrypto-3-x64.dll","libssl-3-x64.dll"): return "openssl-python"
+            if name=="libffi-8.dll": return "libffi-python"
+            return "cpython"
+        if x["origin"]=="generated-pyinstaller-executable": return "pii-shield-desktop"
+        matches={w["package"] for w in x["wheel_matches"]};need(len(matches)==1,"Неоднозначный wheel "+p)
+        return next(iter(matches))
+    if p=="_internal/base_library.zip": return "cpython"
+    for prefix,owner in [("_internal/cryptography-","cryptography"),("_internal/docx/","python-docx"),("_internal/lxml/","lxml"),("_internal/pii_shield_windows/","pii-shield-desktop"),("_internal/PySide6/translations/","qttranslations")]:
+        if p.startswith(prefix): return owner
+    raise ValueError("Не сопоставлен внешний файл "+p)
+def main(out):
+    evidence=read(ROOT/"evidence.json");plan=read(ROOT/"plan.json");catalog=read(ROOT/"source-catalog-result.json")
+    need(catalog["run"]==47746065030,"Неверное доказательство каталога")
+    native={x["path"]:x for x in evidence["native"]}
+    outer=[x for x in evidence["runtime"] if x["path"] not in DROP]
+    need(len(outer)==225 and sum(x["native"] for x in outer)==81,"Неверный внешний состав")
+    need(set(native)=={x["path"] for x in evidence["runtime"] if x["native"]},"Нативный реестр отличается")
+    need(DROP<={x["path"] for x in evidence["runtime"]},"Не найдено точное исключение")
+    archive=literal(ROOT/"build_candidate_runtime.py","EXPECTED_ARCHIVE")
+    files=[{"path":x["path"],"bytes":x["bytes"],"sha256":x["sha256"],"owner":owner_file(x,native),"native":x["native"]} for x in outer]
+    modules=[{"section":section,"name":name,"owner":owner_module(name,section)} for section,names in archive.items() for name in names]
+    need(len(modules)==708 and len({(x["section"],x["name"]) for x in modules})==len(modules),"Неверный состав вложенных модулей")
+    wheels={x["name"]:x for x in evidence["wheels"]}
+    sources={x["data"]["owner"]:x["data"] for x in catalog["records"] if x["kind"] in ("SOURCE_CATALOG_INPUT","SOURCE_CATALOG_GIT")}
+    owners={x["owner"] for x in files+modules}
+    meta={
+      "pii-shield-core":("PII Shield Core","0.1.0rc5","AGPL-3.0-only",plan["sources"]["core"]["commit"]),
+      "pii-shield-desktop":("PII Shield Desktop",plan["version"],"AGPL-3.0-only",plan["sources"]["desktop"]["commit"]),
+      "cpython":("CPython","3.12.16","PSF-2.0","python-full"),
+      "openssl-python":("OpenSSL (CPython)","3.5.10","Apache-2.0","python-full"),
+      "libffi-python":("libffi (CPython)","NOASSERTION","NOASSERTION","python-full"),
+      "msvc-runtime":("Microsoft Visual C++ Runtime","14.44.35211.0","NOASSERTION","Точные бинарники Python/PySide6/Shiboken6; право распространения требует отдельной проверки"),
+      "mesa":("Mesa software OpenGL","11.2.2","NOASSERTION","native-mesa-11.2.2.tar.xz"),
+      "mupdf":("MuPDF","1.28.2","AGPL-3.0-or-later","native-mupdf-1.28.2-source.tar.gz")}
+    for owner in ("qtbase","qtimageformats","qtsvg","qttranslations"):
+        meta[owner]=(owner,"6.12.1","LGPL-3.0-only OR GPL-3.0-only",owner)
+    normalized={"beautifulsoup4":"MIT","markdownify":"MIT","pymupdf":"AGPL-3.0-or-later","pyinstaller":"NOASSERTION","pyside6-essentials":"LGPL-3.0-only OR GPL-3.0-only","shiboken6":"LGPL-3.0-only OR GPL-3.0-only"}
+    direct=[]
+    for owner in sorted(owners):
+        if owner in meta:
+            name,version,license,origin=meta[owner]
+        else:
+            need(owner in wheels,"Нет точного пакета "+owner)
+            w=wheels[owner];name=owner;version=w["version"];license=normalized.get(owner,w["license_expression"] or w["license_field"] or "NOASSERTION")
+            origin={"wheel":w["filename"],"sha256":w["sha256"],"license_metadata":w["license_expression"] or w["license_field"] or w["license_classifiers"]}
+        direct.append({"id":owner,"name":name,"version":version,"license_declared":license,"source_evidence":origin,"outer_files":sum(x["owner"]==owner for x in files),"frozen_members":sum(x["owner"]==owner for x in modules),"scope":"confirmed-direct"})
+    embedded=[]
+    def add(id,parent,name,version,license,source,status):
+        need(id not in {x["id"] for x in direct+embedded},"Повтор компонента "+id)
+        embedded.append({"id":id,"parent":parent,"name":name,"version":version,"license_declared":license,"source_evidence":source,"scope":status})
+    for name,version,lic,source in [("libiconv","1.19","LGPL-2.1-or-later","source-libiconv"),("libxml2","2.11.9","MIT","source-libxml2"),("libxslt","1.1.45","MIT","source-libxslt"),("libexslt","1.1.45","MIT","source-libxslt"),("zlib","1.4","Zlib","source-zlib")]:
+        need(source in sources,"Нет точной исходной ревизии")
+        add("lxml-"+name,"lxml",name,version,lic,source,"confirmed-native-link")
+    add("mesa-llvm","mesa","LLVM","3.6.2","NOASSERTION","native-llvm-3.6.2.src.tar.xz","confirmed-native-version")
+    add("cryptography-openssl-native","cryptography","OpenSSL","4.1.1","Apache-2.0","официальный sbom.json точного wheel","provider-declared")
+    rust=[x["data"] for x in catalog["records"] if x["kind"]=="PROVIDER_COMPONENTS" and x["data"]["member"].endswith("cryptography-rust.cyclonedx.json")]
+    need(len(rust)==1,"Нет точного реестра Rust")
+    for x in rust[0]["components"]:
+        if x["scope"]!="required": continue
+        name=x["name"];version=x["version"];licenses=[s for s in x["licenses"] if s]
+        source="cryptography" if name.startswith("cryptography-") else "crate-"+name.lower()+"-"+version.lower()
+        need(source in sources,"Нет точного исходника Rust "+source)
+        add("rust-"+name+"-"+version,"cryptography",name,version," OR ".join(licenses) or "NOASSERTION",source,"provider-declared-required")
+    need(sum(x["scope"]=="provider-declared-required" for x in embedded)==33,"Не совпал реестр Rust")
+    # Каталог исходников Qt содержит также тесты, инструменты и код других ОС.
+    # Не добавляем его целиком к фактическим компонентам, пока не доказана связь с бинарником.
+    pending=[
+      {"id":"qt-vendored","reason":"Точное сопоставление встроенных Qt-компонентов с конфигурацией Windows; 105 исходных атрибуций не равны runtime"},
+      {"id":"mupdf-vendored","reason":"Точное сопоставление встроенных MuPDF-компонентов с проектами Windows"},
+      {"id":"cpython-vendored","reason":"Точные сведения о встроенных libffi/bzip2/xz/expat/mpdecimal и иных компонентах из метаданных сборки"},
+      {"id":"openssl-native","reason":"Соответствующие источники OpenSSL 4.1.1 и 3.5.10, тексты и проверка состава"},
+      {"id":"msvc-rights","reason":"Подтвердить основание распространения неизменённых DLL MSVC или утвердить отдельную поставку системного runtime"},
+      {"id":"final-review","reason":"Окончательная проверка текстов, соответствующих исходников и точных байтов выпуска"}]
+    result={"schema":1,"version":plan["version"],"core_commit":plan["sources"]["core"]["commit"],"desktop_commit":plan["sources"]["desktop"]["commit"],"scope":"Реестр фактического кандидата; вложенные сторонние компоненты с доказательством отдельно, неподтверждённые области открыты","outer":files,"frozen":modules,"components":direct+embedded,"pending":pending,"release_approved":False}
+    out.mkdir(parents=True,exist_ok=False)
+    (out/"component-inventory.json").write_text(json.dumps(result,ensure_ascii=False,sort_keys=True,indent=2)+"\n",encoding="utf-8")
+    def spdxid(id): return "SPDXRef-"+re.sub(r"[^a-zA-Z0-9.-]","-",id)
+    packages=[];relations=[]
+    for x in direct+embedded:
+        id=spdxid(x["id"])
+        packages.append({"name":x["name"],"SPDXID":id,"versionInfo":x["version"],"downloadLocation":"NOASSERTION","filesAnalyzed":False,"licenseDeclared":x["license_declared"],"licenseConcluded":"NOASSERTION","copyrightText":"NOASSERTION","comment":x["scope"]+"; см. component-inventory.json"})
+        if "parent" in x: relations.append({"spdxElementId":spdxid(x["parent"]),"relationshipType":"CONTAINS","relatedSpdxElement":id})
+        elif x["id"]!="pii-shield-desktop": relations.append({"spdxElementId":"SPDXRef-pii-shield-desktop","relationshipType":"CONTAINS","relatedSpdxElement":id})
+    relations.append({"spdxElementId":"SPDXRef-DOCUMENT","relationshipType":"DESCRIBES","relatedSpdxElement":"SPDXRef-pii-shield-desktop"})
+    import datetime
+    doc={"spdxVersion":"SPDX-2.3","dataLicense":"CC0-1.0","SPDXID":"SPDXRef-DOCUMENT","name":"PII Shield Windows component inventory (candidate)","documentNamespace":"https://github.com/Herurg123/pii-shield-releases/spdx/components/"+hashlib.sha256((out/"component-inventory.json").read_bytes()).hexdigest(),"creationInfo":{"created":datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),"creators":["Tool: PII Shield component inventory"]},"documentComment":"Неполный компонентный реестр: неподтверждённые встроенные компоненты перечислены отдельно. Не лицензионный допуск.","packages":packages,"relationships":relations}
+    (out/"SBOM.components.spdx.json").write_text(json.dumps(doc,ensure_ascii=False,sort_keys=True,indent=2)+"\n",encoding="utf-8")
+    emit("COMPONENT_INVENTORY_PASS",{"outer":len(files),"native":sum(x["native"] for x in files),"frozen":len(modules),"direct":len(direct),"embedded":len(embedded),"pending":len(pending),"release_approved":False})
+    emit("COMPONENT_ROWS",direct+embedded)
+    emit("COMPONENT_PENDING",pending)
+    return result
+if __name__=="__main__":
+    with tempfile.TemporaryDirectory() as td: main(Path(td)/"inventory")
