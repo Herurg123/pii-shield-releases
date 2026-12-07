@@ -19,8 +19,9 @@ def tar_rows(path):
     rows={};dirs=set()
     with tarfile.open(path,"r:*") as t:
         for m in t:
-            need(source.safe(m.name) and m.name not in rows and m.name not in dirs,"Повтор или небезопасный путь")
+            need(source.safe(m.name) and m.name not in rows,"Повтор файла или небезопасный путь: "+repr(m.name))
             if m.isdir():dirs.add(m.name);continue
+            need(m.name not in dirs,"Коллизия файла и каталога: "+repr(m.name))
             if not m.isfile():
                 # Ссылки не извлекаются; их метаданные также сравниваются.
                 rows[m.name]={"kind":str(m.type),"target":m.linkname};continue
