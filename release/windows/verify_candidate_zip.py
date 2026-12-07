@@ -57,7 +57,7 @@ def verify(archive,manifest):
         need(len(runtime)==225 and exe in runtime,"Неверный внешний состав")
         base="LICENSES/native-catalog/"
         component=obj(base+"components/component-inventory.json")
-        need(rows(component["outer"])==runtime and component["release_approved"] is False and len(component["frozen"])==708 and len(component["components"])>=74 and component["pending"],"Реестр компонентов не соответствует ZIP")
+        need(rows(component["outer"])==runtime and component["release_approved"] is False and len(component["frozen"])==708 and len(component["components"])>=122 and component["pending"],"Реестр компонентов не соответствует ZIP")
         need(component["core_commit"]==m["core_commit"] and component["desktop_commit"]==m["desktop_commit"],"Неверный снимок реестра")
         rights=obj("LICENSES/msvc-rights.json");proof=obj("LICENSES/msvc-provenance-result.json")
         need(rights["status"]=="owner-confirmed" and rights["version"]==m["version"] and rights["release_approved"] is False and proof["run"]==rights["provenance_run"]==47749366639,"Нет подтверждения прав Microsoft")
@@ -68,12 +68,15 @@ def verify(archive,manifest):
         need(all(x["signature"]["Status"]=="Valid" and any(y["normalized_equal"] and y["sections_equal"] and y["signature"]["Status"]=="Valid" for y in x["redist_comparisons"]) for x in provenance),"Не подтверждено происхождение")
         need("LICENSES/MICROSOFT-RUNTIME.md" in actual and all(url.encode() in z.read("LICENSES/MICROSOFT-RUNTIME.md") for url in rights["terms"]),"Нет уведомления Microsoft")
         catalog=obj(base+"source-catalog/material-index.json")
-        need(len(catalog["archives"])==89 and len(catalog["materials"])>=1147,"Неполный каталог")
+        need(len(catalog["archives"])==92 and len(catalog["materials"])>=1147,"Неполный каталог")
         # Режим Python -I исключает каталог сценария из sys.path.
         import importlib.util
         spec=importlib.util.spec_from_file_location("verify_native_notices",Path(__file__).resolve().with_name("verify_native_notices.py"))
         need(spec is not None and spec.loader is not None,"Нет сценария проверки уведомлений")
         notices=importlib.util.module_from_spec(spec);spec.loader.exec_module(notices)
+        need(notices.verify_qt_platform_originals(catalog)==3,"Не хватает платформенных SPDX Qt")
+        qt_report=obj("LICENSES/qt-platform-bom-result.json")
+        need(qt_report["run"]==47774848191 and len(qt_report["roots"])==26 and all(runtime[x["path"]][1]==x["sha256"] for x in qt_report["roots"]),"Платформенная карта Qt не совпала с ZIP")
         native_notice_status=notices.verify_native_notices(catalog,obj("LICENSES/native-provenance-result.json"))
         qt_mupdf_status=notices.verify_qt_mupdf_notices(catalog,obj(base+"source-catalog/qt-attribution-index.json"))
         print("INDEPENDENT_QT_MUPDF_NOTICES_PASS",json.dumps(qt_mupdf_status,sort_keys=True),flush=True)

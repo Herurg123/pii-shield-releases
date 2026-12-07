@@ -84,5 +84,5 @@ Run 47773907152: 40 точных DLL/PYD сверены, 210 объектов я
 
 Платформенный каталог Qt 6.12.1 Windows MSVC x64 обнаружен в отдельном подкаталоге. `audit_qt_platform_bom.py` получает только точные архивы модулей, проверяет опубликованные SHA-1 и вычисляет SHA-256, не устанавливает их, сравнивает DLL с точным wheel и сопоставляет файлы официального SPDX. Отличающиеся бинарники не считаются подтверждённым составом; нормализация исключает только поля подписи PE. Результат — исследовательское доказательство, не допуск.
 
-### Qt platform evidence (Windows)
-Run 47774848191: 26 shipped PE files match the provider archives after certificate/checksum normalization; 3 provider SPDX graphs, 49 third-party nodes / 47 distinct source attributions. Build-support nodes excluded from runtime SBOM. The original signed-file checksums are not established by this comparison. Evidence is not release approval. The candidate gate remains closed.
+### Платформенный реестр Qt (Windows)
+Run 47774848191: 26 PE-файлов совпали после нормализации полей подписи и контрольной суммы; 3 графа SPDX поставщика, 49 сторонних узлов / 47 уникальных атрибуций, из них 45 в реестре зависимостей без инструментов сборки. Оригинальные SPDX из трёх закреплённых архивов включаются в комплект и проверяются по SHA-256. Совпадение контрольных сумм файлов внутри SPDX не подтверждено. Это доказательства состава, не допуск релиза.

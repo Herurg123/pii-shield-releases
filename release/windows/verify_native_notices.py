@@ -138,3 +138,43 @@ CPYTHON_EXTRA_NOTICE_HASHES = {
     "Python-3.12.16/Python/hashtable.c": "7fa6457b5a314727a5a3fad3b958c874fdbd10a71c51f932376391efc266dcc4",
     "Python-3.12.16/Python/pyhash.c": "7f18429290df0726669cbd6d8b5a8b48b843efff648fe8863d48da5db4745628"
 }
+
+
+# Точные оригиналы платформенных SPDX из архивов поставщика, проверенных в 47774848191.
+QT_PLATFORM_PINS = [
+    {
+        "owner": "qt-platform-qtbase",
+        "bytes": 40457937,
+        "sha1": "45309adb3dc34a62dba891b620e4076233bb7f0c",
+        "sha256": "7e96dac9569f350c4e328be9f4a53ed18175ebfeec3e997cdd16832582ceb71e",
+        "url": "https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt6_6121/qt6_6121_msvc2022_64/qt.qt6.6121.win64_msvc2022_64/6.12.1-0-202611180427qtbase-Windows-Windows_11_24H2-MSVC2022-Windows-Windows_11_24H2-X86_64.7z",
+        "member": "sbom/qtbase-6.12.1.spdx.json",
+        "bom_sha256": "f97cf63f69016dab95a9a2d09d624b2cbf81e2ed341181439651995d6ddcbd44"
+    },
+    {
+        "owner": "qt-platform-qtimageformats",
+        "bytes": 1055282,
+        "sha1": "069dcf21b424a4c3d21e79c77d7c21f3bcf71ec3",
+        "sha256": "5f757033000aba6f7e60b0886333c2baf8fd81b94be0f4d7bd48e4732b094612",
+        "url": "https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt6_6121/qt6_6121_msvc2022_64/qt.qt6.6121.addons.qtimageformats.win64_msvc2022_64/6.12.1-0-202611180427qtimageformats-Windows-Windows_11_24H2-MSVC2022-Windows-Windows_11_24H2-X86_64.7z",
+        "member": "sbom/qtimageformats-6.12.1.spdx.json",
+        "bom_sha256": "368d1119d7d5020d76bedd33abd16798d1fb6bd8e4210c8361c23ffecab6be60"
+    },
+    {
+        "owner": "qt-platform-qtsvg",
+        "bytes": 690396,
+        "sha1": "20e1dfde74c5b4dd0e72052ede6df94ae640621d",
+        "sha256": "a45551f4e5876ad1b2cd8d969967f78f5040f3c31cf9991892a3da130b8ee739",
+        "url": "https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt6_6121/qt6_6121_msvc2022_64/qt.qt6.6121.win64_msvc2022_64/6.12.1-0-202611180427qtsvg-Windows-Windows_11_24H2-MSVC2022-Windows-Windows_11_24H2-X86_64.7z",
+        "member": "sbom/qtsvg-6.12.1.spdx.json",
+        "bom_sha256": "0e67b5ba2ea935d07f27173710ac9b268e7907dbdb3f3253cc74d6ab8de6311f"
+    }
+]
+def verify_qt_platform_originals(catalog):
+    archives={x["owner"]:x for x in catalog["archives"]}
+    materials={(x["owner"],x["member"]):x for x in catalog["materials"]}
+    for p in QT_PLATFORM_PINS:
+        a=archives.get(p["owner"],{});m=materials.get((p["owner"],p["member"]),{})
+        need(all(a.get(k)==p[k] for k in ("url","bytes","sha256")),"Не совпал архив платформенного SPDX Qt")
+        need(m.get("sha256")==p["bom_sha256"],"Не совпал оригинал платформенного SPDX Qt")
+    return len(QT_PLATFORM_PINS)
