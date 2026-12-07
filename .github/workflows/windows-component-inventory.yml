@@ -1,13 +1,13 @@
 name: Проверка компонентного реестра Windows
 on:
   push:
-    branches: [automation/windows-component-inventory]
+    branches: [automation/windows-msvc-license]
     paths: ['release/windows/**', '.github/workflows/windows-component-inventory.yml']
   workflow_dispatch:
 permissions: {}
 jobs:
   inventory:
-    if: github.repository == 'Herurg123/pii-shield-releases' && github.event.repository.private == false && github.ref == 'refs/heads/automation/windows-component-inventory'
+    if: github.repository == 'Herurg123/pii-shield-releases' && github.event.repository.private == false && github.ref == 'refs/heads/automation/windows-msvc-license'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

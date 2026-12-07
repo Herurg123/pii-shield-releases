@@ -66,6 +66,15 @@ def main(out, observed=None, actual_native=None):
         outer=observed
     archive=literal(ROOT/"build_candidate_runtime.py","EXPECTED_ARCHIVE")
     files=[{"path":x["path"],"bytes":x["bytes"],"sha256":x["sha256"],"owner":owner_file(x,native),"native":x["native"]} for x in outer]
+    rights=read(ROOT/"msvc-rights.json");proof=read(ROOT/"msvc-provenance-result.json")
+    need(rights["status"]=="owner-confirmed" and rights["version"]==plan["version"] and rights["release_approved"] is False,"Нет подтверждения прав для точной версии")
+    need(proof["run"]==rights["provenance_run"]==47749366639,"Неверное доказательство происхождения")
+    approved={x["path"]:x["sha256"] for x in rights["files"]}
+    actual_msvc={x["path"]:x["sha256"] for x in files if x["owner"]=="msvc-runtime"}
+    provenance=[x["data"] for x in proof["records"] if x["event"]=="MSVC_DLL_PROVENANCE"]
+    need(len(rights["files"])==len(approved)==len(provenance)==10 and approved==actual_msvc=={x["path"]:x["sha256"] for x in provenance},"Изменился подтверждённый состав Microsoft DLL")
+    need(all(x["signature"]["Status"]=="Valid" and any(y["normalized_equal"] and y["sections_equal"] and y["signature"]["Status"]=="Valid" for y in x["redist_comparisons"]) for x in provenance),"Не подтверждено происхождение Microsoft DLL")
+    emit("MSVC_OWNER_RIGHTS_SCOPE_PASS",{"files":10,"status":"owner-confirmed","release_approved":False})
     modules=[{"section":section,"name":name,"owner":owner_module(name,section)} for section,names in archive.items() for name in names]
     need(len(modules)==708 and len({(x["section"],x["name"]) for x in modules})==len(modules),"Неверный состав вложенных модулей")
     wheels={x["name"]:x for x in evidence["wheels"]}
@@ -77,7 +86,7 @@ def main(out, observed=None, actual_native=None):
       "cpython":("CPython","3.12.16","PSF-2.0","python-full"),
       "openssl-python":("OpenSSL (CPython)","3.5.10","Apache-2.0","python-full"),
       "libffi-python":("libffi (CPython)","3.8.2","MIT","python-build-standalone 20261201: exact downloads.json; PYTHON.json _ctypes"),
-      "msvc-runtime":("Microsoft Visual C++ Runtime","14.44.35211.0","NOASSERTION","Точные бинарники Python/PySide6/Shiboken6; право распространения требует отдельной проверки"),
+      "msvc-runtime":("Microsoft Visual C++ Runtime","14.44.35211.0","NOASSERTION","Точные бинарники Python/PySide6/Shiboken6; право подтверждено владельцем, отдельные условия Microsoft: LICENSES/MICROSOFT-RUNTIME.md; msvc-rights.json"),
       "mesa":("Mesa software OpenGL","11.2.2","NOASSERTION","native-mesa-11.2.2.tar.xz"),
       "mupdf":("MuPDF","1.28.2","AGPL-3.0-or-later","native-mupdf-1.28.2-source.tar.gz")}
     for owner in ("qtbase","qtimageformats","qtsvg","qttranslations"):
@@ -125,7 +134,6 @@ def main(out, observed=None, actual_native=None):
       {"id":"mupdf-vendored","reason":"Точное сопоставление встроенных MuPDF-компонентов с проектами Windows"},
       {"id":"cpython-vendored","reason":"Основные компоненты Python сопоставлены с рецептом и объектными файлами; проверить оставшиеся встроенные уведомления, HACL* и полный комплект"},
       {"id":"openssl-native","reason":"Официальные источники OpenSSL 4.1.1 и 3.5.10 получены; проверить включение всех необходимых уведомлений"},
-      {"id":"msvc-rights","reason":"Подтвердить основание распространения неизменённых DLL MSVC или утвердить отдельную поставку системного runtime"},
       {"id":"final-review","reason":"Окончательная проверка текстов, соответствующих исходников и точных байтов выпуска"}]
     result={"schema":1,"version":plan["version"],"core_commit":plan["sources"]["core"]["commit"],"desktop_commit":plan["sources"]["desktop"]["commit"],"scope":"Реестр фактического кандидата; вложенные сторонние компоненты с доказательством отдельно, неподтверждённые области открыты","outer":files,"frozen":modules,"components":direct+embedded,"pending":pending,"release_approved":False}
     out.mkdir(parents=True,exist_ok=False)

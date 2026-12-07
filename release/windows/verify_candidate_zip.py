@@ -59,6 +59,14 @@ def verify(archive,manifest):
         component=obj(base+"components/component-inventory.json")
         need(rows(component["outer"])==runtime and component["release_approved"] is False and len(component["frozen"])==708 and len(component["components"])>=74 and component["pending"],"Реестр компонентов не соответствует ZIP")
         need(component["core_commit"]==m["core_commit"] and component["desktop_commit"]==m["desktop_commit"],"Неверный снимок реестра")
+        rights=obj("LICENSES/msvc-rights.json");proof=obj("LICENSES/msvc-provenance-result.json")
+        need(rights["status"]=="owner-confirmed" and rights["version"]==m["version"] and rights["release_approved"] is False and proof["run"]==rights["provenance_run"]==47749366639,"Нет подтверждения прав Microsoft")
+        approved={x["path"]:x["sha256"] for x in rights["files"]}
+        msvc={x["path"]:x["sha256"] for x in component["outer"] if x["owner"]=="msvc-runtime"}
+        provenance=[x["data"] for x in proof["records"] if x["event"]=="MSVC_DLL_PROVENANCE"]
+        need(len(rights["files"])==len(approved)==len(provenance)==10 and approved==msvc=={x["path"]:x["sha256"] for x in provenance} and all(runtime[p][1]==h for p,h in approved.items()),"Неверный комплект Microsoft DLL")
+        need(all(x["signature"]["Status"]=="Valid" and any(y["normalized_equal"] and y["sections_equal"] and y["signature"]["Status"]=="Valid" for y in x["redist_comparisons"]) for x in provenance),"Не подтверждено происхождение")
+        need("LICENSES/MICROSOFT-RUNTIME.md" in actual and all(url.encode() in z.read("LICENSES/MICROSOFT-RUNTIME.md") for url in rights["terms"]),"Нет уведомления Microsoft")
         catalog=obj(base+"source-catalog/material-index.json")
         need(len(catalog["archives"])==89 and len(catalog["materials"])>=1147,"Неполный каталог")
         materials={}
