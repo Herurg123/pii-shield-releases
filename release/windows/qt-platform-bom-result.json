@@ -1,0 +1,2631 @@
+{
+  "schema": 1,
+  "run": 47774848191,
+  "job": 146479567378,
+  "commit": "915fc708ebffff632a20caa3c8c87bb916f8b4cbd5442a8e867e3466dc140d4f",
+  "release_approved": false,
+  "scope": "Provider Windows/MSVC platform graph; normalized PE equality only, not byte equality; original SPDX file checksums not established; graph is not proof of every static link.",
+  "roots": [
+    {
+      "path": "_internal/PySide6/plugins/generic/qtuiotouchplugin.dll",
+      "sha256": "f4ff303109c8abe1328715133c096d9e6d658726b0f0045ac8d76dac119749af",
+      "package": "SPDXRef-Package-qtbase-qt-plugin-QTuioTouchPlugin-aac38e9857eb"
+    },
+    {
+      "path": "_internal/PySide6/plugins/imageformats/qgif.dll",
+      "sha256": "b85f6ca86f7aaee4399a74b479a6e5db0a89fc3fd65aad3e4d90a3efe5ca07f9",
+      "package": "SPDXRef-Package-qtbase-qt-plugin-QGifPlugin-aac38e9857eb"
+    },
+    {
+      "path": "_internal/PySide6/plugins/imageformats/qico.dll",
+      "sha256": "10c3cdab01620d0aeff37cec3ecd31426524c2419caf34d0e005539720ef4e86",
+      "package": "SPDXRef-Package-qtbase-qt-plugin-QICOPlugin-aac38e9857eb"
+    },
+    {
+      "path": "_internal/PySide6/plugins/imageformats/qjpeg.dll",
+      "sha256": "7ba4675b056c0ffe6bc71d64287fd84a85bf5cf806f7c2f3263af092d1b661cf",
+      "package": "SPDXRef-Package-qtbase-qt-plugin-QJpegPlugin-aac38e9857eb"
+    },
+    {
+      "path": "_internal/PySide6/plugins/networkinformation/qnetworklistmanager.dll",
+      "sha256": "0e549c5d1ae0aeeabd8da9939f33bae21f8a7193a9cf4fdcc3bb30ad9cee996e",
+      "package": "SPDXRef-Package-qtbase-qt-plugin-QNLMNIPlugin-aac38e9857eb"
+    },
+    {
+      "path": "_internal/PySide6/plugins/platforms/qdirect2d.dll",
+      "sha256": "1cdf49297db22d76b52794272bd0ed3a0bd3a1ccbe3430bf47d09569da610772",
+      "package": "SPDXRef-Package-qtbase-qt-plugin-QWindowsDirect2DIntegrationPlugin-aac38e9857eb"
+    },
+    {
+      "path": "_internal/PySide6/plugins/platforms/qminimal.dll",
+      "sha256": "4786e50b37427519598d2fbd4657e0023cced2041fd6023c811a5c15151fc347",
+      "package": "SPDXRef-Package-qtbase-qt-plugin-QMinimalIntegrationPlugin-aac38e9857eb"
+    },
+    {
+      "path": "_internal/PySide6/plugins/platforms/qoffscreen.dll",
+      "sha256": "a5db827c70745f2c48f100a2077374fb0e7bdecb94d18c4abd19297810cfe070",
+      "package": "SPDXRef-Package-qtbase-qt-plugin-QOffscreenIntegrationPlugin-aac38e9857eb"
+    },
+    {
+      "path": "_internal/PySide6/plugins/platforms/qwindows.dll",
+      "sha256": "876b67dfb5157bd3193c4a7827d71bb5a80a1d9ebf9ac6b81347a17a2a3eecdc",
+      "package": "SPDXRef-Package-qtbase-qt-plugin-QWindowsIntegrationPlugin-aac38e9857eb"
+    },
+    {
+      "path": "_internal/PySide6/plugins/styles/qmodernwindowsstyle.dll",
+      "sha256": "34c07709cdf0cbfd2192d02a2fcc4b0e1a298cfb77f2ae6cbd5611e2ac902358",
+      "package": "SPDXRef-Package-qtbase-qt-plugin-QModernWindowsStylePlugin-aac38e9857eb"
+    },
+    {
+      "path": "_internal/PySide6/plugins/tls/qcertonlybackend.dll",
+      "sha256": "6cbcb3a2a96f0faa800b5f8ad72a0d20b954221b5e4abcf01ef2cea0c124177d",
+      "package": "SPDXRef-Package-qtbase-qt-plugin-QTlsBackendCertOnlyPlugin-aac38e9857eb"
+    },
+    {
+      "path": "_internal/PySide6/plugins/tls/qopensslbackend.dll",
+      "sha256": "2a4a8c00de0c475415d8a8c4f34e66d2e16a92e63641f9c25c047f879ac19a8e",
+      "package": "SPDXRef-Package-qtbase-qt-plugin-QTlsBackendOpenSSLPlugin-aac38e9857eb"
+    },
+    {
+      "path": "_internal/PySide6/plugins/tls/qschannelbackend.dll",
+      "sha256": "f516af5fc205612431183f868734fa063567a7f862a5bc2d8e99b24d0f690680",
+      "package": "SPDXRef-Package-qtbase-qt-plugin-QSchannelBackendPlugin-aac38e9857eb"
+    },
+    {
+      "path": "_internal/PySide6/Qt6Core.dll",
+      "sha256": "2ddd0de52a60683fb8ae000e81755334a2892eb75e3b7a720a5cf721e6539835",
+      "package": "SPDXRef-Package-qtbase-qt-module-Core-aac38e9857eb"
+    },
+    {
+      "path": "_internal/PySide6/Qt6Gui.dll",
+      "sha256": "a03a55835fc415136c6853b3606dbf2bfb54869deffefb7b9529a2c56a8ca62e",
+      "package": "SPDXRef-Package-qtbase-qt-module-Gui-aac38e9857eb"
+    },
+    {
+      "path": "_internal/PySide6/Qt6Network.dll",
+      "sha256": "95736d63efbe7a83af21c48302ee943e3b3b81e06da218c42e6db0d1ceeaa9c9",
+      "package": "SPDXRef-Package-qtbase-qt-module-Network-aac38e9857eb"
+    },
+    {
+      "path": "_internal/PySide6/Qt6OpenGL.dll",
+      "sha256": "aa09334eca3cf0f4fd5e12e3ae7ff5df32f041df6413df67574db63bfd5a407e",
+      "package": "SPDXRef-Package-qtbase-qt-module-OpenGL-aac38e9857eb"
+    },
+    {
+      "path": "_internal/PySide6/Qt6Widgets.dll",
+      "sha256": "2cc6d2221d25d95c2571baabf6afbf7f014f2831e38939f1a206883db264ac76",
+      "package": "SPDXRef-Package-qtbase-qt-module-Widgets-aac38e9857eb"
+    },
+    {
+      "path": "_internal/PySide6/plugins/imageformats/qicns.dll",
+      "sha256": "3c5e10b58dea33c3e0ef560d579dea95f90cab0ebbd129b50aff59b0062230a9",
+      "package": "SPDXRef-Package-qtimageformats-qt-plugin-QICNSPlugin-d875733161b1"
+    },
+    {
+      "path": "_internal/PySide6/plugins/imageformats/qtga.dll",
+      "sha256": "526dd436293ebdd777e9864b5df0cea2606102788784aab1dd7fec6a64681f6f",
+      "package": "SPDXRef-Package-qtimageformats-qt-plugin-QTgaPlugin-d875733161b1"
+    },
+    {
+      "path": "_internal/PySide6/plugins/imageformats/qtiff.dll",
+      "sha256": "b467060b22942e7dc2a4dd94d16f135cbf74067c55478e79ab116a64c12c21b3",
+      "package": "SPDXRef-Package-qtimageformats-qt-plugin-QTiffPlugin-d875733161b1"
+    },
+    {
+      "path": "_internal/PySide6/plugins/imageformats/qwbmp.dll",
+      "sha256": "ae7386d7cc402c500ba3142fb1f671cfab8a0470ae1d2a057c4757d44c59a661",
+      "package": "SPDXRef-Package-qtimageformats-qt-plugin-QWbmpPlugin-d875733161b1"
+    },
+    {
+      "path": "_internal/PySide6/plugins/imageformats/qwebp.dll",
+      "sha256": "0cc2bfaeb94bbb7bfafade139b30074c3c7dea233d9f3d1f026dafa38b83564b",
+      "package": "SPDXRef-Package-qtimageformats-qt-plugin-QWebpPlugin-d875733161b1"
+    },
+    {
+      "path": "_internal/PySide6/plugins/iconengines/qsvgicon.dll",
+      "sha256": "a6e0966c300aff1be7c24c3e15d0147b6c6febab4b04e6496d5a795b7398bcf7",
+      "package": "SPDXRef-Package-qtsvg-qt-plugin-QSvgIconPlugin-b6146037cc17"
+    },
+    {
+      "path": "_internal/PySide6/plugins/imageformats/qsvg.dll",
+      "sha256": "77ac199821d7f4d458c266bdddf39e1df61d41215dd2bd8134a7d41769e6a452",
+      "package": "SPDXRef-Package-qtsvg-qt-plugin-QSvgPlugin-b6146037cc17"
+    },
+    {
+      "path": "_internal/PySide6/Qt6Svg.dll",
+      "sha256": "503533ea63d81c49a75edbb792bc05ca95184f7cc7dc1b957652ebe261633b72",
+      "package": "SPDXRef-Package-qtsvg-qt-module-Svg-b6146037cc17"
+    }
+  ],
+  "modules": [
+    {
+      "archive": {
+        "bytes": 40457937,
+        "sha1": "45309adb3dc34a62dba891b620e4076233bb7f0c",
+        "sha256": "7e96dac9569f350c4e328be9f4a53ed18175ebfeec3e997cdd16832582ceb71e",
+        "url": "https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt6_6121/qt6_6121_msvc2022_64/qt.qt6.6121.win64_msvc2022_64/6.12.1-0-202611180427qtbase-Windows-Windows_11_24H2-MSVC2022-Windows-Windows_11_24H2-X86_64.7z"
+      },
+      "boms": [
+        {
+          "files": [],
+          "member": "sbom/qtbase-6.12.1.spdx.json",
+          "namespace": "https://qt.io/spdxdocs/qtbase-5af1a37e+HEAD-host-windows-amd64-target-windows-msvc-amd64-97ddb606-d9f5-503b-b79b-0ebcf28f512d",
+          "packages": [
+            {
+              "concluded": "BSD-2-Clause",
+              "id": "SPDXRef-Package-qtbase-qt-3rdparty-sources-BundledPcre2-Attribution-pcre2-sljit-aac38e9857eb",
+              "license": "NOASSERTION",
+              "name": "BundledPcre2_Attribution_pcre2-sljit",
+              "version": "10.49"
+            },
+            {
+              "concluded": "LicenseRef-BSD-3-Clause-with-PCRE2-Binary-Like-Packages-Exception",
+              "id": "SPDXRef-Package-qtbase-qt-bundled-3rdparty-module-BundledPcre2-aac38e9857eb",
+              "license": "NOASSERTION",
+              "name": "BundledPcre2",
+              "version": "10.49"
+            },
+            {
+              "concluded": "Zlib",
+              "id": "SPDXRef-Package-qtbase-qt-bundled-3rdparty-module-BundledZLIB-aac38e9857eb",
+              "license": "NOASSERTION",
+              "name": "BundledZLIB",
+              "version": "1.4"
+            },
+            {
+              "concluded": "Unicode-3.0",
+              "id": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Core-Attribution-unicode-character-database-aac38e9857eb",
+              "license": "NOASSERTION",
+              "name": "Core_Attribution_unicode-character-database",
+              "version": "36"
+            },
+            {
+              "concluded": "Unicode-3.0",
+              "id": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Core-Attribution-unicode-cldr-aac38e9857eb",
+              "license": "NOASSERTION",
+              "name": "Core_Attribution_unicode-cldr",
+              "version": "v48.2"
+            },
+            {
+              "concluded": "CC0-1.0",
+              "id": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Core-Attribution-tlexpected-aac38e9857eb",
+              "license": "NOASSERTION",
+              "name": "Core_Attribution_tlexpected",
+              "version": "41d3e1f48d682992a2230b2a715bca38b848b269"
+            },
+            {
+              "concluded": "CC0-1.0",
+              "id": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Core-Attribution-siphash-aac38e9857eb",
+              "license": "NOASSERTION",
+              "name": "Core_Attribution_siphash",
+              "version": "unknown"
+            },
+            {
+              "concluded": "CC0-1.0 OR Apache-2.0",
+              "id": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Core-Attribution-blake2-aac38e9857eb",
+              "license": "NOASSERTION",
+              "name": "Core_Attribution_blake2",
+              "version": "ed1974ea83433eba7b2d95c5dcd9ac33cb847913"
+            },
+            {
+              "concluded": "CC0-1.0",
+              "id": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Core-Attribution-md4-aac38e9857eb",
+              "license": "NOASSERTION",
+              "name": "Core_Attribution_md4",
+              "version": "unknown"
+            },
+            {
+              "concluded": "CC0-1.0",
+              "id": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Core-Attribution-md5-aac38e9857eb",
+              "license": "NOASSERTION",
+              "name": "Core_Attribution_md5",
+              "version": "unknown"
+            },
+            {
+              "concluded": "LicenseRef-SHA1-Public-Domain",
+              "id": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Core-Attribution-sha1-aac38e9857eb",
+              "license": "NOASSERTION",
+              "name": "Core_Attribution_sha1",
+              "version": "unknown"
+            },
+            {
+              "concluded": "BSD-2-Clause",
+              "id": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Core-Attribution-sha3-endian-aac38e9857eb",
+              "license": "NOASSERTION",
+              "name": "Core_Attribution_sha3_endian",
+              "version": "1.0.0"
+            },
+            {
+              "concluded": "CC0-1.0",
+              "id": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Core-Attribution-sha3-keccak-aac38e9857eb",
+              "license": "NOASSERTION",
+              "name": "Core_Attribution_sha3_keccak",
+              "version": "3.2"
+            },
+            {
+              "concluded": "BSD-3-Clause",
+              "id": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Core-Attribution-rfc6234-aac38e9857eb",
+              "license": "NOASSERTION",
+              "name": "Core_Attribution_rfc6234",
+              "version": "unknown"
+            },
+            {
+              "concluded": "MIT",
+              "id": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Core-Attribution-tinycbor-aac38e9857eb",
+              "license": "NOASSERTION",
+              "name": "Core_Attribution_tinycbor",
+              "version": "7.1"
+            },
+            {
+              "concluded": "BSD-3-Clause",
+              "id": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Core-Attribution-doubleconversion-aac38e9857eb",
+              "license": "NOASSERTION",
+              "name": "Core_Attribution_doubleconversion",
+              "version": "3.4.0"
+            },
+            {
+              "concluded": "BSD-3-Clause",
+              "id": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Core-Attribution-easing-aac38e9857eb",
+              "license": "NOASSERTION",
+              "name": "Core_Attribution_easing",
+              "version": "unknown"
+            },
+            {
+              "concluded": "Apache-2.0",
+              "id": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Core-Attribution-tika-mimetypes-aac38e9857eb",
+              "license": "NOASSERTION",
+              "name": "Core_Attribution_tika-mimetypes",
+              "version": "c29724782854bb5a319f4a1940d0828a58ace3f9"
+            },
+            {
+              "concluded": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "id": "SPDXRef-Package-qtbase-qt-module-Core-aac38e9857eb",
+              "license": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "name": "Core",
+              "version": "6.12.1"
+            },
+            {
+              "concluded": "Libpng AND libpng-2.0",
+              "id": "SPDXRef-Package-qtbase-qt-bundled-3rdparty-module-BundledLibpng-aac38e9857eb",
+              "license": "NOASSERTION",
+              "name": "BundledLibpng",
+              "version": "1.6.59"
+            },
+            {
+              "concluded": "IJG AND BSD-3-Clause",
+              "id": "SPDXRef-Package-qtbase-qt-bundled-3rdparty-module-BundledLibjpeg-aac38e9857eb",
+              "license": "NOASSERTION",
+              "name": "BundledLibjpeg",
+              "version": "3.2.1"
+            },
+            {
+              "concluded": "Zlib",
+              "id": "SPDXRef-Package-qtbase-qt-3rdparty-sources-BundledFreetype-Attribution-freetype-zlib-aac38e9857eb",
+              "license": "NOASSERTION",
+              "name": "BundledFreetype_Attribution_freetype-zlib",
+              "version": "unknown"
+            },
+            {
+              "concluded": "MIT",
+              "id": "SPDXRef-Package-qtbase-qt-3rdparty-sources-BundledFreetype-Attribution-freetype-bdf-aac38e9857eb",
+              "license": "NOASSERTION",
+              "name": "BundledFreetype_Attribution_freetype-bdf",
+              "version": "unknown"
+            },
+            {
+              "concluded": "MIT AND MIT-open-group",
+              "id": "SPDXRef-Package-qtbase-qt-3rdparty-sources-BundledFreetype-Attribution-freetype-pcf-aac38e9857eb",
+              "license": "NOASSERTION",
+              "name": "BundledFreetype_Attribution_freetype-pcf",
+              "version": "unknown"
+            },
+            {
+              "concluded": "FTL OR GPL-2.0-only",
+              "id": "SPDXRef-Package-qtbase-qt-bundled-3rdparty-module-BundledFreetype-aac38e9857eb",
+              "license": "NOASSERTION",
+              "name": "BundledFreetype",
+              "version": "2.15.0"
+            },
+            {
+              "concluded": "MIT",
+              "id": "SPDXRef-Package-qtbase-qt-bundled-3rdparty-module-BundledHarfbuzz-aac38e9857eb",
+              "license": "NOASSERTION",
+              "name": "BundledHarfbuzz",
+              "version": "15.1.0"
+            },
+            {
+              "concluded": "Zlib",
+              "id": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Network-Attribution-zlib-aac38e9857eb",
+              "license": "NOASSERTION",
+              "name": "Network_Attribution_zlib",
+              "version": "1.4"
+            },
+            {
+              "concluded": "MPL-2.0",
+              "id": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Network-Attribution-psl-data-aac38e9857eb",
+              "license": "NOASSERTION",
+              "name": "Network_Attribution_psl-data",
+              "version": "2026-05-14_08-35-31_UTC"
+            },
+            {
+              "concluded": "BSD-3-Clause",
+              "id": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Network-Attribution-libpsl-aac38e9857eb",
+              "license": "NOASSERTION",
+              "name": "Network_Attribution_libpsl",
+              "version": "664f3dc85259ec65e30248a61fa1c45b7b0e4c3f"
+            },
+            {
+              "concluded": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "id": "SPDXRef-Package-qtbase-qt-module-Network-aac38e9857eb",
+              "license": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "name": "Network",
+              "version": "6.12.1"
+            },
+            {
+              "concluded": "MIT",
+              "id": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Gui-Attribution-rhi-miniengine-d3d12-mipmap-aac38e9857eb",
+              "license": "NOASSERTION",
+              "name": "Gui_Attribution_rhi-miniengine-d3d12-mipmap",
+              "version": "0aa79bad78992da0b6a8279ddb9002c1753cb849"
+            },
+            {
+              "concluded": "MIT",
+              "id": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Gui-Attribution-opengl-headers-aac38e9857eb",
+              "license": "NOASSERTION",
+              "name": "Gui_Attribution_opengl-headers",
+              "version": "Revision 27684"
+            },
+            {
+              "concluded": "MIT",
+              "id": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Gui-Attribution-opengl-es2-headers-aac38e9857eb",
+              "license": "NOASSERTION",
+              "name": "Gui_Attribution_opengl-es2-headers",
+              "version": "Revision 27673"
+            },
+            {
+              "concluded": "FTL OR GPL-2.0-only",
+              "id": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Gui-Attribution-grayraster-aac38e9857eb",
+              "license": "NOASSERTION",
+              "name": "Gui_Attribution_grayraster",
+              "version": "unknown"
+            },
+            {
+              "concluded": "BSD-2-Clause AND Imlib2",
+              "id": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Gui-Attribution-smooth-scaling-algorithm-aac38e9857eb",
+              "license": "NOASSERTION",
+              "name": "Gui_Attribution_smooth-scaling-algorithm",
+              "version": "unknown"
+            },
+            {
+              "concluded": "X11 AND HPND",
+              "id": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Gui-Attribution-xserverhelper-aac38e9857eb",
+              "license": "NOASSERTION",
+              "name": "Gui_Attribution_xserverhelper",
+              "version": "unknown"
+            },
+            {
+              "concluded": "BSD-3-Clause",
+              "id": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Gui-Attribution-aglfn-aac38e9857eb",
+              "license": "NOASSERTION",
+              "name": "Gui_Attribution_aglfn",
+              "version": "1.7"
+            },
+            {
+              "concluded": "HPND-sell-variant",
+              "id": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Gui-Attribution-xsvg-aac38e9857eb",
+              "license": "NOASSERTION",
+              "name": "Gui_Attribution_xsvg",
+              "version": "0.2.1"
+            },
+            {
+              "concluded": "MIT",
+              "id": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Gui-Attribution-vulkanmemoryallocator-aac38e9857eb",
+              "license": "NOASSERTION",
+              "name": "Gui_Attribution_vulkanmemoryallocator",
+              "version": "3.3.0"
+            },
+            {
+              "concluded": "Apache-2.0",
+              "id": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Gui-Attribution-emoji-segmenter-aac38e9857eb",
+              "license": "NOASSERTION",
+              "name": "Gui_Attribution_emoji-segmenter",
+              "version": "0.4.0"
+            },
+            {
+              "concluded": "MIT",
+              "id": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Gui-Attribution-webgradients-aac38e9857eb",
+              "license": "NOASSERTION",
+              "name": "Gui_Attribution_webgradients",
+              "version": "unknown"
+            },
+            {
+              "concluded": "LicenseRef-ICC-License",
+              "id": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Gui-Attribution-icc-srgb-color-profile-aac38e9857eb",
+              "license": "NOASSERTION",
+              "name": "Gui_Attribution_icc-srgb-color-profile",
+              "version": "unknown"
+            },
+            {
+              "concluded": "MIT",
+              "id": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Gui-Attribution-d3d12memoryallocator-aac38e9857eb",
+              "license": "NOASSERTION",
+              "name": "Gui_Attribution_d3d12memoryallocator",
+              "version": "v3.1.0"
+            },
+            {
+              "concluded": "MIT",
+              "id": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Gui-Attribution-md4c-aac38e9857eb",
+              "license": "NOASSERTION",
+              "name": "Gui_Attribution_md4c",
+              "version": "0.6.0"
+            },
+            {
+              "concluded": "Zlib",
+              "id": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Gui-Attribution-zlib-aac38e9857eb",
+              "license": "NOASSERTION",
+              "name": "Gui_Attribution_zlib",
+              "version": "1.4"
+            },
+            {
+              "concluded": "Apache-2.0 OR MIT",
+              "id": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Gui-Attribution-vulkan-xml-spec-aac38e9857eb",
+              "license": "NOASSERTION",
+              "name": "Gui_Attribution_vulkan-xml-spec",
+              "version": "1.4.308"
+            },
+            {
+              "concluded": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "id": "SPDXRef-Package-qtbase-qt-module-Gui-aac38e9857eb",
+              "license": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "name": "Gui",
+              "version": "6.12.1"
+            },
+            {
+              "concluded": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "id": "SPDXRef-Package-qtbase-qt-module-OpenGL-aac38e9857eb",
+              "license": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "name": "OpenGL",
+              "version": "6.12.1"
+            },
+            {
+              "concluded": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "id": "SPDXRef-Package-qtbase-qt-module-Widgets-aac38e9857eb",
+              "license": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "name": "Widgets",
+              "version": "6.12.1"
+            },
+            {
+              "concluded": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "id": "SPDXRef-Package-qtbase-qt-plugin-QMinimalIntegrationPlugin-aac38e9857eb",
+              "license": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "name": "QMinimalIntegrationPlugin",
+              "version": "6.12.1"
+            },
+            {
+              "concluded": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "id": "SPDXRef-Package-qtbase-qt-plugin-QOffscreenIntegrationPlugin-aac38e9857eb",
+              "license": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "name": "QOffscreenIntegrationPlugin",
+              "version": "6.12.1"
+            },
+            {
+              "concluded": "LicenseRef-Lcs-Telegraphics",
+              "id": "SPDXRef-Package-qtbase-qt-3rdparty-sources-QWindowsIntegrationPlugin-Attribution-wintab-aac38e9857eb",
+              "license": "NOASSERTION",
+              "name": "QWindowsIntegrationPlugin_Attribution_wintab",
+              "version": "unknown"
+            },
+            {
+              "concluded": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "id": "SPDXRef-Package-qtbase-qt-plugin-QWindowsIntegrationPlugin-aac38e9857eb",
+              "license": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "name": "QWindowsIntegrationPlugin",
+              "version": "6.12.1"
+            },
+            {
+              "concluded": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "id": "SPDXRef-Package-qtbase-qt-plugin-QWindowsDirect2DIntegrationPlugin-aac38e9857eb",
+              "license": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "name": "QWindowsDirect2DIntegrationPlugin",
+              "version": "6.12.1"
+            },
+            {
+              "concluded": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "id": "SPDXRef-Package-qtbase-qt-plugin-QICOPlugin-aac38e9857eb",
+              "license": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "name": "QICOPlugin",
+              "version": "6.12.1"
+            },
+            {
+              "concluded": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "id": "SPDXRef-Package-qtbase-qt-plugin-QJpegPlugin-aac38e9857eb",
+              "license": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "name": "QJpegPlugin",
+              "version": "6.12.1"
+            },
+            {
+              "concluded": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "id": "SPDXRef-Package-qtbase-qt-plugin-QGifPlugin-aac38e9857eb",
+              "license": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "name": "QGifPlugin",
+              "version": "6.12.1"
+            },
+            {
+              "concluded": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "id": "SPDXRef-Package-qtbase-qt-plugin-QTuioTouchPlugin-aac38e9857eb",
+              "license": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "name": "QTuioTouchPlugin",
+              "version": "6.12.1"
+            },
+            {
+              "concluded": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "id": "SPDXRef-Package-qtbase-qt-plugin-QModernWindowsStylePlugin-aac38e9857eb",
+              "license": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "name": "QModernWindowsStylePlugin",
+              "version": "6.12.1"
+            },
+            {
+              "concluded": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "id": "SPDXRef-Package-qtbase-qt-plugin-QNLMNIPlugin-aac38e9857eb",
+              "license": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "name": "QNLMNIPlugin",
+              "version": "6.12.1"
+            },
+            {
+              "concluded": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "id": "SPDXRef-Package-qtbase-qt-plugin-QTlsBackendOpenSSLPlugin-aac38e9857eb",
+              "license": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "name": "QTlsBackendOpenSSLPlugin",
+              "version": "6.12.1"
+            },
+            {
+              "concluded": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "id": "SPDXRef-Package-qtbase-qt-plugin-QSchannelBackendPlugin-aac38e9857eb",
+              "license": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "name": "QSchannelBackendPlugin",
+              "version": "6.12.1"
+            },
+            {
+              "concluded": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "id": "SPDXRef-Package-qtbase-qt-plugin-QTlsBackendCertOnlyPlugin-aac38e9857eb",
+              "license": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "name": "QTlsBackendCertOnlyPlugin",
+              "version": "6.12.1"
+            },
+            {
+              "concluded": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "id": "SPDXRef-Package-qtbase-qt-module-GlobalConfigPrivate-aac38e9857eb",
+              "license": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "name": "GlobalConfigPrivate",
+              "version": "6.12.1"
+            },
+            {
+              "concluded": "BSD-3-Clause",
+              "id": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Platform-Attribution-extra-cmake-modules-aac38e9857eb",
+              "license": "NOASSERTION",
+              "name": "Platform_Attribution_extra-cmake-modules",
+              "version": "5.84.0"
+            },
+            {
+              "concluded": "BSD-3-Clause",
+              "id": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Platform-Attribution-kwin-aac38e9857eb",
+              "license": "NOASSERTION",
+              "name": "Platform_Attribution_kwin",
+              "version": "5.13.4"
+            },
+            {
+              "concluded": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "id": "SPDXRef-Package-qtbase-qt-module-Platform-aac38e9857eb",
+              "license": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "name": "Platform",
+              "version": "6.12.1"
+            },
+            {
+              "concluded": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "id": "SPDXRef-Package-qtbase-qt-module-PlatformModuleInternal-aac38e9857eb",
+              "license": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "name": "PlatformModuleInternal",
+              "version": "6.12.1"
+            },
+            {
+              "concluded": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "id": "SPDXRef-Package-qtbase-qt-module-PlatformPluginInternal-aac38e9857eb",
+              "license": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "name": "PlatformPluginInternal",
+              "version": "6.12.1"
+            },
+            {
+              "concluded": "NOASSERTION",
+              "id": "SPDXRef-Package-qtbase-system-3rdparty-WrapAtomic-aac38e9857eb",
+              "license": "NOASSERTION",
+              "name": "WrapAtomic",
+              "version": "unknown"
+            }
+          ],
+          "relationships": [
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-PlatformModuleInternal-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-bundled-3rdparty-module-BundledPcre2-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-3rdparty-sources-BundledPcre2-Attribution-pcre2-sljit-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-bundled-3rdparty-module-BundledPcre2-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-PlatformModuleInternal-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-bundled-3rdparty-module-BundledZLIB-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-GlobalConfigPrivate-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Core-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-PlatformModuleInternal-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Core-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-Platform-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Core-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-system-3rdparty-WrapAtomic-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Core-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Core-Attribution-unicode-character-database-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Core-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Core-Attribution-unicode-cldr-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Core-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Core-Attribution-tlexpected-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Core-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Core-Attribution-siphash-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Core-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Core-Attribution-blake2-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Core-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Core-Attribution-md4-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Core-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Core-Attribution-md5-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Core-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Core-Attribution-sha1-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Core-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Core-Attribution-sha3-endian-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Core-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Core-Attribution-sha3-keccak-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Core-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Core-Attribution-rfc6234-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Core-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Core-Attribution-tinycbor-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Core-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Core-Attribution-doubleconversion-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Core-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Core-Attribution-easing-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Core-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Core-Attribution-tika-mimetypes-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Core-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-bundled-3rdparty-module-BundledZLIB-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Core-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-bundled-3rdparty-module-BundledPcre2-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Core-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-PlatformModuleInternal-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-bundled-3rdparty-module-BundledLibpng-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-Core-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-bundled-3rdparty-module-BundledLibpng-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-PlatformModuleInternal-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-bundled-3rdparty-module-BundledLibjpeg-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-PlatformModuleInternal-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-bundled-3rdparty-module-BundledFreetype-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-Core-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-bundled-3rdparty-module-BundledFreetype-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-3rdparty-sources-BundledFreetype-Attribution-freetype-zlib-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-bundled-3rdparty-module-BundledFreetype-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-3rdparty-sources-BundledFreetype-Attribution-freetype-bdf-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-bundled-3rdparty-module-BundledFreetype-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-3rdparty-sources-BundledFreetype-Attribution-freetype-pcf-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-bundled-3rdparty-module-BundledFreetype-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-bundled-3rdparty-module-BundledLibpng-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-bundled-3rdparty-module-BundledFreetype-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-PlatformModuleInternal-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-bundled-3rdparty-module-BundledHarfbuzz-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-Core-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Network-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-PlatformModuleInternal-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Network-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Network-Attribution-zlib-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Network-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Network-Attribution-psl-data-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Network-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Network-Attribution-libpsl-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Network-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-Core-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Gui-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-PlatformModuleInternal-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Gui-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Gui-Attribution-rhi-miniengine-d3d12-mipmap-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Gui-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Gui-Attribution-opengl-headers-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Gui-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Gui-Attribution-opengl-es2-headers-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Gui-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Gui-Attribution-grayraster-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Gui-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Gui-Attribution-smooth-scaling-algorithm-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Gui-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Gui-Attribution-xserverhelper-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Gui-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Gui-Attribution-aglfn-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Gui-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Gui-Attribution-xsvg-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Gui-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Gui-Attribution-vulkanmemoryallocator-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Gui-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Gui-Attribution-emoji-segmenter-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Gui-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Gui-Attribution-webgradients-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Gui-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Gui-Attribution-icc-srgb-color-profile-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Gui-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Gui-Attribution-d3d12memoryallocator-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Gui-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Gui-Attribution-md4c-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Gui-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Gui-Attribution-zlib-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Gui-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Gui-Attribution-vulkan-xml-spec-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Gui-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-bundled-3rdparty-module-BundledLibpng-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Gui-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-bundled-3rdparty-module-BundledHarfbuzz-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Gui-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-bundled-3rdparty-module-BundledFreetype-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Gui-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-Core-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-OpenGL-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-Gui-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-OpenGL-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-PlatformModuleInternal-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-OpenGL-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-Core-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Widgets-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-Gui-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Widgets-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-PlatformModuleInternal-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Widgets-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-Core-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-plugin-QMinimalIntegrationPlugin-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-Gui-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-plugin-QMinimalIntegrationPlugin-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-PlatformPluginInternal-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-plugin-QMinimalIntegrationPlugin-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-bundled-3rdparty-module-BundledFreetype-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-plugin-QMinimalIntegrationPlugin-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-bundled-3rdparty-module-BundledLibpng-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-plugin-QMinimalIntegrationPlugin-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-Core-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-plugin-QOffscreenIntegrationPlugin-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-Gui-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-plugin-QOffscreenIntegrationPlugin-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-PlatformPluginInternal-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-plugin-QOffscreenIntegrationPlugin-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-Core-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-plugin-QWindowsIntegrationPlugin-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-Gui-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-plugin-QWindowsIntegrationPlugin-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-PlatformPluginInternal-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-plugin-QWindowsIntegrationPlugin-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-OpenGL-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-plugin-QWindowsIntegrationPlugin-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-3rdparty-sources-QWindowsIntegrationPlugin-Attribution-wintab-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-plugin-QWindowsIntegrationPlugin-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-Core-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-plugin-QWindowsDirect2DIntegrationPlugin-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-Gui-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-plugin-QWindowsDirect2DIntegrationPlugin-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-PlatformPluginInternal-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-plugin-QWindowsDirect2DIntegrationPlugin-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-Core-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-plugin-QICOPlugin-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-Gui-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-plugin-QICOPlugin-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-PlatformPluginInternal-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-plugin-QICOPlugin-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-Core-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-plugin-QJpegPlugin-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-Gui-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-plugin-QJpegPlugin-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-PlatformPluginInternal-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-plugin-QJpegPlugin-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-bundled-3rdparty-module-BundledLibjpeg-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-plugin-QJpegPlugin-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-Gui-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-plugin-QGifPlugin-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-PlatformPluginInternal-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-plugin-QGifPlugin-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-Core-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-plugin-QTuioTouchPlugin-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-Gui-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-plugin-QTuioTouchPlugin-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-Network-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-plugin-QTuioTouchPlugin-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-PlatformPluginInternal-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-plugin-QTuioTouchPlugin-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-Core-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-plugin-QModernWindowsStylePlugin-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-Gui-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-plugin-QModernWindowsStylePlugin-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-Widgets-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-plugin-QModernWindowsStylePlugin-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-PlatformPluginInternal-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-plugin-QModernWindowsStylePlugin-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-Network-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-plugin-QNLMNIPlugin-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-PlatformPluginInternal-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-plugin-QNLMNIPlugin-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-Network-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-plugin-QTlsBackendOpenSSLPlugin-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-Core-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-plugin-QTlsBackendOpenSSLPlugin-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-PlatformPluginInternal-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-plugin-QTlsBackendOpenSSLPlugin-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-Network-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-plugin-QSchannelBackendPlugin-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-PlatformPluginInternal-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-plugin-QSchannelBackendPlugin-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-Network-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-plugin-QTlsBackendCertOnlyPlugin-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-module-PlatformPluginInternal-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-plugin-QTlsBackendCertOnlyPlugin-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Platform-Attribution-extra-cmake-modules-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Platform-aac38e9857eb"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Platform-Attribution-kwin-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtbase-qt-module-Platform-aac38e9857eb"
+            }
+          ],
+          "sha256": "f97cf63f69016dab95a9a2d09d624b2cbf81e2ed341181439651995d6ddcbd44"
+        }
+      ],
+      "matches": [
+        {
+          "archive_member": "plugins/generic/qtuiotouchplugin.dll",
+          "candidate_sha256": "f4ff303109c8abe1328715133c096d9e6d658726b0f0045ac8d76dac119749af",
+          "exact_equal": false,
+          "normalized_equal": true,
+          "path": "plugins/generic/qtuiotouchplugin.dll",
+          "provider_sha1": "9d1ec9cbc6519fc043f791d2596cb021a4e564b2",
+          "provider_sha256": "185ffe94d4060919f36f254baecd50dd0526393a42e7f3ec494f7280fb12f540"
+        },
+        {
+          "archive_member": "plugins/imageformats/qgif.dll",
+          "candidate_sha256": "b85f6ca86f7aaee4399a74b479a6e5db0a89fc3fd65aad3e4d90a3efe5ca07f9",
+          "exact_equal": false,
+          "normalized_equal": true,
+          "path": "plugins/imageformats/qgif.dll",
+          "provider_sha1": "73da6229f4e9a766b9874c926d75258873e7a63b",
+          "provider_sha256": "095227acd9df49577ba2e0822d6b71b04a5924868ed70c71554000a9d146b7b8"
+        },
+        {
+          "archive_member": "plugins/imageformats/qico.dll",
+          "candidate_sha256": "10c3cdab01620d0aeff37cec3ecd31426524c2419caf34d0e005539720ef4e86",
+          "exact_equal": false,
+          "normalized_equal": true,
+          "path": "plugins/imageformats/qico.dll",
+          "provider_sha1": "42777ad516cacb5b479ccdcd6c05a3381563eee3",
+          "provider_sha256": "22c206efc97130882ab364f8e9311913efa36edcfe56c301593f14edbf805a6f"
+        },
+        {
+          "archive_member": "plugins/imageformats/qjpeg.dll",
+          "candidate_sha256": "7ba4675b056c0ffe6bc71d64287fd84a85bf5cf806f7c2f3263af092d1b661cf",
+          "exact_equal": false,
+          "normalized_equal": true,
+          "path": "plugins/imageformats/qjpeg.dll",
+          "provider_sha1": "d3898405f27f0f6a4f93d9f2db6862863729009c",
+          "provider_sha256": "90ff30df6d7e5a074aad2640a6a368ed0ab1984640bd90fd2876b5a87a7f6a95"
+        },
+        {
+          "archive_member": "plugins/networkinformation/qnetworklistmanager.dll",
+          "candidate_sha256": "0e549c5d1ae0aeeabd8da9939f33bae21f8a7193a9cf4fdcc3bb30ad9cee996e",
+          "exact_equal": false,
+          "normalized_equal": true,
+          "path": "plugins/networkinformation/qnetworklistmanager.dll",
+          "provider_sha1": "5af3bdcc4634b1ebebfa33cc45b56d8302d658d8",
+          "provider_sha256": "b957054c795d11770ecb7d66da7f9b3a4c740f4f762112c16168045dbebfe93a"
+        },
+        {
+          "archive_member": "plugins/platforms/qdirect2d.dll",
+          "candidate_sha256": "1cdf49297db22d76b52794272bd0ed3a0bd3a1ccbe3430bf47d09569da610772",
+          "exact_equal": false,
+          "normalized_equal": true,
+          "path": "plugins/platforms/qdirect2d.dll",
+          "provider_sha1": "35424bbc8173b83b2a83839b967b06633182930b",
+          "provider_sha256": "35f588ce4473e9f87a8372c40d451be761bdc8ab8becbef8a90c625b88be66f8"
+        },
+        {
+          "archive_member": "plugins/platforms/qminimal.dll",
+          "candidate_sha256": "4786e50b37427519598d2fbd4657e0023cced2041fd6023c811a5c15151fc347",
+          "exact_equal": false,
+          "normalized_equal": true,
+          "path": "plugins/platforms/qminimal.dll",
+          "provider_sha1": "5ee98a6eba2740c7d38cee850ba01dee7860fcf1",
+          "provider_sha256": "4afe3df996d24490c7136d53a7ad89acfeefabddf21b809b7f4586d76576fbce"
+        },
+        {
+          "archive_member": "plugins/platforms/qoffscreen.dll",
+          "candidate_sha256": "a5db827c70745f2c48f100a2077374fb0e7bdecb94d18c4abd19297810cfe070",
+          "exact_equal": false,
+          "normalized_equal": true,
+          "path": "plugins/platforms/qoffscreen.dll",
+          "provider_sha1": "45d381d97c3cbb00e58fc6235fda71b0f9255fc0",
+          "provider_sha256": "64dc04fad8003397222a2deb6f2851fd3f6173cc3a3b8aa886475d851d25f3d2"
+        },
+        {
+          "archive_member": "plugins/platforms/qwindows.dll",
+          "candidate_sha256": "876b67dfb5157bd3193c4a7827d71bb5a80a1d9ebf9ac6b81347a17a2a3eecdc",
+          "exact_equal": false,
+          "normalized_equal": true,
+          "path": "plugins/platforms/qwindows.dll",
+          "provider_sha1": "9f5d5e9a2c8f7848a08e79ebbbc86eda75d825bf",
+          "provider_sha256": "e6c4a38afdee49baffd207ccd7001bd409141f2c61a3798720350630ae5400ee"
+        },
+        {
+          "archive_member": "plugins/styles/qmodernwindowsstyle.dll",
+          "candidate_sha256": "34c07709cdf0cbfd2192d02a2fcc4b0e1a298cfb77f2ae6cbd5611e2ac902358",
+          "exact_equal": false,
+          "normalized_equal": true,
+          "path": "plugins/styles/qmodernwindowsstyle.dll",
+          "provider_sha1": "016aaa4270c4668f89f147b5b5c8bd6a4ca259d6",
+          "provider_sha256": "e81cfe30cb66b36231c2dcb725e1ddfbe2934dba71510836c67d00a6a2ee730d"
+        },
+        {
+          "archive_member": "plugins/tls/qcertonlybackend.dll",
+          "candidate_sha256": "6cbcb3a2a96f0faa800b5f8ad72a0d20b954221b5e4abcf01ef2cea0c124177d",
+          "exact_equal": false,
+          "normalized_equal": true,
+          "path": "plugins/tls/qcertonlybackend.dll",
+          "provider_sha1": "9b41f4eef74f0b670e6c8d84375e3eb46a00e01d",
+          "provider_sha256": "94b8214a5895a9340505123453278fc4f1e0a1dd4b3f0fd4014c66224b625b7c"
+        },
+        {
+          "archive_member": "plugins/tls/qopensslbackend.dll",
+          "candidate_sha256": "2a4a8c00de0c475415d8a8c4f34e66d2e16a92e63641f9c25c047f879ac19a8e",
+          "exact_equal": false,
+          "normalized_equal": true,
+          "path": "plugins/tls/qopensslbackend.dll",
+          "provider_sha1": "042ddfae251c4423f1cacd9cd55fb22411fffd73",
+          "provider_sha256": "88598832979b8004e516011ad050f9d11d38f8aa0e6968775fc64fb9fbd4a1fb"
+        },
+        {
+          "archive_member": "plugins/tls/qschannelbackend.dll",
+          "candidate_sha256": "f516af5fc205612431183f868734fa063567a7f862a5bc2d8e99b24d0f690680",
+          "exact_equal": false,
+          "normalized_equal": true,
+          "path": "plugins/tls/qschannelbackend.dll",
+          "provider_sha1": "7a4750e71d541cf3cdf9e60139a9e6ccf7f35f0e",
+          "provider_sha256": "fabe90f6c4d4d83b711b2c9b9d3dd9392a5ac2a224dfdd1a6260483e28680e40"
+        },
+        {
+          "archive_member": "bin/Qt6Core.dll",
+          "candidate_sha256": "2ddd0de52a60683fb8ae000e81755334a2892eb75e3b7a720a5cf721e6539835",
+          "exact_equal": false,
+          "normalized_equal": true,
+          "path": "Qt6Core.dll",
+          "provider_sha1": "732a7bc5041703ba964d6618d3e5618da286cb31",
+          "provider_sha256": "3b803976495efa3f9e53b95d1dbdeec78504d6a6c9136665f119f8c6f37602a2"
+        },
+        {
+          "archive_member": "bin/Qt6Gui.dll",
+          "candidate_sha256": "a03a55835fc415136c6853b3606dbf2bfb54869deffefb7b9529a2c56a8ca62e",
+          "exact_equal": false,
+          "normalized_equal": true,
+          "path": "Qt6Gui.dll",
+          "provider_sha1": "59fd7cff0e0ed7bdd69771d71d5db39d5c62968f",
+          "provider_sha256": "b78e2fd6e66abe4965cec8fe5d70b386aa5e54fc703b248176bc153d8b6c947f"
+        },
+        {
+          "archive_member": "bin/Qt6Network.dll",
+          "candidate_sha256": "95736d63efbe7a83af21c48302ee943e3b3b81e06da218c42e6db0d1ceeaa9c9",
+          "exact_equal": false,
+          "normalized_equal": true,
+          "path": "Qt6Network.dll",
+          "provider_sha1": "6e1798982dfee6f7a179cc1893212467d40715c4",
+          "provider_sha256": "33a483d772f327303c6992da5c4e6fa36d77f4f72e1d144ba1388e5fa07b2dcf"
+        },
+        {
+          "archive_member": "bin/Qt6OpenGL.dll",
+          "candidate_sha256": "aa09334eca3cf0f4fd5e12e3ae7ff5df32f041df6413df67574db63bfd5a407e",
+          "exact_equal": false,
+          "normalized_equal": true,
+          "path": "Qt6OpenGL.dll",
+          "provider_sha1": "2450bdb88ffdd9ac995db8a09192dbd46a3510d6",
+          "provider_sha256": "2d27ed200708de661376a1a143528500e8d2e2a3e693339dfa747badf9149c34"
+        },
+        {
+          "archive_member": "bin/Qt6Widgets.dll",
+          "candidate_sha256": "2cc6d2221d25d95c2571baabf6afbf7f014f2831e38939f1a206883db264ac76",
+          "exact_equal": false,
+          "normalized_equal": true,
+          "path": "Qt6Widgets.dll",
+          "provider_sha1": "7ce80063ceaaa4bc49176a62e9ee0b279f1bf928",
+          "provider_sha256": "6bad5cb160b00467e2e41f30312509bc148dae259cbf4d7050ed62464f899aa9"
+        }
+      ],
+      "module": "qtbase"
+    },
+    {
+      "archive": {
+        "bytes": 1055282,
+        "sha1": "069dcf21b424a4c3d21e79c77d7c21f3bcf71ec3",
+        "sha256": "5f757033000aba6f7e60b0886333c2baf8fd81b94be0f4d7bd48e4732b094612",
+        "url": "https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt6_6121/qt6_6121_msvc2022_64/qt.qt6.6121.addons.qtimageformats.win64_msvc2022_64/6.12.1-0-202611180427qtimageformats-Windows-Windows_11_24H2-MSVC2022-Windows-Windows_11_24H2-X86_64.7z"
+      },
+      "boms": [
+        {
+          "files": [],
+          "member": "sbom/qtimageformats-6.12.1.spdx.json",
+          "namespace": "https://qt.io/spdxdocs/qtimageformats-6.12.1-host-windows-amd64-target-windows-msvc-amd64-0a0e7fd2-eaeb-5d4d-9ccd-3adeb92fee1d",
+          "packages": [
+            {
+              "concluded": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "id": "SPDXRef-Package-qtimageformats-qt-plugin-QTgaPlugin-d875733161b1",
+              "license": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "name": "QTgaPlugin",
+              "version": "6.12.1"
+            },
+            {
+              "concluded": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "id": "SPDXRef-Package-qtimageformats-qt-plugin-QWbmpPlugin-d875733161b1",
+              "license": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "name": "QWbmpPlugin",
+              "version": "6.12.1"
+            },
+            {
+              "concluded": "libtiff",
+              "id": "SPDXRef-Package-qtimageformats-qt-3rdparty-sources-QTiffPlugin-Attribution-libtiff-d875733161b1",
+              "license": "NOASSERTION",
+              "name": "QTiffPlugin_Attribution_libtiff",
+              "version": "4.7.2"
+            },
+            {
+              "concluded": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "id": "SPDXRef-Package-qtimageformats-qt-plugin-QTiffPlugin-d875733161b1",
+              "license": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "name": "QTiffPlugin",
+              "version": "6.12.1"
+            },
+            {
+              "concluded": "BSD-3-Clause",
+              "id": "SPDXRef-Package-qtimageformats-qt-3rdparty-sources-QWebpPlugin-Attribution-libwebp-d875733161b1",
+              "license": "NOASSERTION",
+              "name": "QWebpPlugin_Attribution_libwebp",
+              "version": "1.6.0"
+            },
+            {
+              "concluded": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "id": "SPDXRef-Package-qtimageformats-qt-plugin-QWebpPlugin-d875733161b1",
+              "license": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "name": "QWebpPlugin",
+              "version": "6.12.1"
+            },
+            {
+              "concluded": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "id": "SPDXRef-Package-qtimageformats-qt-plugin-QICNSPlugin-d875733161b1",
+              "license": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "name": "QICNSPlugin",
+              "version": "6.12.1"
+            }
+          ],
+          "relationships": [
+            {
+              "relatedSpdxElement": "DocumentRef-qtbase-aac38e9857eb:SPDXRef-Package-qtbase-qt-module-Core-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtimageformats-qt-plugin-QTgaPlugin-d875733161b1"
+            },
+            {
+              "relatedSpdxElement": "DocumentRef-qtbase-aac38e9857eb:SPDXRef-Package-qtbase-qt-module-Gui-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtimageformats-qt-plugin-QTgaPlugin-d875733161b1"
+            },
+            {
+              "relatedSpdxElement": "DocumentRef-qtbase-aac38e9857eb:SPDXRef-Package-qtbase-qt-module-PlatformPluginInternal-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtimageformats-qt-plugin-QTgaPlugin-d875733161b1"
+            },
+            {
+              "relatedSpdxElement": "DocumentRef-qtbase-aac38e9857eb:SPDXRef-Package-qtbase-qt-module-Core-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtimageformats-qt-plugin-QWbmpPlugin-d875733161b1"
+            },
+            {
+              "relatedSpdxElement": "DocumentRef-qtbase-aac38e9857eb:SPDXRef-Package-qtbase-qt-module-Gui-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtimageformats-qt-plugin-QWbmpPlugin-d875733161b1"
+            },
+            {
+              "relatedSpdxElement": "DocumentRef-qtbase-aac38e9857eb:SPDXRef-Package-qtbase-qt-module-PlatformPluginInternal-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtimageformats-qt-plugin-QWbmpPlugin-d875733161b1"
+            },
+            {
+              "relatedSpdxElement": "DocumentRef-qtbase-aac38e9857eb:SPDXRef-Package-qtbase-qt-module-Core-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtimageformats-qt-plugin-QTiffPlugin-d875733161b1"
+            },
+            {
+              "relatedSpdxElement": "DocumentRef-qtbase-aac38e9857eb:SPDXRef-Package-qtbase-qt-module-Gui-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtimageformats-qt-plugin-QTiffPlugin-d875733161b1"
+            },
+            {
+              "relatedSpdxElement": "DocumentRef-qtbase-aac38e9857eb:SPDXRef-Package-qtbase-qt-module-PlatformPluginInternal-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtimageformats-qt-plugin-QTiffPlugin-d875733161b1"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtimageformats-qt-3rdparty-sources-QTiffPlugin-Attribution-libtiff-d875733161b1",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtimageformats-qt-plugin-QTiffPlugin-d875733161b1"
+            },
+            {
+              "relatedSpdxElement": "DocumentRef-qtbase-aac38e9857eb:SPDXRef-Package-qtbase-qt-module-Core-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtimageformats-qt-plugin-QWebpPlugin-d875733161b1"
+            },
+            {
+              "relatedSpdxElement": "DocumentRef-qtbase-aac38e9857eb:SPDXRef-Package-qtbase-qt-module-Gui-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtimageformats-qt-plugin-QWebpPlugin-d875733161b1"
+            },
+            {
+              "relatedSpdxElement": "DocumentRef-qtbase-aac38e9857eb:SPDXRef-Package-qtbase-qt-module-PlatformPluginInternal-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtimageformats-qt-plugin-QWebpPlugin-d875733161b1"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtimageformats-qt-3rdparty-sources-QWebpPlugin-Attribution-libwebp-d875733161b1",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtimageformats-qt-plugin-QWebpPlugin-d875733161b1"
+            },
+            {
+              "relatedSpdxElement": "DocumentRef-qtbase-aac38e9857eb:SPDXRef-Package-qtbase-qt-module-Core-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtimageformats-qt-plugin-QICNSPlugin-d875733161b1"
+            },
+            {
+              "relatedSpdxElement": "DocumentRef-qtbase-aac38e9857eb:SPDXRef-Package-qtbase-qt-module-Gui-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtimageformats-qt-plugin-QICNSPlugin-d875733161b1"
+            },
+            {
+              "relatedSpdxElement": "DocumentRef-qtbase-aac38e9857eb:SPDXRef-Package-qtbase-qt-module-PlatformPluginInternal-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtimageformats-qt-plugin-QICNSPlugin-d875733161b1"
+            }
+          ],
+          "sha256": "368d1119d7d5020d76bedd33abd16798d1fb6bd8e4210c8361c23ffecab6be60"
+        }
+      ],
+      "matches": [
+        {
+          "archive_member": "plugins/imageformats/qicns.dll",
+          "candidate_sha256": "3c5e10b58dea33c3e0ef560d579dea95f90cab0ebbd129b50aff59b0062230a9",
+          "exact_equal": false,
+          "normalized_equal": true,
+          "path": "plugins/imageformats/qicns.dll",
+          "provider_sha1": "d9832dad90d079eae2d012072353aaf5b1e70469",
+          "provider_sha256": "3d05303687d2b5a58f8a7f34ea77766027b302148d93224d6afe0163eb0a9496"
+        },
+        {
+          "archive_member": "plugins/imageformats/qtga.dll",
+          "candidate_sha256": "526dd436293ebdd777e9864b5df0cea2606102788784aab1dd7fec6a64681f6f",
+          "exact_equal": false,
+          "normalized_equal": true,
+          "path": "plugins/imageformats/qtga.dll",
+          "provider_sha1": "ff7609e8cfc370a0297e5411b0d282b15d9078e6",
+          "provider_sha256": "25358a16fc9edd3d884d5bae89a4c80fd1455a7bc2372c230e8782a7a298dda5"
+        },
+        {
+          "archive_member": "plugins/imageformats/qtiff.dll",
+          "candidate_sha256": "b467060b22942e7dc2a4dd94d16f135cbf74067c55478e79ab116a64c12c21b3",
+          "exact_equal": false,
+          "normalized_equal": true,
+          "path": "plugins/imageformats/qtiff.dll",
+          "provider_sha1": "61dbcadba8c9158c9980121cea2769d66da81e94",
+          "provider_sha256": "62fa19df707ccdf1baa8659c51233e4666ec611b71742574fd534defc1ea4e59"
+        },
+        {
+          "archive_member": "plugins/imageformats/qwbmp.dll",
+          "candidate_sha256": "ae7386d7cc402c500ba3142fb1f671cfab8a0470ae1d2a057c4757d44c59a661",
+          "exact_equal": false,
+          "normalized_equal": true,
+          "path": "plugins/imageformats/qwbmp.dll",
+          "provider_sha1": "a9872937d0c1072bf9d2b8fb0a91d1e62c88fe68",
+          "provider_sha256": "32eb1c81ce9e2e3b372fb1e1b71c9a1f75da58db2480306a96f11c8c4c7526b8"
+        },
+        {
+          "archive_member": "plugins/imageformats/qwebp.dll",
+          "candidate_sha256": "0cc2bfaeb94bbb7bfafade139b30074c3c7dea233d9f3d1f026dafa38b83564b",
+          "exact_equal": false,
+          "normalized_equal": true,
+          "path": "plugins/imageformats/qwebp.dll",
+          "provider_sha1": "74da1b93f4fbf3eec950bddf74231b5bf27fd2d2",
+          "provider_sha256": "d1201f19aa1681fe29a1cc273a4bbd26df75f9b51e5066f0b316c36fea5cc157"
+        }
+      ],
+      "module": "qtimageformats"
+    },
+    {
+      "archive": {
+        "bytes": 690396,
+        "sha1": "20e1dfde74c5b4dd0e72052ede6df94ae640621d",
+        "sha256": "a45551f4e5876ad1b2cd8d969967f78f5040f3c31cf9991892a3da130b8ee739",
+        "url": "https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt6_6121/qt6_6121_msvc2022_64/qt.qt6.6121.win64_msvc2022_64/6.12.1-0-202611180427qtsvg-Windows-Windows_11_24H2-MSVC2022-Windows-Windows_11_24H2-X86_64.7z"
+      },
+      "boms": [
+        {
+          "files": [],
+          "member": "sbom/qtsvg-6.12.1.spdx.json",
+          "namespace": "https://qt.io/spdxdocs/qtsvg-ce2d978+HEAD-host-windows-amd64-target-windows-msvc-amd64-477208ec-b8e9-5107-8472-8a1a1af0fce2",
+          "packages": [
+            {
+              "concluded": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "id": "SPDXRef-Package-qtsvg-qt-module-Svg-b6146037cc17",
+              "license": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "name": "Svg",
+              "version": "6.12.1"
+            },
+            {
+              "concluded": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "id": "SPDXRef-Package-qtsvg-qt-plugin-QSvgIconPlugin-b6146037cc17",
+              "license": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "name": "QSvgIconPlugin",
+              "version": "6.12.1"
+            },
+            {
+              "concluded": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "id": "SPDXRef-Package-qtsvg-qt-plugin-QSvgPlugin-b6146037cc17",
+              "license": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+              "name": "QSvgPlugin",
+              "version": "6.12.1"
+            }
+          ],
+          "relationships": [
+            {
+              "relatedSpdxElement": "DocumentRef-qtbase-aac38e9857eb:SPDXRef-Package-qtbase-qt-module-Core-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtsvg-qt-module-Svg-b6146037cc17"
+            },
+            {
+              "relatedSpdxElement": "DocumentRef-qtbase-aac38e9857eb:SPDXRef-Package-qtbase-qt-module-Gui-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtsvg-qt-module-Svg-b6146037cc17"
+            },
+            {
+              "relatedSpdxElement": "DocumentRef-qtbase-aac38e9857eb:SPDXRef-Package-qtbase-qt-module-PlatformModuleInternal-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtsvg-qt-module-Svg-b6146037cc17"
+            },
+            {
+              "relatedSpdxElement": "DocumentRef-qtbase-aac38e9857eb:SPDXRef-Package-qtbase-qt-module-Core-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtsvg-qt-plugin-QSvgIconPlugin-b6146037cc17"
+            },
+            {
+              "relatedSpdxElement": "DocumentRef-qtbase-aac38e9857eb:SPDXRef-Package-qtbase-qt-module-Gui-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtsvg-qt-plugin-QSvgIconPlugin-b6146037cc17"
+            },
+            {
+              "relatedSpdxElement": "DocumentRef-qtbase-aac38e9857eb:SPDXRef-Package-qtbase-qt-module-PlatformPluginInternal-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtsvg-qt-plugin-QSvgIconPlugin-b6146037cc17"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtsvg-qt-module-Svg-b6146037cc17",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtsvg-qt-plugin-QSvgIconPlugin-b6146037cc17"
+            },
+            {
+              "relatedSpdxElement": "DocumentRef-qtbase-aac38e9857eb:SPDXRef-Package-qtbase-qt-module-Core-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtsvg-qt-plugin-QSvgPlugin-b6146037cc17"
+            },
+            {
+              "relatedSpdxElement": "DocumentRef-qtbase-aac38e9857eb:SPDXRef-Package-qtbase-qt-module-Gui-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtsvg-qt-plugin-QSvgPlugin-b6146037cc17"
+            },
+            {
+              "relatedSpdxElement": "DocumentRef-qtbase-aac38e9857eb:SPDXRef-Package-qtbase-qt-module-PlatformPluginInternal-aac38e9857eb",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtsvg-qt-plugin-QSvgPlugin-b6146037cc17"
+            },
+            {
+              "relatedSpdxElement": "SPDXRef-Package-qtsvg-qt-module-Svg-b6146037cc17",
+              "relationshipType": "DEPENDS_ON",
+              "spdxElementId": "SPDXRef-Package-qtsvg-qt-plugin-QSvgPlugin-b6146037cc17"
+            }
+          ],
+          "sha256": "0e67b5ba2ea935d07f27173710ac9b268e7907dbdb3f3253cc74d6ab8de6311f"
+        }
+      ],
+      "matches": [
+        {
+          "archive_member": "plugins/iconengines/qsvgicon.dll",
+          "candidate_sha256": "a6e0966c300aff1be7c24c3e15d0147b6c6febab4b04e6496d5a795b7398bcf7",
+          "exact_equal": false,
+          "normalized_equal": true,
+          "path": "plugins/iconengines/qsvgicon.dll",
+          "provider_sha1": "d16705355835a2924ed9f2eff366d77d8ff3f0f6",
+          "provider_sha256": "3bc33eed194f27889a75e9d17e3c3c52d48688fdac5ced0482d2948f1873b85d"
+        },
+        {
+          "archive_member": "plugins/imageformats/qsvg.dll",
+          "candidate_sha256": "77ac199821d7f4d458c266bdddf39e1df61d41215dd2bd8134a7d41769e6a452",
+          "exact_equal": false,
+          "normalized_equal": true,
+          "path": "plugins/imageformats/qsvg.dll",
+          "provider_sha1": "6e95ff45cb13c53475036e5e256c70ce06f57870",
+          "provider_sha256": "5a62f7d1cc6bd439ecb76819d34997123be035d75468210930c90c19f362126b"
+        },
+        {
+          "archive_member": "bin/Qt6Svg.dll",
+          "candidate_sha256": "503533ea63d81c49a75edbb792bc05ca95184f7cc7dc1b957652ebe261633b72",
+          "exact_equal": false,
+          "normalized_equal": true,
+          "path": "Qt6Svg.dll",
+          "provider_sha1": "d6ad58d922baed451a8783beb731a15ee0d3a303",
+          "provider_sha256": "8fb5c2f56d3d181ebda9b46713cbfcd2391d283755644155db2bbbed4e6375b5"
+        }
+      ],
+      "module": "qtsvg"
+    }
+  ],
+  "attributions": [
+    {
+      "package": "SPDXRef-Package-qtbase-qt-bundled-3rdparty-module-BundledFreetype-aac38e9857eb",
+      "module": "qtbase",
+      "provider_name": "BundledFreetype",
+      "provider_version": "2.15.0",
+      "attribution": {
+        "id": "freetype",
+        "license": "Freetype Project License or GNU General Public License v2.0 only",
+        "license_file": "LICENSE.txt",
+        "license_files": null,
+        "member": "qtbase-everywhere-src-6.12.1/src/3rdparty/freetype/qt_attribution.json",
+        "module": null,
+        "name": "Freetype 2",
+        "source": "qtbase",
+        "spdx": "FTL OR GPL-2.0-only",
+        "version": "2.15.0"
+      },
+      "scope": "provider-platform-dependency"
+    },
+    {
+      "package": "SPDXRef-Package-qtbase-qt-bundled-3rdparty-module-BundledLibpng-aac38e9857eb",
+      "module": "qtbase",
+      "provider_name": "BundledLibpng",
+      "provider_version": "1.6.59",
+      "attribution": {
+        "id": "libpng",
+        "license": "libpng License and PNG Reference Library version 2",
+        "license_file": "LICENSE",
+        "license_files": null,
+        "member": "qtbase-everywhere-src-6.12.1/src/3rdparty/libpng/qt_attribution.json",
+        "module": null,
+        "name": "LibPNG",
+        "source": "qtbase",
+        "spdx": "Libpng AND libpng-2.0",
+        "version": "1.6.59"
+      },
+      "scope": "provider-platform-dependency"
+    },
+    {
+      "package": "SPDXRef-Package-qtbase-qt-bundled-3rdparty-module-BundledPcre2-aac38e9857eb",
+      "module": "qtbase",
+      "provider_name": "BundledPcre2",
+      "provider_version": "10.49",
+      "attribution": {
+        "id": "pcre2",
+        "license": "BSD 3-clause \"New\" or \"Revised\" License with PCRE2 binary-like Packages Exception",
+        "license_file": "LICENCE.md",
+        "license_files": null,
+        "member": "qtbase-everywhere-src-6.12.1/src/3rdparty/pcre2/qt_attribution.json",
+        "module": null,
+        "name": "PCRE2",
+        "source": "qtbase",
+        "spdx": "LicenseRef-BSD-3-Clause-with-PCRE2-Binary-Like-Packages-Exception",
+        "version": "10.49"
+      },
+      "scope": "provider-platform-dependency"
+    },
+    {
+      "package": "SPDXRef-Package-qtbase-qt-3rdparty-sources-BundledPcre2-Attribution-pcre2-sljit-aac38e9857eb",
+      "module": "qtbase",
+      "provider_name": "BundledPcre2_Attribution_pcre2-sljit",
+      "provider_version": "10.49",
+      "attribution": {
+        "id": "pcre2-sljit",
+        "license": "BSD 2-clause \"Simplified\" License",
+        "license_file": "LICENSE-SLJIT",
+        "license_files": null,
+        "member": "qtbase-everywhere-src-6.12.1/src/3rdparty/pcre2/qt_attribution.json",
+        "module": null,
+        "name": "PCRE2 - Stack-less Just-In-Time Compiler",
+        "source": "qtbase",
+        "spdx": "BSD-2-Clause",
+        "version": "10.49"
+      },
+      "scope": "provider-platform-dependency"
+    },
+    {
+      "package": "SPDXRef-Package-qtbase-qt-bundled-3rdparty-module-BundledZLIB-aac38e9857eb",
+      "module": "qtbase",
+      "provider_name": "BundledZLIB",
+      "provider_version": "1.4",
+      "attribution": {
+        "id": "zlib",
+        "license": "zlib License",
+        "license_file": "LICENSE",
+        "license_files": null,
+        "member": "qtbase-everywhere-src-6.12.1/src/3rdparty/zlib/qt_attribution.json",
+        "module": null,
+        "name": "Data Compression Library (zlib)",
+        "source": "qtbase",
+        "spdx": "Zlib",
+        "version": "1.4"
+      },
+      "scope": "provider-platform-dependency"
+    },
+    {
+      "package": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Core-Attribution-tika-mimetypes-aac38e9857eb",
+      "module": "qtbase",
+      "provider_name": "Core_Attribution_tika-mimetypes",
+      "provider_version": "c29724782854bb5a319f4a1940d0828a58ace3f9",
+      "attribution": {
+        "id": "tika-mimetypes",
+        "license": "Apache License 2.0",
+        "license_file": null,
+        "license_files": null,
+        "member": "qtbase-everywhere-src-6.12.1/src/corelib/mimetypes/3rdparty/qt_attribution.json",
+        "module": null,
+        "name": "Apache Tika MimeType Definitions",
+        "source": "qtbase",
+        "spdx": "Apache-2.0",
+        "version": "c29724782854bb5a319f4a1940d0828a58ace3f9"
+      },
+      "scope": "provider-platform-dependency"
+    },
+    {
+      "package": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Core-Attribution-easing-aac38e9857eb",
+      "module": "qtbase",
+      "provider_name": "Core_Attribution_easing",
+      "provider_version": "unknown",
+      "attribution": {
+        "id": "easing",
+        "license": "BSD 3-clause \"New\" or \"Revised\" License",
+        "license_file": "LICENSE",
+        "license_files": null,
+        "member": "qtbase-everywhere-src-6.12.1/src/3rdparty/easing/qt_attribution.json",
+        "module": null,
+        "name": "Easing Equations by Robert Penner",
+        "source": "qtbase",
+        "spdx": "BSD-3-Clause",
+        "version": null
+      },
+      "scope": "provider-platform-dependency"
+    },
+    {
+      "package": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Core-Attribution-doubleconversion-aac38e9857eb",
+      "module": "qtbase",
+      "provider_name": "Core_Attribution_doubleconversion",
+      "provider_version": "3.4.0",
+      "attribution": {
+        "id": "doubleconversion",
+        "license": "BSD 3-clause \"New\" or \"Revised\" License",
+        "license_file": "LICENSE",
+        "license_files": null,
+        "member": "qtbase-everywhere-src-6.12.1/src/3rdparty/double-conversion/qt_attribution.json",
+        "module": null,
+        "name": "Efficient Binary-Decimal and Decimal-Binary Conversion Routines for IEEE Doubles",
+        "source": "qtbase",
+        "spdx": "BSD-3-Clause",
+        "version": "3.4.0"
+      },
+      "scope": "provider-platform-dependency"
+    },
+    {
+      "package": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Core-Attribution-tinycbor-aac38e9857eb",
+      "module": "qtbase",
+      "provider_name": "Core_Attribution_tinycbor",
+      "provider_version": "7.1",
+      "attribution": {
+        "id": "tinycbor",
+        "license": "MIT License",
+        "license_file": "LICENSE",
+        "license_files": null,
+        "member": "qtbase-everywhere-src-6.12.1/src/3rdparty/tinycbor/qt_attribution.json",
+        "module": null,
+        "name": "TinyCBOR",
+        "source": "qtbase",
+        "spdx": "MIT",
+        "version": "7.1"
+      },
+      "scope": "provider-platform-dependency"
+    },
+    {
+      "package": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Core-Attribution-rfc6234-aac38e9857eb",
+      "module": "qtbase",
+      "provider_name": "Core_Attribution_rfc6234",
+      "provider_version": "unknown",
+      "attribution": {
+        "id": "rfc6234",
+        "license": "BSD 3-clause \"New\" or \"Revised\" License",
+        "license_file": "LICENSE",
+        "license_files": null,
+        "member": "qtbase-everywhere-src-6.12.1/src/3rdparty/rfc6234/qt_attribution.json",
+        "module": null,
+        "name": "Secure Hash Algorithms SHA-384 and SHA-512",
+        "source": "qtbase",
+        "spdx": "BSD-3-Clause",
+        "version": null
+      },
+      "scope": "provider-platform-dependency"
+    },
+    {
+      "package": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Core-Attribution-sha3-keccak-aac38e9857eb",
+      "module": "qtbase",
+      "provider_name": "Core_Attribution_sha3_keccak",
+      "provider_version": "3.2",
+      "attribution": {
+        "id": "sha3_keccak",
+        "license": "Creative Commons Zero v1.0 Universal",
+        "license_file": "CC0_LICENSE",
+        "license_files": null,
+        "member": "qtbase-everywhere-src-6.12.1/src/3rdparty/sha3/qt_attribution.json",
+        "module": null,
+        "name": "Secure Hash Algorithm SHA-3 - Keccak",
+        "source": "qtbase",
+        "spdx": "CC0-1.0",
+        "version": "3.2"
+      },
+      "scope": "provider-platform-dependency"
+    },
+    {
+      "package": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Core-Attribution-sha3-endian-aac38e9857eb",
+      "module": "qtbase",
+      "provider_name": "Core_Attribution_sha3_endian",
+      "provider_version": "1.0.0",
+      "attribution": {
+        "id": "sha3_endian",
+        "license": "BSD 2-clause \"Simplified\" License",
+        "license_file": "BRG_ENDIAN_LICENSE",
+        "license_files": null,
+        "member": "qtbase-everywhere-src-6.12.1/src/3rdparty/sha3/qt_attribution.json",
+        "module": null,
+        "name": "Secure Hash Algorithm SHA-3 - brg_endian",
+        "source": "qtbase",
+        "spdx": "BSD-2-Clause",
+        "version": "1.0.0"
+      },
+      "scope": "provider-platform-dependency"
+    },
+    {
+      "package": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Core-Attribution-sha1-aac38e9857eb",
+      "module": "qtbase",
+      "provider_name": "Core_Attribution_sha1",
+      "provider_version": "unknown",
+      "attribution": {
+        "id": "sha1",
+        "license": "Public Domain",
+        "license_file": null,
+        "license_files": null,
+        "member": "qtbase-everywhere-src-6.12.1/src/3rdparty/sha1/qt_attribution.json",
+        "module": null,
+        "name": "Secure Hash Algorithm SHA-1",
+        "source": "qtbase",
+        "spdx": "LicenseRef-SHA1-Public-Domain",
+        "version": null
+      },
+      "scope": "provider-platform-dependency"
+    },
+    {
+      "package": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Core-Attribution-md5-aac38e9857eb",
+      "module": "qtbase",
+      "provider_name": "Core_Attribution_md5",
+      "provider_version": "unknown",
+      "attribution": {
+        "id": "md5",
+        "license": "Public Domain",
+        "license_file": null,
+        "license_files": null,
+        "member": "qtbase-everywhere-src-6.12.1/src/3rdparty/md5/qt_attribution.json",
+        "module": null,
+        "name": "MD5",
+        "source": "qtbase",
+        "spdx": "CC0-1.0",
+        "version": null
+      },
+      "scope": "provider-platform-dependency"
+    },
+    {
+      "package": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Core-Attribution-md4-aac38e9857eb",
+      "module": "qtbase",
+      "provider_name": "Core_Attribution_md4",
+      "provider_version": "unknown",
+      "attribution": {
+        "id": "md4",
+        "license": "Public Domain",
+        "license_file": null,
+        "license_files": null,
+        "member": "qtbase-everywhere-src-6.12.1/src/3rdparty/md4/qt_attribution.json",
+        "module": null,
+        "name": "MD4",
+        "source": "qtbase",
+        "spdx": "CC0-1.0",
+        "version": null
+      },
+      "scope": "provider-platform-dependency"
+    },
+    {
+      "package": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Core-Attribution-blake2-aac38e9857eb",
+      "module": "qtbase",
+      "provider_name": "Core_Attribution_blake2",
+      "provider_version": "ed1974ea83433eba7b2d95c5dcd9ac33cb847913",
+      "attribution": {
+        "id": "blake2",
+        "license": "Creative Commons Zero v1.0 Universal or Apache License 2.0",
+        "license_file": "COPYING",
+        "license_files": null,
+        "member": "qtbase-everywhere-src-6.12.1/src/3rdparty/blake2/qt_attribution.json",
+        "module": null,
+        "name": "BLAKE2 (reference implementation)",
+        "source": "qtbase",
+        "spdx": "CC0-1.0 OR Apache-2.0",
+        "version": "ed1974ea83433eba7b2d95c5dcd9ac33cb847913"
+      },
+      "scope": "provider-platform-dependency"
+    },
+    {
+      "package": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Core-Attribution-siphash-aac38e9857eb",
+      "module": "qtbase",
+      "provider_name": "Core_Attribution_siphash",
+      "provider_version": "unknown",
+      "attribution": {
+        "id": "siphash",
+        "license": "Creative Commons Zero v1.0 Universal",
+        "license_file": null,
+        "license_files": null,
+        "member": "qtbase-everywhere-src-6.12.1/src/3rdparty/siphash/qt_attribution.json",
+        "module": null,
+        "name": "SipHash Algorithm",
+        "source": "qtbase",
+        "spdx": "CC0-1.0",
+        "version": null
+      },
+      "scope": "provider-platform-dependency"
+    },
+    {
+      "package": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Core-Attribution-tlexpected-aac38e9857eb",
+      "module": "qtbase",
+      "provider_name": "Core_Attribution_tlexpected",
+      "provider_version": "41d3e1f48d682992a2230b2a715bca38b848b269",
+      "attribution": {
+        "id": "tlexpected",
+        "license": "Creative Commons Zero v1.0 Universal",
+        "license_file": null,
+        "license_files": null,
+        "member": "qtbase-everywhere-src-6.12.1/src/corelib/global/qt_attribution.json",
+        "module": null,
+        "name": "tl::expected",
+        "source": "qtbase",
+        "spdx": "CC0-1.0",
+        "version": "41d3e1f48d682992a2230b2a715bca38b848b269"
+      },
+      "scope": "provider-platform-dependency"
+    },
+    {
+      "package": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Core-Attribution-unicode-cldr-aac38e9857eb",
+      "module": "qtbase",
+      "provider_name": "Core_Attribution_unicode-cldr",
+      "provider_version": "v48.2",
+      "attribution": {
+        "id": "unicode-cldr",
+        "license": "Unicode License v3",
+        "license_file": null,
+        "license_files": null,
+        "member": "qtbase-everywhere-src-6.12.1/src/corelib/text/qt_attribution.json",
+        "module": null,
+        "name": "Unicode Common Locale Data Repository (CLDR)",
+        "source": "qtbase",
+        "spdx": "Unicode-3.0",
+        "version": "v48.2"
+      },
+      "scope": "provider-platform-dependency"
+    },
+    {
+      "package": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Core-Attribution-unicode-character-database-aac38e9857eb",
+      "module": "qtbase",
+      "provider_name": "Core_Attribution_unicode-character-database",
+      "provider_version": "36",
+      "attribution": {
+        "id": "unicode-character-database",
+        "license": "Unicode License Agreement - Data Files and Software (2016)",
+        "license_file": null,
+        "license_files": null,
+        "member": "qtbase-everywhere-src-6.12.1/src/corelib/text/qt_attribution.json",
+        "module": null,
+        "name": "Unicode Character Database (UCD)",
+        "source": "qtbase",
+        "spdx": "Unicode-3.0",
+        "version": "36"
+      },
+      "scope": "provider-platform-dependency"
+    },
+    {
+      "package": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Platform-Attribution-kwin-aac38e9857eb",
+      "module": "qtbase",
+      "provider_name": "Platform_Attribution_kwin",
+      "provider_version": "5.13.4",
+      "attribution": {
+        "id": "kwin",
+        "license": "BSD 3-Clause \"New\" or \"Revised\" License",
+        "license_file": "COPYING-CMAKE-SCRIPTS",
+        "license_files": null,
+        "member": "qtbase-everywhere-src-6.12.1/cmake/3rdparty/kwin/qt_attribution.json",
+        "module": null,
+        "name": "KWin",
+        "source": "qtbase",
+        "spdx": "BSD-3-Clause",
+        "version": "5.13.4"
+      },
+      "scope": "build-support"
+    },
+    {
+      "package": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Platform-Attribution-extra-cmake-modules-aac38e9857eb",
+      "module": "qtbase",
+      "provider_name": "Platform_Attribution_extra-cmake-modules",
+      "provider_version": "5.84.0",
+      "attribution": {
+        "id": "extra-cmake-modules",
+        "license": "BSD-3-Clause",
+        "license_file": "COPYING-CMAKE-SCRIPTS",
+        "license_files": null,
+        "member": "qtbase-everywhere-src-6.12.1/cmake/3rdparty/extra-cmake-modules/qt_attribution.json",
+        "module": null,
+        "name": "extra-cmake-modules",
+        "source": "qtbase",
+        "spdx": "BSD-3-Clause",
+        "version": "5.84.0"
+      },
+      "scope": "build-support"
+    },
+    {
+      "package": "SPDXRef-Package-qtbase-qt-3rdparty-sources-BundledFreetype-Attribution-freetype-pcf-aac38e9857eb",
+      "module": "qtbase",
+      "provider_name": "BundledFreetype_Attribution_freetype-pcf",
+      "provider_version": "unknown",
+      "attribution": {
+        "id": "freetype-pcf",
+        "license": "MIT License and MIT Open Group variant",
+        "license_file": "PCF-LICENSE.txt",
+        "license_files": null,
+        "member": "qtbase-everywhere-src-6.12.1/src/3rdparty/freetype/qt_attribution.json",
+        "module": null,
+        "name": "Freetype 2 - Portable Compiled Format (PCF) support",
+        "source": "qtbase",
+        "spdx": "MIT AND MIT-open-group",
+        "version": null
+      },
+      "scope": "provider-platform-dependency"
+    },
+    {
+      "package": "SPDXRef-Package-qtbase-qt-3rdparty-sources-BundledFreetype-Attribution-freetype-bdf-aac38e9857eb",
+      "module": "qtbase",
+      "provider_name": "BundledFreetype_Attribution_freetype-bdf",
+      "provider_version": "unknown",
+      "attribution": {
+        "id": "freetype-bdf",
+        "license": "MIT License",
+        "license_file": "BDF-LICENSE.txt",
+        "license_files": null,
+        "member": "qtbase-everywhere-src-6.12.1/src/3rdparty/freetype/qt_attribution.json",
+        "module": null,
+        "name": "Freetype 2 - Bitmap Distribution Format (BDF) support",
+        "source": "qtbase",
+        "spdx": "MIT",
+        "version": null
+      },
+      "scope": "provider-platform-dependency"
+    },
+    {
+      "package": "SPDXRef-Package-qtbase-qt-3rdparty-sources-BundledFreetype-Attribution-freetype-zlib-aac38e9857eb",
+      "module": "qtbase",
+      "provider_name": "BundledFreetype_Attribution_freetype-zlib",
+      "provider_version": "unknown",
+      "attribution": {
+        "id": "freetype-zlib",
+        "license": "zlib License",
+        "license_file": "ZLIB-LICENSE.txt",
+        "license_files": null,
+        "member": "qtbase-everywhere-src-6.12.1/src/3rdparty/freetype/qt_attribution.json",
+        "module": null,
+        "name": "Freetype 2 - zlib",
+        "source": "qtbase",
+        "spdx": "Zlib",
+        "version": null
+      },
+      "scope": "provider-platform-dependency"
+    },
+    {
+      "package": "SPDXRef-Package-qtbase-qt-bundled-3rdparty-module-BundledHarfbuzz-aac38e9857eb",
+      "module": "qtbase",
+      "provider_name": "BundledHarfbuzz",
+      "provider_version": "15.1.0",
+      "attribution": {
+        "id": "harfbuzz-ng",
+        "license": "MIT License",
+        "license_file": "COPYING",
+        "license_files": null,
+        "member": "qtbase-everywhere-src-6.12.1/src/3rdparty/harfbuzz-ng/qt_attribution.json",
+        "module": null,
+        "name": "HarfBuzz-NG",
+        "source": "qtbase",
+        "spdx": "MIT",
+        "version": "15.1.0"
+      },
+      "scope": "provider-platform-dependency"
+    },
+    {
+      "package": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Gui-Attribution-vulkan-xml-spec-aac38e9857eb",
+      "module": "qtbase",
+      "provider_name": "Gui_Attribution_vulkan-xml-spec",
+      "provider_version": "1.4.308",
+      "attribution": {
+        "id": "vulkan-xml-spec",
+        "license": "Apache License 2.0 or MIT License",
+        "license_file": "LICENSE.txt",
+        "license_files": null,
+        "member": "qtbase-everywhere-src-6.12.1/src/gui/vulkan/qt_attribution.json",
+        "module": null,
+        "name": "Vulkan API Registry",
+        "source": "qtbase",
+        "spdx": "Apache-2.0 OR MIT",
+        "version": "1.4.308"
+      },
+      "scope": "provider-platform-dependency"
+    },
+    {
+      "package": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Gui-Attribution-zlib-aac38e9857eb",
+      "module": "qtbase",
+      "provider_name": "Gui_Attribution_zlib",
+      "provider_version": "1.4",
+      "attribution": {
+        "id": "zlib",
+        "license": "zlib License",
+        "license_file": "LICENSE",
+        "license_files": null,
+        "member": "qtbase-everywhere-src-6.12.1/src/3rdparty/zlib/qt_attribution.json",
+        "module": null,
+        "name": "Data Compression Library (zlib)",
+        "source": "qtbase",
+        "spdx": "Zlib",
+        "version": "1.4"
+      },
+      "scope": "provider-platform-dependency"
+    },
+    {
+      "package": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Gui-Attribution-md4c-aac38e9857eb",
+      "module": "qtbase",
+      "provider_name": "Gui_Attribution_md4c",
+      "provider_version": "0.6.0",
+      "attribution": {
+        "id": "md4c",
+        "license": "MIT License",
+        "license_file": "LICENSE.md",
+        "license_files": null,
+        "member": "qtbase-everywhere-src-6.12.1/src/3rdparty/md4c/qt_attribution.json",
+        "module": null,
+        "name": "MD4C",
+        "source": "qtbase",
+        "spdx": "MIT",
+        "version": "0.6.0"
+      },
+      "scope": "provider-platform-dependency"
+    },
+    {
+      "package": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Gui-Attribution-d3d12memoryallocator-aac38e9857eb",
+      "module": "qtbase",
+      "provider_name": "Gui_Attribution_d3d12memoryallocator",
+      "provider_version": "v3.1.0",
+      "attribution": {
+        "id": "d3d12memoryallocator",
+        "license": "MIT License",
+        "license_file": "LICENSE.txt",
+        "license_files": null,
+        "member": "qtbase-everywhere-src-6.12.1/src/3rdparty/D3D12MemoryAllocator/qt_attribution.json",
+        "module": null,
+        "name": "D3D12 Memory Allocator",
+        "source": "qtbase",
+        "spdx": "MIT",
+        "version": "v3.1.0"
+      },
+      "scope": "provider-platform-dependency"
+    },
+    {
+      "package": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Gui-Attribution-icc-srgb-color-profile-aac38e9857eb",
+      "module": "qtbase",
+      "provider_name": "Gui_Attribution_icc-srgb-color-profile",
+      "provider_version": "unknown",
+      "attribution": {
+        "id": "icc-srgb-color-profile",
+        "license": "International Color Consortium License",
+        "license_file": "LICENSE.txt",
+        "license_files": null,
+        "member": "qtbase-everywhere-src-6.12.1/src/3rdparty/icc/qt_attribution.json",
+        "module": null,
+        "name": "sRGB color profile icc file",
+        "source": "qtbase",
+        "spdx": "LicenseRef-ICC-License",
+        "version": null
+      },
+      "scope": "provider-platform-dependency"
+    },
+    {
+      "package": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Gui-Attribution-webgradients-aac38e9857eb",
+      "module": "qtbase",
+      "provider_name": "Gui_Attribution_webgradients",
+      "provider_version": "unknown",
+      "attribution": {
+        "id": "webgradients",
+        "license": "MIT License",
+        "license_file": "LICENSE.WEBGRADIENTS.txt",
+        "license_files": null,
+        "member": "qtbase-everywhere-src-6.12.1/util/gradientgen/qt_attribution.json",
+        "module": null,
+        "name": "WebGradients",
+        "source": "qtbase",
+        "spdx": "MIT",
+        "version": null
+      },
+      "scope": "provider-platform-dependency"
+    },
+    {
+      "package": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Gui-Attribution-emoji-segmenter-aac38e9857eb",
+      "module": "qtbase",
+      "provider_name": "Gui_Attribution_emoji-segmenter",
+      "provider_version": "0.4.0",
+      "attribution": {
+        "id": "emoji-segmenter",
+        "license": "Apache License 2.0",
+        "license_file": null,
+        "license_files": null,
+        "member": "qtbase-everywhere-src-6.12.1/src/3rdparty/emoji-segmenter/qt_attribution.json",
+        "module": null,
+        "name": "Emoji Segmenter",
+        "source": "qtbase",
+        "spdx": "Apache-2.0",
+        "version": "0.4.0"
+      },
+      "scope": "provider-platform-dependency"
+    },
+    {
+      "package": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Gui-Attribution-vulkanmemoryallocator-aac38e9857eb",
+      "module": "qtbase",
+      "provider_name": "Gui_Attribution_vulkanmemoryallocator",
+      "provider_version": "3.3.0",
+      "attribution": {
+        "id": "vulkanmemoryallocator",
+        "license": "MIT License",
+        "license_file": "LICENSE.txt",
+        "license_files": null,
+        "member": "qtbase-everywhere-src-6.12.1/src/3rdparty/VulkanMemoryAllocator/qt_attribution.json",
+        "module": null,
+        "name": "Vulkan Memory Allocator",
+        "source": "qtbase",
+        "spdx": "MIT",
+        "version": "3.3.0"
+      },
+      "scope": "provider-platform-dependency"
+    },
+    {
+      "package": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Gui-Attribution-xsvg-aac38e9857eb",
+      "module": "qtbase",
+      "provider_name": "Gui_Attribution_xsvg",
+      "provider_version": "0.2.1",
+      "attribution": {
+        "id": "xsvg",
+        "license": "Historical Permission Notice and Disclaimer - sell variant",
+        "license_file": "LICENSE.XSVG.txt",
+        "license_files": null,
+        "member": "qtbase-everywhere-src-6.12.1/src/gui/util/qt_attribution.json",
+        "module": null,
+        "name": "XSVG",
+        "source": "qtbase",
+        "spdx": "HPND-sell-variant",
+        "version": "0.2.1"
+      },
+      "scope": "provider-platform-dependency"
+    },
+    {
+      "package": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Gui-Attribution-aglfn-aac38e9857eb",
+      "module": "qtbase",
+      "provider_name": "Gui_Attribution_aglfn",
+      "provider_version": "1.7",
+      "attribution": {
+        "id": "aglfn",
+        "license": "BSD 3-Clause \"New\" or \"Revised\" License",
+        "license_file": "LICENSE.AGLFN.txt",
+        "license_files": null,
+        "member": "qtbase-everywhere-src-6.12.1/src/gui/text/qt_attribution.json",
+        "module": null,
+        "name": "Adobe Glyph List For New Fonts",
+        "source": "qtbase",
+        "spdx": "BSD-3-Clause",
+        "version": "1.7"
+      },
+      "scope": "provider-platform-dependency"
+    },
+    {
+      "package": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Gui-Attribution-xserverhelper-aac38e9857eb",
+      "module": "qtbase",
+      "provider_name": "Gui_Attribution_xserverhelper",
+      "provider_version": "unknown",
+      "attribution": {
+        "id": "xserverhelper",
+        "license": "X11 License and Historical Permission Notice and Disclaimer",
+        "license_file": "LICENSE.XCONSORTIUM.txt",
+        "license_files": null,
+        "member": "qtbase-everywhere-src-6.12.1/src/gui/painting/qt_attribution.json",
+        "module": null,
+        "name": "X Server helper",
+        "source": "qtbase",
+        "spdx": "X11 AND HPND",
+        "version": null
+      },
+      "scope": "provider-platform-dependency"
+    },
+    {
+      "package": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Gui-Attribution-smooth-scaling-algorithm-aac38e9857eb",
+      "module": "qtbase",
+      "provider_name": "Gui_Attribution_smooth-scaling-algorithm",
+      "provider_version": "unknown",
+      "attribution": {
+        "id": "smooth-scaling-algorithm",
+        "license": "BSD 2-clause \"Simplified\" License and Imlib2 License",
+        "license_file": "LICENSE.QIMAGETRANSFORM.txt",
+        "license_files": null,
+        "member": "qtbase-everywhere-src-6.12.1/src/gui/painting/qt_attribution.json",
+        "module": null,
+        "name": "Smooth Scaling Algorithm",
+        "source": "qtbase",
+        "spdx": "BSD-2-Clause AND Imlib2",
+        "version": null
+      },
+      "scope": "provider-platform-dependency"
+    },
+    {
+      "package": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Gui-Attribution-grayraster-aac38e9857eb",
+      "module": "qtbase",
+      "provider_name": "Gui_Attribution_grayraster",
+      "provider_version": "unknown",
+      "attribution": {
+        "id": "grayraster",
+        "license": "Freetype Project License or GNU General Public License v2.0 only",
+        "license_file": "../../3rdparty/freetype/LICENSE.txt",
+        "license_files": null,
+        "member": "qtbase-everywhere-src-6.12.1/src/gui/painting/qt_attribution.json",
+        "module": null,
+        "name": "Anti-aliasing rasterizer from FreeType 2",
+        "source": "qtbase",
+        "spdx": "FTL OR GPL-2.0-only",
+        "version": null
+      },
+      "scope": "provider-platform-dependency"
+    },
+    {
+      "package": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Gui-Attribution-opengl-es2-headers-aac38e9857eb",
+      "module": "qtbase",
+      "provider_name": "Gui_Attribution_opengl-es2-headers",
+      "provider_version": "Revision 27673",
+      "attribution": {
+        "id": "opengl-es2-headers",
+        "license": "MIT License",
+        "license_file": "LICENSE.KHRONOS.txt",
+        "license_files": null,
+        "member": "qtbase-everywhere-src-6.12.1/src/gui/opengl/qt_attribution.json",
+        "module": null,
+        "name": "OpenGL ES 2 Headers",
+        "source": "qtbase",
+        "spdx": "MIT",
+        "version": "Revision 27673"
+      },
+      "scope": "provider-platform-dependency"
+    },
+    {
+      "package": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Gui-Attribution-opengl-headers-aac38e9857eb",
+      "module": "qtbase",
+      "provider_name": "Gui_Attribution_opengl-headers",
+      "provider_version": "Revision 27684",
+      "attribution": {
+        "id": "opengl-headers",
+        "license": "MIT License",
+        "license_file": "LICENSE.KHRONOS.txt",
+        "license_files": null,
+        "member": "qtbase-everywhere-src-6.12.1/src/gui/opengl/qt_attribution.json",
+        "module": null,
+        "name": "OpenGL Headers",
+        "source": "qtbase",
+        "spdx": "MIT",
+        "version": "Revision 27684"
+      },
+      "scope": "provider-platform-dependency"
+    },
+    {
+      "package": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Gui-Attribution-rhi-miniengine-d3d12-mipmap-aac38e9857eb",
+      "module": "qtbase",
+      "provider_name": "Gui_Attribution_rhi-miniengine-d3d12-mipmap",
+      "provider_version": "0aa79bad78992da0b6a8279ddb9002c1753cb849",
+      "attribution": {
+        "id": "rhi-miniengine-d3d12-mipmap",
+        "license": "MIT License",
+        "license_file": "LICENSE.MiniEngine.txt",
+        "license_files": null,
+        "member": "qtbase-everywhere-src-6.12.1/src/gui/rhi/qt_attribution.json",
+        "module": null,
+        "name": "Mipmap generator for D3D12",
+        "source": "qtbase",
+        "spdx": "MIT",
+        "version": "0aa79bad78992da0b6a8279ddb9002c1753cb849"
+      },
+      "scope": "provider-platform-dependency"
+    },
+    {
+      "package": "SPDXRef-Package-qtimageformats-qt-3rdparty-sources-QWebpPlugin-Attribution-libwebp-d875733161b1",
+      "module": "qtimageformats",
+      "provider_name": "QWebpPlugin_Attribution_libwebp",
+      "provider_version": "1.6.0",
+      "attribution": {
+        "id": "libwebp",
+        "license": "BSD 3-clause \"New\" or \"Revised\" License",
+        "license_file": "COPYING",
+        "license_files": null,
+        "member": "qtimageformats-everywhere-src-6.12.1/src/3rdparty/libwebp/qt_attribution.json",
+        "module": null,
+        "name": "WebP (libwebp)",
+        "source": "qtimageformats",
+        "spdx": "BSD-3-Clause",
+        "version": "1.6.0"
+      },
+      "scope": "provider-platform-dependency"
+    },
+    {
+      "package": "SPDXRef-Package-qtimageformats-qt-3rdparty-sources-QTiffPlugin-Attribution-libtiff-d875733161b1",
+      "module": "qtimageformats",
+      "provider_name": "QTiffPlugin_Attribution_libtiff",
+      "provider_version": "4.7.2",
+      "attribution": {
+        "id": "libtiff",
+        "license": "libtiff License",
+        "license_file": "COPYRIGHT",
+        "license_files": null,
+        "member": "qtimageformats-everywhere-src-6.12.1/src/3rdparty/libtiff/qt_attribution.json",
+        "module": null,
+        "name": "TIFF Software Distribution (libtiff)",
+        "source": "qtimageformats",
+        "spdx": "libtiff",
+        "version": "4.7.2"
+      },
+      "scope": "provider-platform-dependency"
+    },
+    {
+      "package": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Network-Attribution-libpsl-aac38e9857eb",
+      "module": "qtbase",
+      "provider_name": "Network_Attribution_libpsl",
+      "provider_version": "664f3dc85259ec65e30248a61fa1c45b7b0e4c3f",
+      "attribution": {
+        "id": "libpsl",
+        "license": "BSD 3-clause \"New\" or \"Revised\" License",
+        "license_file": "src/LICENSE.chromium",
+        "license_files": null,
+        "member": "qtbase-everywhere-src-6.12.1/src/3rdparty/libpsl/qt_attribution.json",
+        "module": null,
+        "name": "libpsl - C library to handle the Public Suffix List",
+        "source": "qtbase",
+        "spdx": "BSD-3-Clause",
+        "version": "664f3dc85259ec65e30248a61fa1c45b7b0e4c3f"
+      },
+      "scope": "provider-platform-dependency"
+    },
+    {
+      "package": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Network-Attribution-psl-data-aac38e9857eb",
+      "module": "qtbase",
+      "provider_name": "Network_Attribution_psl-data",
+      "provider_version": "2026-05-14_08-35-31_UTC",
+      "attribution": {
+        "id": "psl-data",
+        "license": "Mozilla Public License 2.0",
+        "license_file": "PSL-LICENSE.txt",
+        "license_files": null,
+        "member": "qtbase-everywhere-src-6.12.1/src/3rdparty/libpsl/qt_attribution.json",
+        "module": null,
+        "name": "The Public Suffix List",
+        "source": "qtbase",
+        "spdx": "MPL-2.0",
+        "version": "2026-05-14_08-35-31_UTC"
+      },
+      "scope": "provider-platform-dependency"
+    },
+    {
+      "package": "SPDXRef-Package-qtbase-qt-3rdparty-sources-Network-Attribution-zlib-aac38e9857eb",
+      "module": "qtbase",
+      "provider_name": "Network_Attribution_zlib",
+      "provider_version": "1.4",
+      "attribution": {
+        "id": "zlib",
+        "license": "zlib License",
+        "license_file": "LICENSE",
+        "license_files": null,
+        "member": "qtbase-everywhere-src-6.12.1/src/3rdparty/zlib/qt_attribution.json",
+        "module": null,
+        "name": "Data Compression Library (zlib)",
+        "source": "qtbase",
+        "spdx": "Zlib",
+        "version": "1.4"
+      },
+      "scope": "provider-platform-dependency"
+    },
+    {
+      "package": "SPDXRef-Package-qtbase-qt-3rdparty-sources-QWindowsIntegrationPlugin-Attribution-wintab-aac38e9857eb",
+      "module": "qtbase",
+      "provider_name": "QWindowsIntegrationPlugin_Attribution_wintab",
+      "provider_version": "unknown",
+      "attribution": {
+        "id": "wintab",
+        "license": "LCS-Telegraphics License",
+        "license_file": null,
+        "license_files": null,
+        "member": "qtbase-everywhere-src-6.12.1/src/3rdparty/wintab/qt_attribution.json",
+        "module": null,
+        "name": "Wintab API",
+        "source": "qtbase",
+        "spdx": "LicenseRef-Lcs-Telegraphics",
+        "version": null
+      },
+      "scope": "provider-platform-dependency"
+    },
+    {
+      "package": "SPDXRef-Package-qtbase-qt-bundled-3rdparty-module-BundledLibjpeg-aac38e9857eb",
+      "module": "qtbase",
+      "provider_name": "BundledLibjpeg",
+      "provider_version": "3.2.1",
+      "attribution": {
+        "id": "libjpeg",
+        "license": "Independent JPEG Group License and BSD 3-Clause \"New\" or \"Revised\" License",
+        "license_file": null,
+        "license_files": [
+          "LICENSE",
+          "ijg-license.txt"
+        ],
+        "member": "qtbase-everywhere-src-6.12.1/src/3rdparty/libjpeg/qt_attribution.json",
+        "module": null,
+        "name": "LibJPEG-turbo",
+        "source": "qtbase",
+        "spdx": "IJG AND BSD-3-Clause",
+        "version": "3.2.1"
+      },
+      "scope": "provider-platform-dependency"
+    }
+  ]
+}

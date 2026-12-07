@@ -108,3 +108,6 @@ Run 47773907152: 40 точных DLL/PYD сверены, 210 объектов я
 Проверка точного комплекта дополнена отрицательным тестом отсутствующего уведомления CPython. Сценарий `probe_qt_installer_metadata.py` ищет в официальных метаданных Qt Online Installer архивы с платформенным SBOM (спецификацией компонентов) для Windows MSVC x64. Данные иного билда не считаются доказательством состава поставки.
 
 Платформенный каталог Qt 6.12.1 Windows MSVC x64 обнаружен в отдельном подкаталоге. `audit_qt_platform_bom.py` получает только точные архивы модулей, проверяет опубликованные SHA-1 и вычисляет SHA-256, не устанавливает их, сравнивает DLL с точным wheel и сопоставляет файлы официального SPDX. Отличающиеся бинарники не считаются подтверждённым составом; нормализация исключает только поля подписи PE. Результат — исследовательское доказательство, не допуск.
+
+### Qt platform evidence (Windows)
+Run 47774848191: 26 shipped PE files match the provider archives after certificate/checksum normalization; 3 provider SPDX graphs, 49 third-party nodes / 47 distinct source attributions. Build-support nodes excluded from runtime SBOM. The original signed-file checksums are not established by this comparison. Evidence is not release approval. The candidate gate remains closed.
