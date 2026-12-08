@@ -144,11 +144,14 @@ def clone(role, root, env):
     dest=root/role
     url="https://github.com/Herurg123/pii-shield-"+role+".git"
     git=["git","-c","credential.helper=","-c","core.autocrlf=false","-c","core.hooksPath="+str(root/"hooks"),"-c","protocol.file.allow=never"]
-    run("clone:"+role,[*git,"clone","--no-checkout","--depth","1","--single-branch","--branch","main",url,dest],root,env,timeout=180)
+    dest.mkdir()
     def g(*args):
         return run("git:"+role,[*git,"-C",dest,*args],root,env,capture=False)
-    need(g("rev-parse","HEAD").decode("ascii").strip()==sha and g("rev-parse","HEAD^{tree}").decode("ascii").strip()==tree and g("rev-parse","--show-object-format").decode("ascii").strip()=="sha256","Неверный снимок Git")
-    g("checkout","--detach",sha)
+    g("init","--object-format=sha256")
+    run("fetch:"+role,[*git,"-C",dest,"fetch","--depth","1",url,sha],root,env,timeout=180)
+    need(g("rev-parse","FETCH_HEAD").decode("ascii").strip()==sha and g("rev-parse","FETCH_HEAD^{tree}").decode("ascii").strip()==tree and g("rev-parse","--show-object-format").decode("ascii").strip()=="sha256","Неверный снимок Git")
+    g("checkout","--detach","FETCH_HEAD")
+    need(g("rev-parse","HEAD").decode("ascii").strip()==sha,"Изменился checkout")
     entries=g("ls-files","--stage","-z").split(b"\0")
     total=0; seen=set()
     for entry in entries:
