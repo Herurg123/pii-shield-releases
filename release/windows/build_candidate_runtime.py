@@ -116,7 +116,7 @@ from pip._vendor.packaging.requirements import Requirement
 # Ни один закрытый SHA не допускается. Незаполненная конфигурация блокирует запуск.
 SOURCES = {
     "core": ("c527aef91bb4a379fdd01f3e903f5d198826ae514dfef49fedfddce658f8e4b9","f58baade2a2f8bb6023650281f221e143a37b97cb41b83f455004e43a7c3ba35",45,620903),
-    "desktop": ("38d5c06634641bf77255bb614da834080ea7327453fd7d73b69f09c0d1e5f70e","4abc2a952d3810158510e05a0b9512a7243cc9c259f210204d317e2dd36020fe",205,2171795),
+    "desktop": ("da9ce6901baa0cdc00e3adb6e15137ec7f7fcc19300a8973a0c7ecdd07ae9374","8b254a0e658d35f0b024e7053e3eb1ef894136ca9c0f8ea8acb0d461a5ace3ed",205,2179744),
 }
 INCOMPLETE=[]
 

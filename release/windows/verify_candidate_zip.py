@@ -49,7 +49,7 @@ def verify(archive,manifest):
     from distribution_inventory import check_public_component,check_layout,no_control,SPDX_NAME,SCOPE,evidence_root,dependency_baseline
     with archive.open("rb") as f: digest=hashlib.file_digest(f,"sha256").hexdigest()
     need(m["archive_sha256"]==digest,"Хеш ZIP отличается")
-    need(m["version"]==plan["version"]=="0.20.012" and m["core_commit"]=="c527aef91bb4a379fdd01f3e903f5d198826ae514dfef49fedfddce658f8e4b9" and m["desktop_commit"]=="38d5c06634641bf77255bb614da834080ea7327453fd7d73b69f09c0d1e5f70e","Неверные исходники")
+    need(m["version"]==plan["version"]=="0.20.012" and m["core_commit"]=="c527aef91bb4a379fdd01f3e903f5d198826ae514dfef49fedfddce658f8e4b9" and m["desktop_commit"]=="da9ce6901baa0cdc00e3adb6e15137ec7f7fcc19300a8973a0c7ecdd07ae9374","Неверные исходники")
     need(re.fullmatch(r"[0-9a-f]{64}",m["orchestrator_commit"]),"Нет точного сценария")
     with zipfile.ZipFile(archive) as z:
         actual=zip_rows(z)
