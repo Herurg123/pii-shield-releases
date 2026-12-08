@@ -25,7 +25,10 @@ def main():
     assert baseline[0]["path"]=="PII-Shield-v0.20.011.exe"
     bad(lambda:dependency_baseline(baseline[1:],"0.20.012"))
     bad(lambda:dependency_baseline(baseline+[{"path":"PII-Shield-v0.20.012.exe"}],"0.20.012"))
-    bad(lambda:dependency_baseline(baseline,"0.20.013"))
+    renamed=dependency_baseline(baseline,"0.20.013")
+    assert renamed[0]["path"]=="PII-Shield-v0.20.013.exe" and renamed[0]["sha256"]==baseline[0]["sha256"] and renamed[1]==baseline[1]
+    bad(lambda:dependency_baseline(baseline+[{"path":"PII-Shield-v0.20.013.exe"}],"0.20.013"))
+    bad(lambda:dependency_baseline(baseline,"0.20.014"))
     print("TEST_DRAFT_PUBLICATION_BLOCK_SELFTEST_PASS",flush=True)
     broken=copy.deepcopy(review);broken["pins"].pop(next(iter(PINS)));bad(lambda:review_ready(plan,broken,raw))
     checked=[]

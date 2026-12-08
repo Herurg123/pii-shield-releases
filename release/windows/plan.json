@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "0.20.012",
+  "version": "0.20.013",
   "mode": "test-draft",
   "sources": {
     "core": {
@@ -14,10 +14,10 @@
     "desktop": {
       "repository": "Herurg123/pii-shield-desktop",
       "repository_id": 1483493581,
-      "commit": "da9ce6901baa0cdc00e3adb6e15137ec7f7fcc19300a8973a0c7ecdd07ae9374",
-      "tree": "8b254a0e658d35f0b024e7053e3eb1ef894136ca9c0f8ea8acb0d461a5ace3ed",
-      "files": 205,
-      "bytes": 2179744
+      "commit": "a53bf4c7524f047bc9c91ed179da1a78584fe856dc52db22a291e69d2efa5098",
+      "tree": "d542fd7ec7260e548b2c3db95063d4c0b39e13d51dc3e89edcd16c84b77fa484",
+      "files": 207,
+      "bytes": 2233114
     }
   },
   "evidence": [
@@ -76,6 +76,10 @@
     {
       "run": 48113255736,
       "sha": "bf572b5691f38b2343b71026cbd6c85aa391ebc1bbc2ef91cf7ed15731e39e47"
+    },
+    {
+      "run": 48141179512,
+      "sha": "8152cb84773e28bf93c0965700eaa3c4f3d1cd1a4ddcce6d7fa419277376a8bd"
     }
   ],
   "pending": [],

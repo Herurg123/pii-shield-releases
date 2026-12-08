@@ -40,6 +40,7 @@ def validate(plan):
     need(set(plan)=={"schema","version","mode","sources","evidence","pending","publication_approval"},"Неизвестная структура плана")
     need(plan["schema"]==1 and plan["mode"] in ("candidate-only","draft-ready","test-draft") and plan["publication_approval"] is None,"Неизвестный режим; автоматический допуск запрещён")
     need(re.fullmatch(r"\d+\.\d+\.\d+",plan["version"]) is not None,"Неверная версия")
+    need(plan["version"]!="0.20.013" or plan["mode"] in ("candidate-only","test-draft"),"0.20.013 допускает только испытательный черновик")
     need(set(plan["sources"])=={"core","desktop"},"Неверный набор исходников")
     pins=literal(ROOT/"build_candidate_runtime.py","SOURCES")
     for role,src in plan["sources"].items():
@@ -83,6 +84,11 @@ def main():
         try: validate(bad)
         except ValueError: pass
         else: raise ValueError("Не сработал отказ "+change)
+    if plan["version"]=="0.20.013":
+        bad=copy.deepcopy(plan);bad["mode"]="draft-ready";bad["pending"]=[]
+        try: validate(bad)
+        except ValueError: print("TEST_020013_PUBLICATION_BLOCK_PASS",flush=True)
+        else: raise ValueError("Разрешён публичный выпуск испытательной версии")
     for role,src in plan["sources"].items():
         repo=api("repos/"+src["repository"])
         need(repo["id"]==src["repository_id"] and repo["private"] is False,"Неверная публичная цель")

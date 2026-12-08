@@ -2,12 +2,12 @@
 from pathlib import Path
 import hashlib, json, shutil, zipfile, stat, sys, datetime
 
-VERSION = "0.20.012"
+VERSION = "0.20.013"
 EXE = f"PII-Shield-v{VERSION}.exe"
 MUTABLE = {EXE, "_internal/base_library.zip"}
 OPTIONAL_DROP = {"_internal/PySide6/"+n+".dll" for n in ("Qt6Qml","Qt6QmlMeta","Qt6QmlModels","Qt6QmlWorkerScript","Qt6Quick")}
 CORE = "c527aef91bb4a379fdd01f3e903f5d198826ae514dfef49fedfddce658f8e4b9"
-DESKTOP = "da9ce6901baa0cdc00e3adb6e15137ec7f7fcc19300a8973a0c7ecdd07ae9374"
+DESKTOP = "a53bf4c7524f047bc9c91ed179da1a78584fe856dc52db22a291e69d2efa5098"
 
 def need(ok, message):
     if not ok:
@@ -121,7 +121,7 @@ def assemble(payload, observed, native, archive_inventory, desktop, wheelhouse, 
     from distribution_inventory import CATALOG_FILES,public_component,public_sbom,check_layout,no_control
     public=public_component(component,plan,review is not None,orchestrator_commit)
     need(by_path(component["outer"])==actual,"Реестр не соответствует фактическим байтам")
-    need(len(component["frozen"])==708 and len(component["components"])>=68,"Неполный реестр")
+    need(len(component["frozen"])==709 and len(component["components"])>=68,"Неполный реестр")
     need(component["core_commit"]==CORE and component["desktop_commit"]==DESKTOP,"Неверный снимок реестра")
     # Сканируем подготовленное дерево до копирования и сверяем повторно после.
     license_rows=scan(license_bundle,path_key,file_hash)
