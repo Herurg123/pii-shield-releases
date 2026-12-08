@@ -38,7 +38,7 @@ def verify_relink_evidence(plan):
 
 def validate(plan):
     need(set(plan)=={"schema","version","mode","sources","evidence","pending","publication_approval"},"Неизвестная структура плана")
-    need(plan["schema"]==1 and plan["mode"] in ("candidate-only","draft-ready") and plan["publication_approval"] is None,"Неизвестный режим; автоматический допуск запрещён")
+    need(plan["schema"]==1 and plan["mode"] in ("candidate-only","draft-ready","test-draft") and plan["publication_approval"] is None,"Неизвестный режим; автоматический допуск запрещён")
     need(re.fullmatch(r"\d+\.\d+\.\d+",plan["version"]) is not None,"Неверная версия")
     need(set(plan["sources"])=={"core","desktop"},"Неверный набор исходников")
     pins=literal(ROOT/"build_candidate_runtime.py","SOURCES")

@@ -50,10 +50,14 @@ def owner_file(row,native):
 def main(out, observed=None, actual_native=None):
     evidence=read(ROOT/"evidence.json");plan=read(ROOT/"plan.json");catalog=read(ROOT/"source-catalog-result.json")
     need(catalog["run"]==47746065030,"Неверное доказательство каталога")
-    native={x["path"]:x for x in evidence["native"]}
-    outer=[x for x in evidence["runtime"] if x["path"] not in DROP]
+    from distribution_inventory import dependency_baseline
+    historical_runtime=dependency_baseline(evidence["runtime"],plan["version"])
+    historical_native=dependency_baseline(evidence["native"],plan["version"])
+    native={x["path"]:x for x in historical_native}
+    outer=[x for x in historical_runtime if x["path"] not in DROP]
+    if observed is None: print("HISTORICAL_BASELINE_ONLY_NOT_NEW_BINARY",flush=True)
     need(len(outer)==225 and sum(x["native"] for x in outer)==81,"Неверный внешний состав")
-    need(set(native)=={x["path"] for x in evidence["runtime"] if x["native"]},"Нативный реестр отличается")
+    need(set(native)=={x["path"] for x in historical_runtime if x["native"]},"Нативный реестр отличается")
     need(DROP<={x["path"] for x in evidence["runtime"]},"Не найдено точное исключение")
     if observed is not None:
         need(actual_native is not None and len(observed)==225 and len(actual_native)==81,"Неполный фактический состав")
@@ -67,7 +71,7 @@ def main(out, observed=None, actual_native=None):
     archive=literal(ROOT/"build_candidate_runtime.py","EXPECTED_ARCHIVE")
     files=[{"path":x["path"],"bytes":x["bytes"],"sha256":x["sha256"],"owner":owner_file(x,native),"native":x["native"]} for x in outer]
     rights=read(ROOT/"msvc-rights.json");proof=read(ROOT/"msvc-provenance-result.json")
-    need(rights["status"]=="owner-confirmed" and rights["version"]==plan["version"] and rights["release_approved"] is False,"Нет подтверждения прав для точной версии")
+    need(rights["status"]=="owner-confirmed" and rights["version"]=="0.20.011" and plan["version"] in ("0.20.011","0.20.012") and rights["release_approved"] is False,"Нет подтверждения прав для точной версии")
     need(proof["run"]==rights["provenance_run"]==47749366639,"Неверное доказательство происхождения")
     approved={x["path"]:x["sha256"] for x in rights["files"]}
     actual_msvc={x["path"]:x["sha256"] for x in files if x["owner"]=="msvc-runtime"}

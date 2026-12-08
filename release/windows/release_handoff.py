@@ -33,7 +33,8 @@ def check_local(archive,manifest,plan,commit):
         base="LICENSES/native-catalog/components/component-inventory.json"
         need(base in a,"Нет компонентного реестра")
         c=decode(z.read(base))
-        need(c["pending"]==[] and c["release_approved"] is False,"Не закрыт компонентный аудит или выдан самодопуск")
+        from distribution_inventory import check_public_component
+        check_public_component(c,plan,commit)
         need(c["version"]==m["version"] and c["core_commit"]==m["core_commit"] and c["desktop_commit"]==m["desktop_commit"],"Изменился реестр")
         for p in ("LICENSE","README.md","README.pdf","BUILD.md","SBOM.components.spdx.json","SBOM.spdx.json","THIRD_PARTY_NOTICES.md"):
             need(p in a,"Нет обязательного файла "+p)
@@ -148,11 +149,15 @@ def stage(api,folder,plan,review,plan_bytes,commit,run,owner):
     need(re.fullmatch(r"v\d+\.\d+\.\d+",tag),"Неверный тег")
     need(not any(x["tag_name"]==tag for x in list_releases(api)) and api.request(API+"/git/ref/tags/"+tag)[0]==404,"Выпуск или тег этой версии уже существует")
     source_root=WEB+"/tree/"+commit+"/release/windows"
-    body=("Предварительный выпуск Windows x64. Поставка AS IS. Используйте синтетические данные до собственной проверки. Распакуйте ZIP целиком, не переносите EXE отдельно от _internal.\n\nSHA-256 ZIP: "+h+
+    label=("Испытательный черновик Windows x64. Только для личной проверки владельцем; публичная публикация запрещена." if plan["mode"]=="test-draft" else "Предварительный выпуск Windows x64.")
+    body=("**[Описание программы и инструкция по использованию]("+WEB+"#readme)**\n\n"
+          "[Структура проекта и исходный код]("+WEB+"#репозитории-pii-shield)\n\n"
+          +label+" Поставка AS IS. Используйте синтетические данные до собственной проверки. Распакуйте ZIP целиком, не переносите EXE отдельно от _internal.\n\nSHA-256 ZIP: "+h+
           "\n\nСоответствующие исходники доступны бесплатно отдельно от ZIP:\n- Core: https://github.com/"+plan["sources"]["core"]["repository"]+"/tree/"+plan["sources"]["core"]["commit"]+
           "\n- Desktop: https://github.com/"+plan["sources"]["desktop"]["repository"]+"/tree/"+plan["sources"]["desktop"]["commit"]+
-          "\n- [Соответствующие исходники зависимостей и лицензии]("+source_root+"/candidate-THIRD_PARTY_NOTICES.md)\n- [Рецепт сборки]("+source_root+"/candidate-BUILD.md)\n\nОригинальные тексты лицензий, уведомления, полный индекс ссылок и SBOM находятся в ZIP.")
-    rel=api.obj("/releases",201,"POST",{"tag_name":tag,"target_commitish":commit,"name":"PII Shield "+plan["version"]+" — предварительный выпуск","body":body,"draft":True,"prerelease":True,"generate_release_notes":False})
+          "\n- [Соответствующие исходники зависимостей и лицензии]("+source_root+"/candidate-THIRD_PARTY_NOTICES.md)\n- [Рецепт сборки]("+source_root+"/candidate-BUILD.md)\n\nОригинальные тексты лицензий, уведомления, полный индекс ссылок и SBOM находятся в ZIP.\n\n"
+          "[Проверка и подтверждение выпуска]("+WEB+"/actions/runs/"+str(run)+").")
+    rel=api.obj("/releases",201,"POST",{"tag_name":tag,"target_commitish":commit,"name":"PII Shield "+plan["version"]+(" — испытательный черновик" if plan["mode"]=="test-draft" else " — предварительный выпуск"),"body":body,"draft":True,"prerelease":True,"generate_release_notes":False})
     need(type(rel["id"]) is int and rel["id"]>0 and rel["tag_name"]==tag and rel["draft"] is True and rel["prerelease"] is True,"Не подтверждён новый черновик")
     rid=rel["id"]
     try:
@@ -172,6 +177,7 @@ def stage(api,folder,plan,review,plan_bytes,commit,run,owner):
     print("PROTECTED_DRAFT_SAVED",json.dumps({"release_id":rid,"archive_sha256":h,"manifest_sha256":m,"commit":commit},sort_keys=True),flush=True)
     return rid,h,m
 def publish(api,release_id,h,m,commit,plan,review,plan_bytes,run,owner):
+    need(plan["mode"]=="draft-ready","Режим личных испытаний запрещает публикацию")
     review_ready(plan,review,plan_bytes);evidence_pass(api,review)
     need(type(release_id) is int and release_id>0 and all(HEX.fullmatch(x) for x in (h,m,commit)),"Неверные точные идентификаторы")
     owner_review(api,run,owner,"APPROVE "+h)

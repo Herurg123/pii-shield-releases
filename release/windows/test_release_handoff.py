@@ -13,6 +13,20 @@ def main():
     raw=json.dumps(plan).encode();commit="3"*64
     review={"schema":1,"status":"accepted","plan_blob":blob(raw),"sources":plan["sources"],"version":plan["version"],"pins":{x:"4"*64 for x in PINS},"scope_notes":["Синтетическое испытание"],"checks":{x:{"status":"pass","run":1,"commit":commit,"detail":"Синтетическое испытание"} for x in CHECKS}}
     assert review_ready(plan,review,raw)
+    trial=copy.deepcopy(plan);trial["mode"]="test-draft"
+    trial_raw=json.dumps(trial).encode();trial_review=copy.deepcopy(review);trial_review["plan_blob"]=blob(trial_raw)
+    assert review_ready(trial,trial_review,trial_raw)
+    # Запрет до любого обращения к GitHub, даже при точном хеше и review.
+    bad(lambda:publish(None,5,"a"*64,"b"*64,commit,trial,trial_review,trial_raw,123,"owner"))
+    from distribution_inventory import dependency_baseline
+    baseline=[{"path":"PII-Shield-v0.20.011.exe","sha256":"a"*64},{"path":"_internal/lib.dll","sha256":"b"*64}]
+    renamed=dependency_baseline(baseline,"0.20.012")
+    assert renamed[0]["path"]=="PII-Shield-v0.20.012.exe" and renamed[0]["sha256"]==baseline[0]["sha256"] and renamed[1]==baseline[1]
+    assert baseline[0]["path"]=="PII-Shield-v0.20.011.exe"
+    bad(lambda:dependency_baseline(baseline[1:],"0.20.012"))
+    bad(lambda:dependency_baseline(baseline+[{"path":"PII-Shield-v0.20.012.exe"}],"0.20.012"))
+    bad(lambda:dependency_baseline(baseline,"0.20.013"))
+    print("TEST_DRAFT_PUBLICATION_BLOCK_SELFTEST_PASS",flush=True)
     broken=copy.deepcopy(review);broken["pins"].pop(next(iter(PINS)));bad(lambda:review_ready(plan,broken,raw))
     checked=[]
     def synthetic_verify(a,m):
@@ -28,7 +42,67 @@ def main():
     owner_review(Fake(),123,"owner","APPROVE "+"a"*64)
     for api in (Fake("rejected"),Fake(bypass=True),Fake(comment=""),Fake(login="other")):bad(lambda:owner_review(api,123,"owner","APPROVE "+"a"*64))
     with tempfile.TemporaryDirectory() as td:
-        root=Path(td);a=root/"a.zip";m=root/"m.json";c={"pending":[],"release_approved":False,"version":plan["version"],"core_commit":"1"*64,"desktop_commit":"2"*64}
+        root=Path(td);a=root/"a.zip";m=root/"m.json"
+        from distribution_inventory import public_component,check_public_component,check_layout,public_sbom
+        internal={"schema":1,"version":plan["version"],"core_commit":"1"*64,"desktop_commit":"2"*64,"scope":"synthetic","outer":[],"frozen":[],"components":[{"scope":"potential-native-link","license_declared":"NOASSERTION"}],"native_scope_evidence":{"release_approved":False},"pending":[],"reviewed_for_draft":True,"scope_notes":["synthetic"],"release_approved":False}
+        c=public_component(internal,plan,True,commit)
+        assert c["components"]==internal["components"] and "release_approved" not in c
+        for key,value in (("release_approved",True),("pending",["license"]),("reviewed_for_draft",False)):
+            broken=copy.deepcopy(internal);broken[key]=value
+            bad(lambda:public_component(broken,plan,True,commit))
+        broken=copy.deepcopy(c);broken["components"][0]["release_approved"]=False
+        bad(lambda:check_public_component(broken,plan,commit))
+        broken=copy.deepcopy(c);broken["release_approved"]=False
+        bad(lambda:check_public_component(broken,plan,commit))
+        bad(lambda:check_public_component(c,plan,"4"*64))
+        # Разрешённый состав и оригинальные байты проверяются отдельно от флага допуска.
+        from distribution_inventory import CATALOG_FILES,SPDX_NAME,SCOPE,public_sbom
+        base_path="LICENSES/native-catalog/"
+        fixed={"LICENSE","README.md","README.pdf","BUILD.md","UPDATE_WINDOWS.txt",
+               "THIRD_PARTY_NOTICES.md","SBOM.spdx.json","SBOM.components.spdx.json",
+               "LICENSES/docs-masked-MIT.txt","LICENSES/MICROSOFT-RUNTIME.md",
+               "LICENSES/runtime-inventory.json","LICENSES/wheel-inventory.json",
+               base_path+"components/component-inventory.json",base_path+"components/SBOM.components.spdx.json"}
+        fixed|={base_path+"source-catalog/"+x for x in CATALOG_FILES}
+        raw_license=b"Original license"
+        value=(len(raw_license),sha(raw_license))
+        material=base_path+"source-catalog/materials/example/LICENSE"
+        vendor="LICENSES/evidence/example/LICENSE"
+        runtime={"app.exe":(1,"a"*64)}
+        actual={**runtime,**{x:(1,"b"*64) for x in fixed},material:value,vendor:value}
+        catalog={"materials":[{"file":"materials/example/LICENSE","bytes":value[0],"sha256":value[1]}]}
+        evidence={"materials":[{"owner":"example","path":"LICENSE","bytes":value[0],"sha256":value[1]}]}
+        assert check_layout(actual,runtime,catalog,evidence)
+        for name in ("LICENSES/release-review.json","LICENSES/msvc-rights.json",
+                     base_path+"source-catalog/catalog-summary.json",
+                     base_path+"source-catalog/source-parse-warnings.json"):
+            broken=dict(actual);broken[name]=(1,"c"*64)
+            bad(lambda:check_layout(broken,runtime,catalog,evidence))
+        broken=dict(actual);broken.pop(material)
+        bad(lambda:check_layout(broken,runtime,catalog,evidence))
+        broken=dict(actual);broken[vendor]=(value[0],"c"*64)
+        bad(lambda:check_layout(broken,runtime,catalog,evidence))
+        internal_sbom={"spdxVersion":"SPDX-2.3","SPDXID":"SPDXRef-DOCUMENT","name":"candidate","documentComment":"intermediate","packages":[{"licenseConcluded":"NOASSERTION","filesAnalyzed":False}]}
+        final_sbom=public_sbom(internal_sbom,json.dumps(c).encode())
+        assert final_sbom["name"]==SPDX_NAME and final_sbom["documentComment"]==SCOPE
+        assert final_sbom["packages"]==internal_sbom["packages"]
+        # Синтетически запускаем точную функцию статической проверки GUI
+        # без зависимостей Windows и без выполнения кода GUI.
+        import ast,re
+        runtime_source=Path(__file__).with_name("build_candidate_runtime.py").read_text(encoding="utf-8")
+        fn=next(x for x in ast.parse(runtime_source).body if isinstance(x,ast.FunctionDef) and x.name=="check_public_gui_labels")
+        ns={"re":re}
+        exec(compile(ast.Module(body=[fn],type_ignores=[]),"public-label-test","exec"),ns)
+        gui=root/"src/pii_shield_windows";gui.mkdir(parents=True)
+        for name in ("ui.py","about.py","section_help.py"):
+            (gui/name).write_text('label="Предварительная проверка."\n# Stage 99Z\n',encoding="utf-8")
+        ns["check_public_gui_labels"](root)
+        (gui/"ui.py").write_text('label="Stage 99Z"\n',encoding="utf-8")
+        bad(lambda:ns["check_public_gui_labels"](root))
+        (gui/"ui.py").write_text('label="Наш движок"\n',encoding="utf-8")
+        bad(lambda:ns["check_public_gui_labels"](root))
+        print("PUBLIC_DISTRIBUTION_SELFTEST_PASS",flush=True)
+
         content={x:b"synthetic" for x in ("LICENSE","README.md","README.pdf","BUILD.md","SBOM.components.spdx.json","SBOM.spdx.json","THIRD_PARTY_NOTICES.md")}
         content["LICENSES/native-catalog/components/component-inventory.json"]=json.dumps(c).encode()
         with zipfile.ZipFile(a,"w") as z:
@@ -70,9 +144,19 @@ def main():
                     return 200,self.assets[url.rsplit("/",1)[1]]
                 return 404,b""
             def asset_bytes(self,a,auth=True):return self.assets[a["name"]]
+        trial_api=MockGitHub()
+        trial_id,trial_h,trial_m=stage(trial_api,root/"out",trial,trial_review,trial_raw,commit,123,"owner")
+        assert trial_api.rel["draft"] and trial_api.patch_count==0 and "Испытательный черновик" in trial_api.rel["body"]
+        trial_api.review_comment="APPROVE "+trial_h
+        bad(lambda:publish(trial_api,trial_id,trial_h,trial_m,commit,trial,trial_review,trial_raw,123,"owner"))
+        assert trial_api.rel["draft"] and trial_api.patch_count==0
         api=MockGitHub()
         rid,draft_h,draft_m=stage(api,root/"out",plan,review,raw,commit,123,"owner")
         assert api.rel["draft"] and api.patch_count==0 and rid==5 and draft_h==h and draft_m==hm
+        assert api.rel["body"].startswith("**[Описание программы и инструкция по использованию]("+WEB+"#readme)**")
+        assert "[Структура проекта и исходный код]("+WEB+"#репозитории-pii-shield)" in api.rel["body"]
+        assert "release_approved" not in api.rel["body"] and WEB+"/actions/runs/123" in api.rel["body"]
+        assert "SHA-256 ZIP: "+h in api.rel["body"] and "https://github.com/"+plan["sources"]["core"]["repository"]+"/tree/"+plan["sources"]["core"]["commit"] in api.rel["body"]
         bad(lambda:publish(api,rid,h,hm,commit,plan,review,raw,123,"owner"))
         assert api.patch_count==0
         api.review_comment="APPROVE "+h

@@ -2,12 +2,12 @@
 from pathlib import Path
 import hashlib, json, shutil, zipfile, stat, sys, datetime
 
-VERSION = "0.20.011"
+VERSION = "0.20.012"
 EXE = f"PII-Shield-v{VERSION}.exe"
 MUTABLE = {EXE, "_internal/base_library.zip"}
 OPTIONAL_DROP = {"_internal/PySide6/"+n+".dll" for n in ("Qt6Qml","Qt6QmlMeta","Qt6QmlModels","Qt6QmlWorkerScript","Qt6Quick")}
 CORE = "c527aef91bb4a379fdd01f3e903f5d198826ae514dfef49fedfddce658f8e4b9"
-DESKTOP = "fd50ecf839897ea52db1bd12b2e590589fd3c4034affab3000181c25e12713f5"
+DESKTOP = "da9ce6901baa0cdc00e3adb6e15137ec7f7fcc19300a8973a0c7ecdd07ae9374"
 
 def need(ok, message):
     if not ok:
@@ -59,14 +59,16 @@ def assemble(payload, observed, native, archive_inventory, desktop, wheelhouse, 
     from release_evidence import path_key, inventory, file_hash
     from build_readme_pdf import build, verify_pdf
     evidence = read(bundle/"evidence.json")
+    sys.path.insert(0,str(bundle))
+    from distribution_inventory import dependency_baseline
     runtime = scan(payload,path_key,file_hash)
-    actual, baseline = by_path(runtime), by_path(evidence["runtime"])
+    actual, baseline = by_path(runtime), by_path(dependency_baseline(evidence["runtime"],VERSION))
     need(len(runtime)==225 and actual==by_path(observed), "Изменение после автономных проверок")
     need(set(actual)==set(baseline)-OPTIONAL_DROP, "Изменился разрешённый состав")
     need(all(actual[p]==baseline[p] for p in actual if p not in MUTABLE), "Изменились байты зависимости")
     need(len(native)==81 and all(x["source_equals_payload"] for x in native), "Нет полной нативной сверки")
     need({x["path"]:x["sha256"] for x in native}=={x["path"]:x["sha256"] for x in observed if x["native"]}, "Нативный состав отличается")
-    need({x["path"]:(x["origin"],x["source_relative"],x["wheel_matches"]) for x in native}=={x["path"]:(x["origin"],x["source_relative"],x["wheel_matches"]) for x in evidence["native"] if x["path"] not in OPTIONAL_DROP}, "Изменился источник DLL")
+    need({x["path"]:(x["origin"],x["source_relative"],x["wheel_matches"]) for x in native}=={x["path"]:(x["origin"],x["source_relative"],x["wheel_matches"]) for x in dependency_baseline(evidence["native"],VERSION) if x["path"] not in OPTIONAL_DROP}, "Изменился источник DLL")
     for p,(size,digest) in actual.items():
         need(p==EXE or p.startswith("_internal/"),"Неожиданный файл")
         if Path(p).suffix.lower() in {".docx",".xlsx",".xlsm",".doc",".xls",".csv",".vault"}:
@@ -100,8 +102,6 @@ def assemble(payload, observed, native, archive_inventory, desktop, wheelhouse, 
         dest.parent.mkdir(parents=True,exist_ok=True)
         need(not dest.exists(),"Повтор материала")
         dest.write_bytes(raw)
-    for name in ("source-inputs.json","source-audit-result.json"):
-        shutil.copyfile(bundle/name,stage/"LICENSES"/name)
     dump(stage/"LICENSES"/"runtime-inventory.json",{"files":runtime,"native":native,"archive_inventory":archive_inventory})
     dump(stage/"LICENSES"/"wheel-inventory.json",{"wheels":evidence["wheels"],"sdists":evidence["sdists"],"materials":evidence["materials"],"scope":"Сборочное окружение, не утверждение включения всех пакетов"})
     # Каталог сформирован из закреплённых публичных источников, а не из окружения приложения.
@@ -117,23 +117,34 @@ def assemble(payload, observed, native, archive_inventory, desktop, wheelhouse, 
     need({p.name for p in component_dir.iterdir()}=={"component-inventory.json","SBOM.components.spdx.json"},"Лишний объект реестра")
     component=read(component_dir/"component-inventory.json")
     from release_review import load
-    plan,review=load(bundle)
-    need(component["release_approved"] is False and bool(component["pending"])==(review is None),"Неожиданный допуск")
-    if review is not None:
-        shutil.copyfile(bundle/"release-review.json",stage/"LICENSES"/"release-review.json")
+    plan,review=load(bundle,verify_pins=True)
+    from distribution_inventory import CATALOG_FILES,public_component,public_sbom,check_layout,no_control
+    public=public_component(component,plan,review is not None,orchestrator_commit)
     need(by_path(component["outer"])==actual,"Реестр не соответствует фактическим байтам")
     need(len(component["frozen"])==708 and len(component["components"])>=68,"Неполный реестр")
     need(component["core_commit"]==CORE and component["desktop_commit"]==DESKTOP,"Неверный снимок реестра")
     # Сканируем подготовленное дерево до копирования и сверяем повторно после.
     license_rows=scan(license_bundle,path_key,file_hash)
-    shutil.copytree(license_bundle,stage/"LICENSES"/"native-catalog")
-    need(by_path(scan(stage/"LICENSES"/"native-catalog",path_key,file_hash))==by_path(license_rows),"Лицензионные материалы изменились при копировании")
-    shutil.copyfile(component_dir/"SBOM.components.spdx.json",stage/"SBOM.components.spdx.json")
-    for filename in ("native-source-inputs.json","native-provenance-result.json","source-catalog-result.json","msvc-rights.json","msvc-provenance-result.json","MICROSOFT-RUNTIME.md","final-native-evidence.json","qt-platform-bom-result.json","mupdf-source-scope-result.json"):
-        shutil.copyfile(bundle/filename,stage/"LICENSES"/filename)
+    target=stage/"LICENSES"/"native-catalog"
+    final_catalog=target/"source-catalog"
+    shutil.copytree(catalog_dir/"materials",final_catalog/"materials")
+    for name in sorted(CATALOG_FILES):
+        shutil.copyfile(catalog_dir/name,final_catalog/name)
+    selected={p:v for p,v in by_path(license_rows).items()
+              if p.startswith("source-catalog/materials/") or
+              p in {"source-catalog/"+n for n in CATALOG_FILES}}
+    need(by_path(scan(target,path_key,file_hash))==selected,"Лицензионные материалы изменились при копировании")
+    component_path=target/"components"/"component-inventory.json"
+    dump(component_path,public)
+    dump(target/"components"/"SBOM.components.spdx.json",
+         public_sbom(read(component_dir/"SBOM.components.spdx.json"),component_path.read_bytes()))
+    shutil.copyfile(target/"components"/"SBOM.components.spdx.json",stage/"SBOM.components.spdx.json")
+    shutil.copyfile(bundle/"MICROSOFT-RUNTIME.md",stage/"LICENSES"/"MICROSOFT-RUNTIME.md")
+    for name in ("runtime-inventory.json","wheel-inventory.json"):
+        no_control(read(stage/"LICENSES"/name))
     with (stage/"BUILD.md").open("a",encoding="utf-8") as f:
         f.write("\nТочный снимок сценариев сборки: https://github.com/Herurg123/pii-shield-releases/tree/"+orchestrator_commit+"/release/windows\n")
-        f.write("Точные ссылки, ревизии и SHA-256 исходных архивов: LICENSES/native-catalog/source-catalog/material-index.json. Лицензионные материалы сохранены без изменения байтов. Компонентный реестр привязан к фактическому составу кандидата.\n")
+        f.write("Точные ссылки, ревизии и SHA-256 исходных архивов: LICENSES/native-catalog/source-catalog/material-index.json. Лицензионные материалы сохранены без изменения байтов. Компонентный реестр привязан к фактическому составу комплекта. Отчёты проверок доступны в точной ревизии сценариев сборки.\n")
     # Один читаемый документ со ссылками; оригинальные тексты остаются в LICENSES.
     source_index=read(catalog_dir/"material-index.json")
     with (stage/"THIRD_PARTY_NOTICES.md").open("a",encoding="utf-8") as f:
@@ -162,9 +173,10 @@ def assemble(payload, observed, native, archive_inventory, desktop, wheelhouse, 
         relationships.append({"spdxElementId":"SPDXRef-Application","relationshipType":"CONTAINS","relatedSpdxElement":fid})
     relationships.append({"spdxElementId":"SPDXRef-DOCUMENT","relationshipType":"DESCRIBES","relatedSpdxElement":"SPDXRef-Application"})
     package={"name":"PII Shield Desktop","SPDXID":"SPDXRef-Application","versionInfo":VERSION,"downloadLocation":"https://github.com/Herurg123/pii-shield-desktop/tree/"+DESKTOP,"filesAnalyzed":False,"licenseDeclared":"AGPL-3.0-only","licenseConcluded":"NOASSERTION","copyrightText":"NOASSERTION"}
-    dump(stage/"SBOM.spdx.json",{"spdxVersion":"SPDX-2.3","dataLicense":"CC0-1.0","SPDXID":"SPDXRef-DOCUMENT","name":"PII Shield Windows candidate file inventory","documentNamespace":"https://github.com/Herurg123/pii-shield-releases/spdx/"+sha(json.dumps(files,sort_keys=True).encode()),"creationInfo":{"created":datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),"creators":["Tool: PII Shield candidate packager"]},"documentComment":"Предварительный файловый реестр, не полный компонентный SBOM и не лицензионный допуск; внешний манифест включает сам SBOM.","packages":[package],"files":files,"relationships":relationships})
+    dump(stage/"SBOM.spdx.json",{"spdxVersion":"SPDX-2.3","dataLicense":"CC0-1.0","SPDXID":"SPDXRef-DOCUMENT","name":"PII Shield Windows file inventory","documentNamespace":"https://github.com/Herurg123/pii-shield-releases/spdx/"+sha(json.dumps(files,sort_keys=True).encode()),"creationInfo":{"created":datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),"creators":["Tool: PII Shield packager"]},"documentComment":"Файловый реестр комплекта; компонентный SBOM приведён отдельно. Внешний манифест включает сам файловый SBOM.","packages":[package],"files":files,"relationships":relationships})
     rows=scan(stage,path_key,file_hash)
     need({x["path"]:(x["bytes"],x["sha256"]) for x in rows if x["path"]==EXE or x["path"].startswith("_internal/")}==actual,"Упаковка изменила приложение")
+    check_layout(by_path(rows),actual,source_index,evidence)
     archive=output/"PII-Shield-windows-x64.CANDIDATE.zip"
     with zipfile.ZipFile(archive,"x",compression=zipfile.ZIP_DEFLATED,compresslevel=6,allowZip64=False) as z:
         for x in rows:

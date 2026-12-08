@@ -12,14 +12,14 @@
 
 LICENSES/evidence содержит точные материалы сборочного окружения. Наличие материала не означает включения всего пакета в приложение. Файловый SBOM и компонентный реестр дополняют друг друга. Потенциальные зависимости и неизвестные точные идентификаторы не выдаются за установленный состав.
 
-LICENSES/native-catalog содержит проверенные материалы точных исходных архивов и ревизий, включая отдельные реестры производителей. `SBOM.components.spdx.json` и `LICENSES/native-catalog/components/component-inventory.json` описывают фактические байты кандидата и отдельно отмечают неподтверждённые встроенные компоненты. Каталог источников не равен составу runtime. Право распространения Microsoft DLL подтверждено владельцем; допуск конкретного ZIP подтверждается отдельно владельцем.
+LICENSES/native-catalog содержит проверенные материалы точных исходных архивов и ревизий, включая отдельные реестры производителей. `SBOM.components.spdx.json` и `LICENSES/native-catalog/components/component-inventory.json` описывают фактический состав комплекта и отдельно отмечают неподтверждённые встроенные компоненты. Каталог источников не равен составу runtime. Право распространения Microsoft DLL подтверждено владельцем; подробные доказательства доступны в точной ревизии сценариев сборки. Потенциальные зависимости не являются доказанной картой статической линковки.
 
 ## Где получить соответствующие исходники
 
 Исходный код можно скачивать отдельно от программы, бесплатно. Для данной версии используйте именно указанные снимки и архивы, а не текущую ветку main стороннего проекта.
 
 - [Core 0.1.0rc5](https://github.com/Herurg123/pii-shield-core/tree/c527aef91bb4a379fdd01f3e903f5d198826ae514dfef49fedfddce658f8e4b9).
-- [Desktop 0.20.011](https://github.com/Herurg123/pii-shield-desktop/tree/fd50ecf839897ea52db1bd12b2e590589fd3c4034affab3000181c25e12713f5).
+- [Desktop 0.20.012](https://github.com/Herurg123/pii-shield-desktop/tree/da9ce6901baa0cdc00e3adb6e15137ec7f7fcc19300a8973a0c7ecdd07ae9374).
 - [MuPDF 1.28.2: исходный архив](https://mupdf.com/downloads/archive/mupdf-1.28.2-source.tar.gz); [PyMuPDF 1.28.2: исходный пакет](https://files.pythonhosted.org/packages/a3/fb/b6761fa2d5266f2cdb24c3b91f4023070ab7848381417678e7a289a1d52a/pymupdf-1.28.2.tar.gz).
 - [Qt 6.12.1: исходники модулей](https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/); [PySide6 6.12.1: исходный архив](https://download.qt.io/official_releases/QtForPython/pyside6/PySide6-6.12.1-src/pyside-setup-everywhere-src-6.12.1.tar.xz). Точные файлы и SHA-256 в реестре ниже. DLL и PYD остаются отдельными; пользователь вправе заменять их совместимыми модифицированными библиотеками. См. BUILD.md.
 - [lxml 6.2.1: исходный пакет](https://files.pythonhosted.org/packages/7c/b6/bf9f4746ced527642368ca56a9afe7f8c640fbf672c0f3d64d90f3d4a11f/lxml-6.2.1.tar.gz); [рецепт нативной сборки и libiconv](https://github.com/lxml/libxml2-win-binaries/tree/09829d8af2e63fff6891c7b9e1627fa53cb921b7); [libiconv](https://github.com/winlibs/libiconv/tree/accac417318a3eef7402685a268cab8037e62ba1). Рецепт проверки модифицированной библиотеки в BUILD.md.
