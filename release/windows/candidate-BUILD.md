@@ -2,7 +2,7 @@
 
 Core 0.1.0rc5: https://github.com/Herurg123/pii-shield-core/tree/c527aef91bb4a379fdd01f3e903f5d198826ae514dfef49fedfddce658f8e4b9
 
-Desktop 0.20.013: https://github.com/Herurg123/pii-shield-desktop/tree/a6c54de5383533df551a7a54442ca0989308d5b925bf4d5c8f82fb4e6e1321f2
+Desktop 0.20.013: https://github.com/Herurg123/pii-shield-desktop/tree/a53bf4c7524f047bc9c91ed179da1a78584fe856dc52db22a291e69d2efa5098
 
 Python 3.12.16 x64 из python-build-standalone 20261201, SHA-256 67d952ecde2c1e0b8d1ccc2912944e44399a7b6d67e5d23184d63c8ae6e8f4fa. Точный набор wheel и исходных материалов в LICENSES/wheel-inventory.json. Сборка из чистых публичных исходников, PyInstaller 6.22.3 onedir, без UPX и посторонних каталогов PATH. Инвентарь фактического результата в LICENSES/runtime-inventory.json.
 
