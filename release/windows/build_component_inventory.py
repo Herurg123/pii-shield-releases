@@ -71,7 +71,7 @@ def main(out, observed=None, actual_native=None):
     archive=literal(ROOT/"build_candidate_runtime.py","EXPECTED_ARCHIVE")
     files=[{"path":x["path"],"bytes":x["bytes"],"sha256":x["sha256"],"owner":owner_file(x,native),"native":x["native"]} for x in outer]
     rights=read(ROOT/"msvc-rights.json");proof=read(ROOT/"msvc-provenance-result.json")
-    need(rights["status"]=="owner-confirmed" and rights["version"]=="0.20.011" and plan["version"] in ("0.20.011","0.20.012") and rights["release_approved"] is False,"Нет подтверждения прав для точной версии")
+    need(rights["status"]=="owner-confirmed" and rights["version"]=="0.20.011" and plan["version"] in ("0.20.011","0.20.012","0.20.013") and rights["release_approved"] is False,"Нет подтверждения прав для точной версии")
     need(proof["run"]==rights["provenance_run"]==47749366639,"Неверное доказательство происхождения")
     approved={x["path"]:x["sha256"] for x in rights["files"]}
     actual_msvc={x["path"]:x["sha256"] for x in files if x["owner"]=="msvc-runtime"}
@@ -80,7 +80,7 @@ def main(out, observed=None, actual_native=None):
     need(all(x["signature"]["Status"]=="Valid" and any(y["normalized_equal"] and y["sections_equal"] and y["signature"]["Status"]=="Valid" for y in x["redist_comparisons"]) for x in provenance),"Не подтверждено происхождение Microsoft DLL")
     emit("MSVC_OWNER_RIGHTS_SCOPE_PASS",{"files":10,"status":"owner-confirmed","release_approved":False})
     modules=[{"section":section,"name":name,"owner":owner_module(name,section)} for section,names in archive.items() for name in names]
-    need(len(modules)==708 and len({(x["section"],x["name"]) for x in modules})==len(modules),"Неверный состав вложенных модулей")
+    need(len(modules)==709 and len({(x["section"],x["name"]) for x in modules})==len(modules),"Неверный состав вложенных модулей")
     wheels={x["name"]:x for x in evidence["wheels"]}
     sources={x["data"]["owner"]:x["data"] for x in catalog["records"] if x["kind"] in ("SOURCE_CATALOG_INPUT","SOURCE_CATALOG_GIT")}
     owners={x["owner"] for x in files+modules}

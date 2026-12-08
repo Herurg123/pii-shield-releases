@@ -49,7 +49,7 @@ def verify(archive,manifest):
     from distribution_inventory import check_public_component,check_layout,no_control,SPDX_NAME,SCOPE,evidence_root,dependency_baseline
     with archive.open("rb") as f: digest=hashlib.file_digest(f,"sha256").hexdigest()
     need(m["archive_sha256"]==digest,"Хеш ZIP отличается")
-    need(m["version"]==plan["version"]=="0.20.012" and m["core_commit"]=="c527aef91bb4a379fdd01f3e903f5d198826ae514dfef49fedfddce658f8e4b9" and m["desktop_commit"]=="da9ce6901baa0cdc00e3adb6e15137ec7f7fcc19300a8973a0c7ecdd07ae9374","Неверные исходники")
+    need(m["version"]==plan["version"]=="0.20.013" and m["core_commit"]=="c527aef91bb4a379fdd01f3e903f5d198826ae514dfef49fedfddce658f8e4b9" and m["desktop_commit"]=="a6c54de5383533df551a7a54442ca0989308d5b925bf4d5c8f82fb4e6e1321f2","Неверные исходники")
     need(re.fullmatch(r"[0-9a-f]{64}",m["orchestrator_commit"]),"Нет точного сценария")
     with zipfile.ZipFile(archive) as z:
         actual=zip_rows(z)
@@ -63,7 +63,11 @@ def verify(archive,manifest):
         base="LICENSES/native-catalog/"
         component=obj(base+"components/component-inventory.json")
         check_public_component(component,plan,m["orchestrator_commit"])
-        need(rows(component["outer"])==runtime and len(component["frozen"])==708 and len(component["components"])>=138,"Реестр компонентов не соответствует ZIP")
+        need(rows(component["outer"])==runtime and len(component["frozen"])==709 and len(component["components"])>=138,"Реестр компонентов не соответствует ZIP")
+        from build_component_inventory import literal,owner_module
+        expected_archive=literal(root/"build_candidate_runtime.py","EXPECTED_ARCHIVE")
+        expected_frozen={(section,name,owner_module(name,section)) for section,names in expected_archive.items() for name in names}
+        need(len(expected_frozen)==709 and {(x["section"],x["name"],x["owner"]) for x in component["frozen"]}==expected_frozen,"Неверный точный состав вложенных модулей")
         if review is not None:
             need("Не предназначен для распространения до окончательного допуска".encode() not in z.read("README.md"),"В комплекте осталось описание кандидата")
         # Доказательства приёмки читаются из точного закреплённого сценария,
@@ -73,7 +77,7 @@ def verify(archive,manifest):
             return decode((root/name).read_bytes())
         need(component["core_commit"]==m["core_commit"] and component["desktop_commit"]==m["desktop_commit"],"Неверный снимок реестра")
         rights=report("msvc-rights.json");proof=report("msvc-provenance-result.json")
-        need(rights["status"]=="owner-confirmed" and rights["version"]=="0.20.011" and m["version"] in ("0.20.011","0.20.012") and rights["release_approved"] is False and proof["run"]==rights["provenance_run"]==47749366639,"Нет подтверждения прав Microsoft")
+        need(rights["status"]=="owner-confirmed" and rights["version"]=="0.20.011" and m["version"] in ("0.20.011","0.20.012","0.20.013") and rights["release_approved"] is False and proof["run"]==rights["provenance_run"]==47749366639,"Нет подтверждения прав Microsoft")
         approved={x["path"]:x["sha256"] for x in rights["files"]}
         msvc={x["path"]:x["sha256"] for x in component["outer"] if x["owner"]=="msvc-runtime"}
         provenance=[x["data"] for x in proof["records"] if x["event"]=="MSVC_DLL_PROVENANCE"]

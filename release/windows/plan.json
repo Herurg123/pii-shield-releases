@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "0.20.012",
-  "mode": "test-draft",
+  "version": "0.20.013",
+  "mode": "candidate-only",
   "sources": {
     "core": {
       "repository": "Herurg123/pii-shield-core",
@@ -14,10 +14,10 @@
     "desktop": {
       "repository": "Herurg123/pii-shield-desktop",
       "repository_id": 1483493581,
-      "commit": "da9ce6901baa0cdc00e3adb6e15137ec7f7fcc19300a8973a0c7ecdd07ae9374",
-      "tree": "8b254a0e658d35f0b024e7053e3eb1ef894136ca9c0f8ea8acb0d461a5ace3ed",
-      "files": 205,
-      "bytes": 2179744
+      "commit": "a6c54de5383533df551a7a54442ca0989308d5b925bf4d5c8f82fb4e6e1321f2",
+      "tree": "9f65898ef8b2740c6fd9856a63e8a3b10ac572af1aa5cdda2f140d0bd026bdcf",
+      "files": 207,
+      "bytes": 2230506
     }
   },
   "evidence": [
@@ -78,6 +78,10 @@
       "sha": "bf572b5691f38b2343b71026cbd6c85aa391ebc1bbc2ef91cf7ed15731e39e47"
     }
   ],
-  "pending": [],
+  "pending": [
+    "Реальное воспроизведение прежнего дефекта и чистый цикл новой версии",
+    "Шесть новых GUI-проверок, полные регрессии, автономный EXE и независимая проверка ZIP",
+    "Приёмка точного нового профиля и ручное защищённое сохранение"
+  ],
   "publication_approval": null
 }

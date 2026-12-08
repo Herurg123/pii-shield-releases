@@ -1,7 +1,7 @@
 name: Сборка и проверка Windows ZIP
 on:
   push:
-    branches: [main, automation/windows-release-ready, docs/next-release-guide-links]
+    branches: [main, automation/windows-release-ready, automation/windows-020013-candidate]
     paths: ['release/windows/**', '.github/workflows/windows-release-assembly.yml']
   workflow_dispatch:
 permissions: {}
@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   plan:
-    if: github.repository == 'Herurg123/pii-shield-releases' && github.event.repository.private == false && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/automation/windows-release-ready' || github.ref == 'refs/heads/docs/next-release-guide-links')
+    if: github.repository == 'Herurg123/pii-shield-releases' && github.event.repository.private == false && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/automation/windows-release-ready' || github.ref == 'refs/heads/automation/windows-020013-candidate')
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -30,7 +30,7 @@ jobs:
           from pathlib import Path
           repo=os.environ["GITHUB_REPOSITORY"];sha=os.environ["GITHUB_SHA"]
           assert repo=="Herurg123/pii-shield-releases" and re.fullmatch(r"[0-9a-f]{64}",sha)
-          assert os.environ["GITHUB_REF"] in ("refs/heads/main","refs/heads/automation/windows-release-ready","refs/heads/docs/next-release-guide-links")
+          assert os.environ["GITHUB_REF"] in ("refs/heads/main","refs/heads/automation/windows-release-ready","refs/heads/automation/windows-020013-candidate")
           with tempfile.TemporaryDirectory(prefix="pii-release-ci-") as td:
               dest=Path(td)/"checkout";dest.mkdir()
               env={k:v for k,v in os.environ.items() if not any(w in k.upper() for w in ("TOKEN","SECRET","PASSWORD","CREDENTIAL","AUTHORIZATION"))}
@@ -49,7 +49,7 @@ jobs:
               for name in ("test_release_handoff.py","build_component_inventory.py","verify_candidate_zip.py"):
                   subprocess.run([sys.executable,str(dest/"release"/"windows"/name)],cwd=dest,env=env,check=True)
   build:
-    if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/docs/next-release-guide-links') && needs.plan.outputs.mode == 'candidate-only'
+    if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/automation/windows-020013-candidate') && needs.plan.outputs.mode == 'candidate-only'
     needs: plan
     runs-on: windows-latest
     timeout-minutes: 60
@@ -64,7 +64,7 @@ jobs:
           from pathlib import Path
           repo=os.environ["GITHUB_REPOSITORY"];sha=os.environ["GITHUB_SHA"]
           assert repo=="Herurg123/pii-shield-releases" and re.fullmatch(r"[0-9a-f]{64}",sha)
-          assert os.environ["GITHUB_REF"] in ("refs/heads/main","refs/heads/automation/windows-release-ready","refs/heads/docs/next-release-guide-links")
+          assert os.environ["GITHUB_REF"] in ("refs/heads/main","refs/heads/automation/windows-release-ready","refs/heads/automation/windows-020013-candidate")
           with tempfile.TemporaryDirectory(prefix="pii-release-ci-") as td:
               dest=Path(td)/"checkout";dest.mkdir()
               env={k:v for k,v in os.environ.items() if not any(w in k.upper() for w in ("TOKEN","SECRET","PASSWORD","CREDENTIAL","AUTHORIZATION"))}
@@ -204,7 +204,7 @@ jobs:
               with open(os.environ["GITHUB_STEP_SUMMARY"],"a",encoding="utf-8") as f:
                   f.write("## Pre-release опубликован и проверен\n\nhttps://github.com/Herurg123/pii-shield-releases/releases/tag/v"+plan["version"]+"\n\nSHA-256: "+os.environ["DRAFT_ARCHIVE_SHA"]+"\n")
   summary:
-    if: always() && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/docs/next-release-guide-links') && needs.plan.outputs.mode == 'candidate-only'
+    if: always() && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/automation/windows-020013-candidate') && needs.plan.outputs.mode == 'candidate-only'
     needs: [plan, build]
     runs-on: ubuntu-latest
     timeout-minutes: 5
