@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "status": "accepted",
-  "version": "0.20.011",
+  "version": "0.20.012",
   "sources": {
     "core": {
       "repository": "Herurg123/pii-shield-core",
@@ -14,25 +14,26 @@
     "desktop": {
       "repository": "Herurg123/pii-shield-desktop",
       "repository_id": 1483493581,
-      "commit": "fd50ecf839897ea52db1bd12b2e590589fd3c4034affab3000181c25e12713f5",
-      "tree": "262c0c9e8fe4766cb391a47b6af85ed2bfb12bebb84c2a4fcf7564c77621de6a",
-      "files": 201,
-      "bytes": 2115725
+      "commit": "da9ce6901baa0cdc00e3adb6e15137ec7f7fcc19300a8973a0c7ecdd07ae9374",
+      "tree": "8b254a0e658d35f0b024e7053e3eb1ef894136ca9c0f8ea8acb0d461a5ace3ed",
+      "files": 205,
+      "bytes": 2179744
     }
   },
-  "plan_blob": "2aef075158fd7477458047e5baa22c5bf30e1726bf80c34598d27fc9e0785472",
+  "plan_blob": "c4de6300f4e1a28f727dcf32d993d84b0034376533d12f385ee1c928ddc5eea5",
   "pins": {
-    "build_candidate_bootstrap.py": "d8a742767b3cc1a7f78b00c73c2c9504fd64900ced1bd5e6b9016af7828c2c36",
-    "build_candidate_runtime.py": "6bfa77c854ca4a9bb7f45f125ede4e7eacd72d353f511f8e7c1bee201d35ef61",
-    "package_candidate.py": "f8faea3c95ebd4975b6a50ec97afd13e024da5c5128018f2d6027c05effd9713",
-    "verify_candidate_zip.py": "41c6970dfb68bcd670d573537b56de57daeaf1d744b62101ff1ea5d4cb523dc2",
+    "build_candidate_bootstrap.py": "d1ed30ff1222e90b9a86293b87140a3ae452b2b15a6854d01b6e41a63e468bb9",
+    "build_candidate_runtime.py": "5580d1e3a09226288e7cbc2f0a54ebb3dbc9354f3af77e865312bee6913b2632",
+    "package_candidate.py": "b89459a7281c059ff8818083a0301ff44280dde41948ae17123cab7ca8cf0be3",
+    "verify_candidate_zip.py": "7a0d3af9ca4c4c690292125714d3749dbae9ca099251ba8c292d5d009e12ef6c",
     "prepare_licensing.py": "f1b1ab0b76ef5962bbd8368d77cad686cc81b08f9c6f636d572fb2044c53b763",
     "collect_source_catalog.py": "39bc5b904775380fd2724ec9cb62bd36fcad945c2a39840bf71fe205b4fbdc34",
-    "build_component_inventory.py": "75a962c3edf6dd562c58ed99b9bc32d1ba13bde1373a92186ef6eab2987ba57b",
+    "build_component_inventory.py": "2ddbc398e4f82b92a998b1760f27fa4c46fbab853907fb34c147fb0fa3ffd1d4",
     "verify_native_notices.py": "7cf4925354536c872aa24e3b00e6391910b862c41bc1588a9d76d708fae7e5e0",
-    "validate_release_plan.py": "3750bf652676f7e7898f04303268ffa938564eddad5fa6013d522b102160e763",
-    "release_review.py": "cea55a0dde28fa7e591a783ec9bba2ac5c0f688d0588f2e213ca343c6a0c0237",
-    "release_handoff.py": "061949bc521a4ed8a2ed9595fc5fddb5edd93a529ec91701f04d0ba8d522c6b8",
+    "validate_release_plan.py": "62178bbd675abb98c62ce777a9fce6d2015cb495c096c263ce6375bc0f86f54f",
+    "release_review.py": "e3fc72060b613a369aade6e6316f1966bcdb661c662b0fe678727411ca5634ad",
+    "release_handoff.py": "6d8894a642614b634e621003b3b74b37fc77dc823337df8ee289dcf58d190192",
+    "distribution_inventory.py": "fc0b8c1fa3b625dcebf6c2c4ac851f668ae92229bd038bc2bb2b038ade1a4908",
     "evidence.json": "b39f6b8a35954faa58f7fb9c7cf65ad504c7952d1d5b13868475604ba01695e9",
     "source-inputs.json": "4a4e7f4942fb3f7e1a0afb3b1f14cbe157f705a2017381db61f65285b2a31472",
     "source-audit-result.json": "ec263cd0983c8e29d779407e6491a749b1228c60ae30c97e384dea9aeee62a4d",
@@ -44,44 +45,44 @@
     "mupdf-source-scope-result.json": "3b84aecd722d1dd290c1650cedc9071ece7fd2f305ebf718bb1112c1139f08f6",
     "msvc-rights.json": "008f57af5432709e02b5a73e6f0d8eb29208bbaf17ef3cd26199e5110e6c2fac",
     "msvc-provenance-result.json": "33b6ce404bbfc4ffa5b2b4288b726ccbed4b7a573ac4bc38222253292a6d0622",
-    "MICROSOFT-RUNTIME.md": "39ecfc83292d05ec0a88e57f54a29ddf67473a65ae15a5c98b4f1faff6d5dac1",
+    "MICROSOFT-RUNTIME.md": "3e7bc74046a39392786d1c82032e2ab70981f24defe70394f82472a3f5244b56",
     "relink_lxml.py": "f0881bb8e8447c96395422d8d07a17b1b49330f6dcb1f658de8cb8d11b035c02",
     "relink-result.json": "0dd57b01f19acf34a4854bdaec48009a777e8b57e5c3c665be87854339c9ec6d",
-    "candidate-README.md": "c8e03d2de3777f126a388ad2110d2ed4e094a771a0801b4674ce9b90f384de65",
-    "candidate-BUILD.md": "f3532a8292128a74b29bcbf88d6c73892f6ac95c05454b79e1b1e4b568c7e61d",
+    "candidate-README.md": "a63c1f4e4496decae249b85016749e6ce324c1a2be9a937e6e0d1fa869ea8ca5",
+    "candidate-BUILD.md": "6582335ebba24754e5a384d13d22a76a79bda5e6d0da1a3034c3aac28d7b73b5",
     "candidate-UPDATE_WINDOWS.txt": "894757b2e51b46583a5695695d22f8f234b7e1fe05af151e1a8ddceda13379fc",
-    "candidate-THIRD_PARTY_NOTICES.md": "945de2457c29923e20532503f632d5d2c26851318acefeece91b62e30301eaf7"
+    "candidate-THIRD_PARTY_NOTICES.md": "fae3c88e01dcdf4c9444545b18258cdc509304064b8cdd37bc40ad625d47ff98"
   },
   "checks": {
     "privacy": {
       "status": "pass",
-      "run": 47785229931,
-      "commit": "858753e92e422e8be8b99b30286943589a99ceb1aa5b792f2f2fad6a1f91ff8e",
-      "detail": "Точные допущенные публичные снимки 45/201 файлов, 25 модулей Core совпали; 225 внешних файлов, 81 PE, контроль источников DLL и вложенных объектов; FROZEN_CODE_SOURCE_PASS, B4_NEGATIVE_TEST_PASS, INDEPENDENT_ZIP_VERIFY_PASS. Регрессии 47694991415 прошли до отдельной ошибки проверки происхождения SSL, исправленной и проверенной последующим CI."
+      "run": 48113255736,
+      "commit": "bf572b5691f38b2343b71026cbd6c85aa391ebc1bbc2ef91cf7ed15731e39e47",
+      "detail": "Точные открытые снимки 45/205 файлов, 25 модулей Core совпали; TRACKED_FILTER_PASS_NOT_RELEASE_APPROVAL, PUBLIC_GUI_LABELS_PASS, FROZEN_CODE_SOURCE_PASS, B4_NEGATIVE_TEST_PASS, INDEPENDENT_ZIP_VERIFY_PASS. Разрешённый состав пользовательского ZIP и отсутствие управляющих полей проверены отдельным инспектором; абсолютная гарантия отсутствия ПДн не заявляется."
     },
     "corresponding-source": {
       "status": "pass",
-      "run": 47785229931,
-      "commit": "858753e92e422e8be8b99b30286943589a99ceb1aa5b792f2f2fad6a1f91ff8e",
-      "detail": "92 закреплённых источника и ссылки в ZIP; официальный _build.py точного wheel PyMuPDF 1.28.2 указывает проверенный архив MuPDF; рецепт CPython, платформенные исходники Qt, Rust Cargo.lock и рецепт lxml/libiconv; RELINK_EVIDENCE_REUSED 47745036843. Соответствие основано на данных поставщика, не на побайтовой пересборке."
+      "run": 48113255736,
+      "commit": "bf572b5691f38b2343b71026cbd6c85aa391ebc1bbc2ef91cf7ed15731e39e47",
+      "detail": "SOURCE_LINKS_IN_ZIP_PASS 92; 36 точных wheel и исторические доказательства неизменны. RELINK_EVIDENCE_REUSED 47745036843. Официальный источник MuPDF ранее подтверждён в 47785229931 по точному wheel; проверка метаданных поставщика обязательна повторно при защищённом сохранении. Соответствие основано на данных поставщика, не побайтовой пересборке."
     },
     "native-notices": {
       "status": "pass",
-      "run": 47785229931,
-      "commit": "858753e92e422e8be8b99b30286943589a99ceb1aa5b792f2f2fad6a1f91ff8e",
-      "detail": "1243 уникальных материала; 86/86 ссылок Qt, 3 оригинальных SPDX, 87 записей 16 групп MuPDF, 5 точных уведомлений MuPDF, 29 дополнительных CPython и 88 исходных файлов, 4 оригинала OpenSSL; права Microsoft подтверждены владельцем."
+      "run": 48113255736,
+      "commit": "bf572b5691f38b2343b71026cbd6c85aa391ebc1bbc2ef91cf7ed15731e39e47",
+      "detail": "1243 уникальных материала; 86/86 ссылок Qt, 3 оригинальных платформенных SPDX, 87 записей 16 групп MuPDF, 5 уведомлений MuPDF, 29 дополнительных CPython и 88 исходных файлов, 4 оригинала OpenSSL. Неизменные DLL сверены с закреплёнными байтами; права Microsoft подтверждены владельцем для того же состава."
     },
     "component-inventory": {
       "status": "pass",
-      "run": 47785229931,
-      "commit": "858753e92e422e8be8b99b30286943589a99ceb1aa5b792f2f2fad6a1f91ff8e",
-      "detail": "138 позиций, 28 прямых и 110 встроенных/зависимых/потенциальных; 225 внешних файлов и 708 вложенных объектов. Потенциальные группы явно отделены. Неполное знание статической линковки не заменяется ложными утверждениями."
+      "run": 48113255736,
+      "commit": "bf572b5691f38b2343b71026cbd6c85aa391ebc1bbc2ef91cf7ed15731e39e47",
+      "detail": "138 позиций, 28 прямых и 110 встроенных/зависимых/потенциальных; 225 внешних файлов, 81 PE и 708 вложенных объектов. Итоговый реестр без промежуточных полей; потенциальные группы и NOASSERTION сохранены, точная статическая линковка не объявляется доказанной."
     },
     "technical-acceptance": {
       "status": "pass",
-      "run": 47785229931,
-      "commit": "858753e92e422e8be8b99b30286943589a99ceb1aa5b792f2f2fad6a1f91ff8e",
-      "detail": "47785229931 полностью SUCCESS; точные исходники и lock, автономный EXE, FROZEN_MIGRATION_CODE_PASS, QT_REPLACEMENT_SAME_ABI_PASS, независимая проверка ZIP 1580 файлов, 72599354 байт. Перед сохранением нового ZIP обязательна повторная полная проверка его точных байтов."
+      "run": 48113255736,
+      "commit": "bf572b5691f38b2343b71026cbd6c85aa391ebc1bbc2ef91cf7ed15731e39e47",
+      "detail": "48113255736 SUCCESS: Core 434 passed, GUI 410/410, все дополнительные регрессии, NEW_RUNTIME_SOURCE_ACCEPTANCE_PASS, FROZEN_MIGRATION_CODE_PASS 2, автономный EXE, QT_REPLACEMENT_SAME_ABI_PASS, независимая проверка ZIP 1568 файлов, 72529249 байт, SHA-256 6077d4427476b99024cc879960339209904a673dd71f9cbbd3d4e02597721a4a; пробный ZIP не сохранён. Перед защищённым сохранением обязательны повторная сборка и полная проверка точных новых байтов."
     }
   },
   "mupdf": {
@@ -93,6 +94,6 @@
     "Приёмка основана на точных официальных пакетах, материалах поставщиков, оригинальных уведомлениях и автоматизированных проверках; не независимое юридическое заключение и не доказательство побайтовой воспроизводимости сторонних сборок.",
     "Qt: 26 PE совпали после нормализации полей подписи/контрольной суммы; оригинальные контрольные суммы файлов в SPDX не установлены. MuPDF: 16 потенциальных групп по проектам Windows, 10 с бинарными маркерами; не утверждается точная статическая линковка всех 16. Неизвестные точные идентификаторы лицензии обозначаются NOASSERTION, соответствующие исходники и оригинальные тексты сохраняются.",
     "Для LGPL сохраняются совместимая замена Qt и исходники/рецепт повторной линковки libiconv. Бесплатные ссылки на соответствующие исходники должны поддерживаться на всём сроке распространения; при утрате доступности предоставить точную законно распространяемую копию.",
-    "Первый Pre-release AS IS; локальное испытание владельцем после публикации. Приёмка профиля не является разрешением на публикацию точных байтов; защищённая проверка и отдельное подтверждение владельцем обязательны."
+    "Испытательный 0.20.012 AS IS, только личная проверка владельцем. Приёмка профиля не разрешает публикацию точных байтов. Режим test-draft запрещает публикацию; ручное защищённое сохранение и отдельная будущая воля владельца обязательны."
   ]
 }

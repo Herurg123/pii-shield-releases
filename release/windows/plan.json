@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "version": "0.20.012",
-  "mode": "candidate-only",
+  "mode": "test-draft",
   "sources": {
     "core": {
       "repository": "Herurg123/pii-shield-core",
@@ -72,11 +72,12 @@
     {
       "run": 47785229931,
       "sha": "858753e92e422e8be8b99b30286943589a99ceb1aa5b792f2f2fad6a1f91ff8e"
+    },
+    {
+      "run": 48113255736,
+      "sha": "bf572b5691f38b2343b71026cbd6c85aa391ebc1bbc2ef91cf7ed15731e39e47"
     }
   ],
-  "pending": [
-    "Полная приёмка точного нового GUI и Windows ZIP",
-    "Отдельное защищённое сохранение; публичный бинарный выпуск не разрешён"
-  ],
+  "pending": [],
   "publication_approval": null
 }
