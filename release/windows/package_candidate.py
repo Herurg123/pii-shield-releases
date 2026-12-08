@@ -2,12 +2,12 @@
 from pathlib import Path
 import hashlib, json, shutil, zipfile, stat, sys, datetime
 
-VERSION = "0.20.011"
+VERSION = "0.20.012"
 EXE = f"PII-Shield-v{VERSION}.exe"
 MUTABLE = {EXE, "_internal/base_library.zip"}
 OPTIONAL_DROP = {"_internal/PySide6/"+n+".dll" for n in ("Qt6Qml","Qt6QmlMeta","Qt6QmlModels","Qt6QmlWorkerScript","Qt6Quick")}
 CORE = "c527aef91bb4a379fdd01f3e903f5d198826ae514dfef49fedfddce658f8e4b9"
-DESKTOP = "fd50ecf839897ea52db1bd12b2e590589fd3c4034affab3000181c25e12713f5"
+DESKTOP = "38d5c06634641bf77255bb614da834080ea7327453fd7d73b69f09c0d1e5f70e"
 
 def need(ok, message):
     if not ok:
@@ -59,14 +59,16 @@ def assemble(payload, observed, native, archive_inventory, desktop, wheelhouse, 
     from release_evidence import path_key, inventory, file_hash
     from build_readme_pdf import build, verify_pdf
     evidence = read(bundle/"evidence.json")
+    sys.path.insert(0,str(bundle))
+    from distribution_inventory import dependency_baseline
     runtime = scan(payload,path_key,file_hash)
-    actual, baseline = by_path(runtime), by_path(evidence["runtime"])
+    actual, baseline = by_path(runtime), by_path(dependency_baseline(evidence["runtime"],VERSION))
     need(len(runtime)==225 and actual==by_path(observed), "Изменение после автономных проверок")
     need(set(actual)==set(baseline)-OPTIONAL_DROP, "Изменился разрешённый состав")
     need(all(actual[p]==baseline[p] for p in actual if p not in MUTABLE), "Изменились байты зависимости")
     need(len(native)==81 and all(x["source_equals_payload"] for x in native), "Нет полной нативной сверки")
     need({x["path"]:x["sha256"] for x in native}=={x["path"]:x["sha256"] for x in observed if x["native"]}, "Нативный состав отличается")
-    need({x["path"]:(x["origin"],x["source_relative"],x["wheel_matches"]) for x in native}=={x["path"]:(x["origin"],x["source_relative"],x["wheel_matches"]) for x in evidence["native"] if x["path"] not in OPTIONAL_DROP}, "Изменился источник DLL")
+    need({x["path"]:(x["origin"],x["source_relative"],x["wheel_matches"]) for x in native}=={x["path"]:(x["origin"],x["source_relative"],x["wheel_matches"]) for x in dependency_baseline(evidence["native"],VERSION) if x["path"] not in OPTIONAL_DROP}, "Изменился источник DLL")
     for p,(size,digest) in actual.items():
         need(p==EXE or p.startswith("_internal/"),"Неожиданный файл")
         if Path(p).suffix.lower() in {".docx",".xlsx",".xlsm",".doc",".xls",".csv",".vault"}:

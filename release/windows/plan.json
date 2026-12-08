@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "0.20.011",
-  "mode": "draft-ready",
+  "version": "0.20.012",
+  "mode": "candidate-only",
   "sources": {
     "core": {
       "repository": "Herurg123/pii-shield-core",
@@ -14,10 +14,10 @@
     "desktop": {
       "repository": "Herurg123/pii-shield-desktop",
       "repository_id": 1483493581,
-      "commit": "fd50ecf839897ea52db1bd12b2e590589fd3c4034affab3000181c25e12713f5",
-      "tree": "262c0c9e8fe4766cb391a47b6af85ed2bfb12bebb84c2a4fcf7564c77621de6a",
-      "files": 201,
-      "bytes": 2115725
+      "commit": "38d5c06634641bf77255bb614da834080ea7327453fd7d73b69f09c0d1e5f70e",
+      "tree": "4abc2a952d3810158510e05a0b9512a7243cc9c259f210204d317e2dd36020fe",
+      "files": 205,
+      "bytes": 2171795
     }
   },
   "evidence": [
@@ -74,6 +74,9 @@
       "sha": "858753e92e422e8be8b99b30286943589a99ceb1aa5b792f2f2fad6a1f91ff8e"
     }
   ],
-  "pending": [],
+  "pending": [
+    "Полная приёмка точного нового GUI и Windows ZIP",
+    "Отдельное защищённое сохранение; публичный бинарный выпуск не разрешён"
+  ],
   "publication_approval": null
 }

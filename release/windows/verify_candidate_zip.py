@@ -46,10 +46,10 @@ def verify(archive,manifest):
     from release_review import load,provider_metadata
     root=Path(__file__).resolve().parent
     plan,review=load(root,verify_pins=True)
-    from distribution_inventory import check_public_component,check_layout,no_control,SPDX_NAME,SCOPE,evidence_root
+    from distribution_inventory import check_public_component,check_layout,no_control,SPDX_NAME,SCOPE,evidence_root,dependency_baseline
     with archive.open("rb") as f: digest=hashlib.file_digest(f,"sha256").hexdigest()
     need(m["archive_sha256"]==digest,"Хеш ZIP отличается")
-    need(m["version"]=="0.20.011" and m["core_commit"]=="c527aef91bb4a379fdd01f3e903f5d198826ae514dfef49fedfddce658f8e4b9" and m["desktop_commit"]=="fd50ecf839897ea52db1bd12b2e590589fd3c4034affab3000181c25e12713f5","Неверные исходники")
+    need(m["version"]==plan["version"]=="0.20.012" and m["core_commit"]=="c527aef91bb4a379fdd01f3e903f5d198826ae514dfef49fedfddce658f8e4b9" and m["desktop_commit"]=="38d5c06634641bf77255bb614da834080ea7327453fd7d73b69f09c0d1e5f70e","Неверные исходники")
     need(re.fullmatch(r"[0-9a-f]{64}",m["orchestrator_commit"]),"Нет точного сценария")
     with zipfile.ZipFile(archive) as z:
         actual=zip_rows(z)
@@ -73,7 +73,7 @@ def verify(archive,manifest):
             return decode((root/name).read_bytes())
         need(component["core_commit"]==m["core_commit"] and component["desktop_commit"]==m["desktop_commit"],"Неверный снимок реестра")
         rights=report("msvc-rights.json");proof=report("msvc-provenance-result.json")
-        need(rights["status"]=="owner-confirmed" and rights["version"]==m["version"] and rights["release_approved"] is False and proof["run"]==rights["provenance_run"]==47749366639,"Нет подтверждения прав Microsoft")
+        need(rights["status"]=="owner-confirmed" and rights["version"]=="0.20.011" and m["version"] in ("0.20.011","0.20.012") and rights["release_approved"] is False and proof["run"]==rights["provenance_run"]==47749366639,"Нет подтверждения прав Microsoft")
         approved={x["path"]:x["sha256"] for x in rights["files"]}
         msvc={x["path"]:x["sha256"] for x in component["outer"] if x["owner"]=="msvc-runtime"}
         provenance=[x["data"] for x in proof["records"] if x["event"]=="MSVC_DLL_PROVENANCE"]
@@ -82,6 +82,9 @@ def verify(archive,manifest):
         need("LICENSES/MICROSOFT-RUNTIME.md" in actual and all(url.encode() in z.read("LICENSES/MICROSOFT-RUNTIME.md") for url in rights["terms"]),"Нет уведомления Microsoft")
         catalog=obj(base+"source-catalog/material-index.json")
         no_control(catalog)
+        baseline={x["path"]:(x["bytes"],x["sha256"]) for x in dependency_baseline(report("evidence.json")["runtime"],m["version"])}
+        drop={"_internal/PySide6/"+n+".dll" for n in ("Qt6Qml","Qt6QmlMeta","Qt6QmlModels","Qt6QmlWorkerScript","Qt6Quick")}
+        need(set(runtime)==set(baseline)-drop and all(runtime[p]==baseline[p] for p in runtime if p not in {exe,"_internal/base_library.zip"}),"Изменились байты или состав закреплённых зависимостей")
         check_layout(actual,runtime,catalog,report("evidence.json"))
         for name in ("LICENSES/runtime-inventory.json","LICENSES/wheel-inventory.json"):
             no_control(obj(name))

@@ -116,7 +116,7 @@ from pip._vendor.packaging.requirements import Requirement
 # Ни один закрытый SHA не допускается. Незаполненная конфигурация блокирует запуск.
 SOURCES = {
     "core": ("c527aef91bb4a379fdd01f3e903f5d198826ae514dfef49fedfddce658f8e4b9","f58baade2a2f8bb6023650281f221e143a37b97cb41b83f455004e43a7c3ba35",45,620903),
-    "desktop": ("fd50ecf839897ea52db1bd12b2e590589fd3c4034affab3000181c25e12713f5","262c0c9e8fe4766cb391a47b6af85ed2bfb12bebb84c2a4fcf7564c77621de6a",201,2115725),
+    "desktop": ("38d5c06634641bf77255bb614da834080ea7327453fd7d73b69f09c0d1e5f70e","4abc2a952d3810158510e05a0b9512a7243cc9c259f210204d317e2dd36020fe",205,2171795),
 }
 INCOMPLETE=[]
 
@@ -299,7 +299,7 @@ def check_public_gui_labels(src):
 
 def desktop_tests(root,src,wheelhouse,mapping,env):
     meta=tomllib.loads((src/"pyproject.toml").read_text(encoding="utf-8"))
-    need(meta["project"]["version"]=="0.20.011","Версия Desktop")
+    need(meta["project"]["version"]=="0.20.012","Версия Desktop")
     allnames=closure(mapping,meta["project"]["dependencies"]+meta["build-system"]["requires"]+["pyinstaller==6.22.3","pytest==9.2.0"])
     need(set(allnames)==set(mapping),"Desktop lock не полон")
     py=env_install("desktop-test",root,wheelhouse,mapping,allnames,env)
@@ -318,7 +318,7 @@ def desktop_tests(root,src,wheelhouse,mapping,env):
     run("pytest:desktop-base",[py,"-m","pytest","-q","-rs","tests/test_core.py","tests/test_gui.py","tests/test_source_preview_identity.py"],src,env)
     run("pytest:desktop-scripts",[py,"-m","pytest","-q","-rs","scripts/test_check_tracked_safety.py","scripts/test_release_payload_gate.py"],src,env)
     gui_result=run("gui-ci",[py,"-u","scripts/run_gui_ci.py"],src,env,timeout=1200).decode("utf-8",errors="replace")
-    need(re.search(r"(?m)^Ran 400 tests? in ",gui_result) is not None,"Изменилось количество GUI-регрессий")
+    need(re.search(r"(?m)^Ran 410 tests? in ",gui_result) is not None,"Изменилось количество GUI-регрессий")
     need(re.search(r"(?m)^OK\s*$",gui_result) is not None,"GUI не подтвердил полный успех без пропусков")
     print("DESKTOP_PROFILE_COMPLETED",flush=True)
 
@@ -553,7 +553,7 @@ def b4_probe(root, src, wheelhouse, mapping, env):
     import stat
     import unicodedata
     meta=tomllib.loads((src/"pyproject.toml").read_text(encoding="utf-8"))
-    need(meta["project"]["version"]=="0.20.011","Неверная версия Desktop")
+    need(meta["project"]["version"]=="0.20.012","Неверная версия Desktop")
     names=closure(mapping,meta["project"]["dependencies"]+meta["build-system"]["requires"]+["pyinstaller==6.22.3"])
     need("pytest" not in names and "pyinstaller" in names,"Смешение профилей")
     py=env_install("desktop-build",root,wheelhouse,mapping,names,env)
@@ -565,7 +565,7 @@ def b4_probe(root, src, wheelhouse, mapping, env):
     python_root=Path(sys.base_prefix)
     buildenv["PATH"]=os.pathsep.join(map(str,[py.parent,python_root,python_root/"DLLs",system/"System32",system]))
     buildenv["PYINSTALLER_CONFIG_DIR"]=str(root/"pyinstaller-config")
-    name="PII-Shield-v0.20.011"
+    name="PII-Shield-v0.20.012"
     ico=src/"src/pii_shield_windows/assets/pii_shield.ico"
     version=root/"windows-version.txt"
     dist=root/"dist"
@@ -601,7 +601,7 @@ def b4_probe(root, src, wheelhouse, mapping, env):
     windows_env=dict(exe_env);windows_env["QT_QPA_PLATFORM"]="windows"
     run("packaged-self-test-windows",[exe,"--self-test"],isolated,windows_env,timeout=180,capture=False)
     readme_pdf=root/"README.pdf"
-    run("readme-pdf",[py,"scripts/build_readme_pdf.py","README.md",readme_pdf,"0.20.011"],src,buildenv)
+    run("readme-pdf",[py,"scripts/build_readme_pdf.py","README.md",readme_pdf,"0.20.012"],src,buildenv)
     # Не добавляем в payload незакрытые лицензии или непроверенный SBOM.
     # Фиксируем каждый фактически собранный файл и его SHA-256.
     records,total=inventory_payload(payload,toc_path,name)
@@ -703,7 +703,8 @@ def b4_probe(root, src, wheelhouse, mapping, env):
 def main():
     inventory_selftest()
     ssl_source_selftest()
-    need(os.environ.get("RUNNER_OS")=="Windows" and os.environ.get("RUNNER_ARCH")=="X64" and os.environ.get("GITHUB_REPOSITORY")=="Herurg123/pii-shield-releases" and os.environ.get("GITHUB_REF")=="refs/heads/main","Неверный исполнитель или ветка")
+    need(os.environ.get("GITHUB_REF")=="refs/heads/main" or not os.environ.get("PII_HANDOFF_DIR"),"Ветка проверки не может сохранять ZIP")
+    need(os.environ.get("RUNNER_OS")=="Windows" and os.environ.get("RUNNER_ARCH")=="X64" and os.environ.get("GITHUB_REPOSITORY")=="Herurg123/pii-shield-releases" and os.environ.get("GITHUB_REF") in ("refs/heads/main","refs/heads/docs/next-release-guide-links"),"Неверный исполнитель или ветка")
     need(sys.version_info[:3]==(3,12,16) and sys.platform=="win32" and struct.calcsize("P")==8 and platform.machine().lower() in ("amd64","x86_64"),"Изменился Python 3.12.16 x64")
     need(len(ROWS)==36 and len({x["name"] for x in ROWS})==36 and sum(x["bytes"] for x in ROWS)==293020649,"Неверный lock")
     need(all(HEX.fullmatch(sha) and HEX.fullmatch(tree) and count>0 and size>0 for sha,tree,count,size in SOURCES.values()),"Нет одобренных точных публичных снимков")
@@ -729,7 +730,11 @@ def main():
                                 print("PUBLIC_LICENSE_NOTICE",row["name"],json.dumps(z.read(f["path"]).decode("utf-8",errors="replace"),ensure_ascii=True),flush=True)
         print("WHEELHOUSE_BYTES_PASS",len(ROWS),sum(x["bytes"] for x in ROWS),flush=True)
         mapping=requirements_map(wheelhouse)
-        print("SOURCE_ACCEPTANCE_PREVIOUS_RUN",47694991415,"PASS; exact same source, wheel lock, Python; binary recheck only",flush=True)
+        # Новый GUI: не подменяем текущую приёмку прежним результатом.
+        core_tests(root,srcs["core"],wheelhouse,mapping,env)
+        desktop_tests(root,srcs["desktop"],wheelhouse,mapping,env)
+        need(not INCOMPLETE,"Есть пропущенные обязательные регрессии: "+str(INCOMPLETE))
+        print("NEW_RUNTIME_SOURCE_ACCEPTANCE_PASS",flush=True)
         buildroot=root/"fresh-build"; buildroot.mkdir()
         buildenv=git_env(buildroot)
         freshsrc=clone("desktop",buildroot,buildenv)

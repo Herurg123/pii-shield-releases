@@ -101,3 +101,17 @@ def check_layout(actual, runtime, catalog, evidence):
     need(all(actual.get(path) == value for path, value in materials.items()),
          "Изменились оригинальные материалы")
     return True
+
+def dependency_baseline(rows, version):
+    """Исторические байты не изменяем; сопоставляем только имя нового EXE.
+
+    Это не хеш нового EXE. Он проверяется отдельно по фактическим байтам.
+    Все остальные имена, размеры, хеши и происхождение остаются точными.
+    """
+    need(version in ("0.20.011","0.20.012"), "Нет проверенного профиля зависимостей")
+    old = "PII-Shield-v0.20.011.exe"
+    new = "PII-Shield-v" + version + ".exe"
+    need(sum(x["path"] == old for x in rows) == 1, "Нет исторического имени EXE")
+    result = [{**x, "path": new} if x["path"] == old else dict(x) for x in rows]
+    need(len({x["path"] for x in result}) == len(result), "Коллизия имени EXE")
+    return result
