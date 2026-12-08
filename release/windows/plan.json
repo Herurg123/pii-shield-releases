@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "version": "0.20.013",
-  "mode": "candidate-only",
+  "mode": "test-draft",
   "sources": {
     "core": {
       "repository": "Herurg123/pii-shield-core",
@@ -76,12 +76,12 @@
     {
       "run": 48113255736,
       "sha": "bf572b5691f38b2343b71026cbd6c85aa391ebc1bbc2ef91cf7ed15731e39e47"
+    },
+    {
+      "run": 48141179512,
+      "sha": "8152cb84773e28bf93c0965700eaa3c4f3d1cd1a4ddcce6d7fa419277376a8bd"
     }
   ],
-  "pending": [
-    "Реальное воспроизведение прежнего дефекта и чистый цикл новой версии",
-    "Шесть новых GUI-проверок, полные регрессии, автономный EXE и независимая проверка ZIP",
-    "Приёмка точного нового профиля и ручное защищённое сохранение"
-  ],
+  "pending": [],
   "publication_approval": null
 }
