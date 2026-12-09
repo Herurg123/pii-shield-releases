@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "status": "accepted",
-  "version": "0.20.013",
+  "version": "0.20.014",
   "sources": {
     "core": {
       "repository": "Herurg123/pii-shield-core",
@@ -14,26 +14,26 @@
     "desktop": {
       "repository": "Herurg123/pii-shield-desktop",
       "repository_id": 1483493581,
-      "commit": "a53bf4c7524f047bc9c91ed179da1a78584fe856dc52db22a291e69d2efa5098",
-      "tree": "d542fd7ec7260e548b2c3db95063d4c0b39e13d51dc3e89edcd16c84b77fa484",
-      "files": 207,
-      "bytes": 2233114
+      "commit": "c319cca4e9b944c7f2de6578607f5f134bd06aaad88b60803eb8239c80c8b71e",
+      "tree": "a994a077a684031f40a1111f81b2ff67fd20357f0745090c0c0507626d1b3398",
+      "files": 208,
+      "bytes": 2267777
     }
   },
-  "plan_blob": "49641f5136cb711b1e706bcabd3f10164f35cd7ba7a2be53557a221256c1eada",
+  "plan_blob": "50483939e01bc615a646d3f4a816ab70e59c0f6207947af44b35b4c1bdbdaa5d",
   "pins": {
-    "build_candidate_bootstrap.py": "f151d3402e7a41df761d25fb59d4370d5dc0350553d31bf6fcdb55f1e52b6cbd",
-    "build_candidate_runtime.py": "dbd2936ce462a2c762a4627ce750c20850378a6deb3cd92c0016af8fad5439d4",
-    "package_candidate.py": "8e8b558fb5766876176cf4d4e534865581c1b70f51afe55894b77be5b4b2ca0a",
-    "verify_candidate_zip.py": "ab8a517457ee496c8eed16aaa3f1f8d1077941bd120b0adceb6a16dc634ae079",
+    "build_candidate_bootstrap.py": "444edcb07679219abf3ab47f63bbb836632b4b5e4263908334cc585ec504f759",
+    "build_candidate_runtime.py": "2e3cc0a2d646a503e8c452bebf5f5a60fc746ff002bf444fefa875b688d948a2",
+    "package_candidate.py": "c47b1f9da1f76b71bea230555b6d053ee143bdeb4bc4762ccfbe7095cf0e081b",
+    "verify_candidate_zip.py": "ec078407c201af00689de380864b99a473ab8ac76e522ca50cd23bbbd325c69b",
     "prepare_licensing.py": "f1b1ab0b76ef5962bbd8368d77cad686cc81b08f9c6f636d572fb2044c53b763",
     "collect_source_catalog.py": "39bc5b904775380fd2724ec9cb62bd36fcad945c2a39840bf71fe205b4fbdc34",
-    "build_component_inventory.py": "8d5a2235d0e3adc4053b0829db899a70a3c88cdb0fc692b77bad9dc5a57eea5f",
+    "build_component_inventory.py": "ab9b6c650657e31f30c8b27d1aa8dab9bdd2032136c08423007f564cd3f8e372",
     "verify_native_notices.py": "7cf4925354536c872aa24e3b00e6391910b862c41bc1588a9d76d708fae7e5e0",
-    "validate_release_plan.py": "67e37fcea744709d19bda159ca28eba7e2c8706e881cae7ec9086789644a20d4",
-    "release_review.py": "e3fc72060b613a369aade6e6316f1966bcdb661c662b0fe678727411ca5634ad",
-    "release_handoff.py": "6d8894a642614b634e621003b3b74b37fc77dc823337df8ee289dcf58d190192",
-    "distribution_inventory.py": "01a27d4781055a4f18859ea0ad68099910527d6e79cea293b9b82137113db5af",
+    "validate_release_plan.py": "af7f03f74e2d50b0129e2de1d703381377ea1cc7412543aa7e77187585459cca",
+    "release_review.py": "20c2523141c9a29cb97fc7f02723d0ac4e74cfe6423be1e74d620eff3700d7c5",
+    "release_handoff.py": "e3cda4e8d6b0bec93289385ce3b0d8c682e96bb99378f3a75944a0c26a2509ad",
+    "distribution_inventory.py": "98e8c2cb1d3182949530cde2e55324e84ae0a479b1fc330bb6f4ec224079204d",
     "evidence.json": "b39f6b8a35954faa58f7fb9c7cf65ad504c7952d1d5b13868475604ba01695e9",
     "source-inputs.json": "4a4e7f4942fb3f7e1a0afb3b1f14cbe157f705a2017381db61f65285b2a31472",
     "source-audit-result.json": "ec263cd0983c8e29d779407e6491a749b1228c60ae30c97e384dea9aeee62a4d",
@@ -48,41 +48,41 @@
     "MICROSOFT-RUNTIME.md": "3e7bc74046a39392786d1c82032e2ab70981f24defe70394f82472a3f5244b56",
     "relink_lxml.py": "f0881bb8e8447c96395422d8d07a17b1b49330f6dcb1f658de8cb8d11b035c02",
     "relink-result.json": "0dd57b01f19acf34a4854bdaec48009a777e8b57e5c3c665be87854339c9ec6d",
-    "candidate-README.md": "8970751036f27253ff0661f366d5b9a2333f52ebd6d38648a48d5909bbf3f8ca",
-    "candidate-BUILD.md": "9184628225a81264720f9f8f3de8f5f19320ae65c7244b5fc9806080c85fcd2b",
+    "candidate-README.md": "03dbc8089cf00c5945ce69e633e099e54cfc2adfe05dabc16af9f0b9b9e8b349",
+    "candidate-BUILD.md": "4cf8f2a193b35e3a408148511459edc83be32e187883062e022261756295fe07",
     "candidate-UPDATE_WINDOWS.txt": "894757b2e51b46583a5695695d22f8f234b7e1fe05af151e1a8ddceda13379fc",
-    "candidate-THIRD_PARTY_NOTICES.md": "719193597e56b271ea69d065afc8eb9b1729ec5e43ccd4c3f927267235f01613"
+    "candidate-THIRD_PARTY_NOTICES.md": "51df1cb63877f413ccc42598f8acfd616b8351c73aad53deae30b17d5fdc914d"
   },
   "checks": {
     "privacy": {
       "status": "pass",
-      "run": 48141179512,
-      "commit": "8152cb84773e28bf93c0965700eaa3c4f3d1cd1a4ddcce6d7fa419277376a8bd",
-      "detail": "Точные открытые снимки 45/207 файлов, 25 модулей Core совпали; TRACKED_FILTER_PASS_NOT_RELEASE_APPROVAL, PUBLIC_GUI_LABELS_PASS, FROZEN_CODE_SOURCE_PASS 69, B4_NEGATIVE_TEST_PASS, INDEPENDENT_ZIP_VERIFY_PASS. Разрешённый состав пользовательского ZIP и отсутствие управляющих полей проверены отдельным инспектором; абсолютная гарантия отсутствия ПДн не заявляется."
+      "run": 48285580283,
+      "commit": "28995d081a6cd9998eb486166a7766b24c9a9e8592db219d7cb0c655cc8a3a6b",
+      "detail": "Точные открытые снимки 45/208 файлов, 25 модулей Core совпали; TRACKED_FILTER_PASS_NOT_RELEASE_APPROVAL, PUBLIC_GUI_LABELS_PASS, FROZEN_CODE_SOURCE_PASS 69, B4_NEGATIVE_TEST_PASS, INDEPENDENT_ZIP_VERIFY_PASS. Разрешённый состав пользовательского ZIP и отсутствие управляющих полей проверены отдельным инспектором; абсолютная гарантия отсутствия ПДн не заявляется."
     },
     "corresponding-source": {
       "status": "pass",
-      "run": 48141179512,
-      "commit": "8152cb84773e28bf93c0965700eaa3c4f3d1cd1a4ddcce6d7fa419277376a8bd",
+      "run": 48285580283,
+      "commit": "28995d081a6cd9998eb486166a7766b24c9a9e8592db219d7cb0c655cc8a3a6b",
       "detail": "SOURCE_LINKS_IN_ZIP_PASS 92; 36 точных wheel и исторические доказательства неизменны. RELINK_EVIDENCE_REUSED 47745036843. Официальный источник MuPDF ранее подтверждён в 47785229931 по точному wheel; проверка метаданных поставщика обязательна повторно при защищённом сохранении. Соответствие основано на данных поставщика, не побайтовой пересборке."
     },
     "native-notices": {
       "status": "pass",
-      "run": 48141179512,
-      "commit": "8152cb84773e28bf93c0965700eaa3c4f3d1cd1a4ddcce6d7fa419277376a8bd",
+      "run": 48285580283,
+      "commit": "28995d081a6cd9998eb486166a7766b24c9a9e8592db219d7cb0c655cc8a3a6b",
       "detail": "1243 уникальных материала; 86/86 ссылок Qt, 3 оригинальных платформенных SPDX, 87 записей 16 групп MuPDF, 5 уведомлений MuPDF, 29 дополнительных CPython и 88 исходных файлов, 4 оригинала OpenSSL. Неизменные DLL сверены с закреплёнными байтами; права Microsoft подтверждены владельцем для того же состава."
     },
     "component-inventory": {
       "status": "pass",
-      "run": 48141179512,
-      "commit": "8152cb84773e28bf93c0965700eaa3c4f3d1cd1a4ddcce6d7fa419277376a8bd",
+      "run": 48285580283,
+      "commit": "28995d081a6cd9998eb486166a7766b24c9a9e8592db219d7cb0c655cc8a3a6b",
       "detail": "138 позиций, 28 прямых и 110 встроенных/зависимых/потенциальных; 225 внешних файлов, 81 PE и 709 вложенных объектов. Итоговый реестр без промежуточных полей; потенциальные группы и NOASSERTION сохранены, точная статическая линковка не объявляется доказанной."
     },
     "technical-acceptance": {
       "status": "pass",
-      "run": 48141179512,
-      "commit": "8152cb84773e28bf93c0965700eaa3c4f3d1cd1a4ddcce6d7fa419277376a8bd",
-      "detail": "48141179512 SUCCESS: Core 434 passed, GUI 416/416, OLD_CLEAN_DELIVERY_DEFECT_REPRODUCED 6→6, NEW_CLEAN_DELIVERY_ROUNDTRIP_PASS 0→0, одинаковый SHA-256 исходного PDF, CLEAN_DELIVERY_SIX_METHODS_PASS, NEW_RUNTIME_SOURCE_ACCEPTANCE_PASS, FROZEN_MIGRATION_CODE_PASS 2, автономный EXE (оба packaged self-test exit 0), QT_REPLACEMENT_SAME_ABI_PASS, независимая проверка ZIP 1568 файлов, 72542967 байт, SHA-256 8a6612dbc7395d86d7144f68f64fce82fdaf4199b48a17f8d529fb6d17e4c8e8; пробный ZIP не сохранён. Перед защищённым сохранением обязательны повторная сборка и полная проверка точных новых байтов."
+      "run": 48285580283,
+      "commit": "28995d081a6cd9998eb486166a7766b24c9a9e8592db219d7cb0c655cc8a3a6b",
+      "detail": "48285580283 SUCCESS: Core 434 passed, GUI 419/419, OLD_CLEAN_DELIVERY_DEFECT_REPRODUCED 6→6, NEW_CLEAN_DELIVERY_ROUNDTRIP_PASS 0→0, CLEAN_DELIVERY_SIX_METHODS_PASS, OLD_HIGHLIGHT_BUTTON_DEFECT_REPRODUCED, NEW_HIGHLIGHT_GUI_INDEPENDENT_PASS, HIGHLIGHT_THREE_METHODS_PASS, NEW_RUNTIME_SOURCE_ACCEPTANCE_PASS, FROZEN_MIGRATION_CODE_PASS 2, автономный EXE (оба packaged self-test exit 0), QT_REPLACEMENT_SAME_ABI_PASS, независимая проверка ZIP 1568 файлов, 72545229 байт, SHA-256 b71b4c8ff2da6b6f4a580a6ea983b1cccceda4cd14e55a5ee56c93e92acce755; пробный ZIP не сохранён. Перед защищённым сохранением обязательны повторная сборка и полная проверка точных новых байтов."
     }
   },
   "mupdf": {
@@ -94,6 +94,6 @@
     "Приёмка основана на точных официальных пакетах, материалах поставщиков, оригинальных уведомлениях и автоматизированных проверках; не независимое юридическое заключение и не доказательство побайтовой воспроизводимости сторонних сборок.",
     "Qt: 26 PE совпали после нормализации полей подписи/контрольной суммы; оригинальные контрольные суммы файлов в SPDX не установлены. MuPDF: 16 потенциальных групп по проектам Windows, 10 с бинарными маркерами; не утверждается точная статическая линковка всех 16. Неизвестные точные идентификаторы лицензии обозначаются NOASSERTION, соответствующие исходники и оригинальные тексты сохраняются.",
     "Для LGPL сохраняются совместимая замена Qt и исходники/рецепт повторной линковки libiconv. Бесплатные ссылки на соответствующие исходники должны поддерживаться на всём сроке распространения; при утрате доступности предоставить точную законно распространяемую копию.",
-    "Испытательный 0.20.013 AS IS, только личная проверка владельцем. Приёмка профиля не разрешает публикацию точных байтов. Режим test-draft запрещает публикацию; ручное защищённое сохранение и отдельная будущая воля владельца обязательны."
+    "Испытательный 0.20.014 AS IS, только личная проверка владельцем. Приёмка профиля не разрешает публикацию точных байтов. Режим test-draft запрещает публикацию; ручное защищённое сохранение и отдельная будущая воля владельца обязательны."
   ]
 }

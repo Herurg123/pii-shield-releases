@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "version": "0.20.014",
-  "mode": "candidate-only",
+  "mode": "test-draft",
   "sources": {
     "core": {
       "repository": "Herurg123/pii-shield-core",
@@ -80,12 +80,12 @@
     {
       "run": 48141179512,
       "sha": "8152cb84773e28bf93c0965700eaa3c4f3d1cd1a4ddcce6d7fa419277376a8bd"
+    },
+    {
+      "run": 48285580283,
+      "sha": "28995d081a6cd9998eb486166a7766b24c9a9e8592db219d7cb0c655cc8a3a6b"
     }
   ],
-  "pending": [
-    "Полный Windows CI и независимая проверка исправления 0.20.014",
-    "Отдельная приёмка точных входов и защищённое сохранение испытательного ZIP",
-    "Ручная приёмка владельцем; публичный бинарный выпуск не разрешён"
-  ],
+  "pending": [],
   "publication_approval": null
 }
