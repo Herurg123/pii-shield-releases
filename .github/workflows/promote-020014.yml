@@ -1,0 +1,83 @@
+name: Публикация точного черновика 0.20.014
+on:
+  push:
+    branches: [main, automation/promote-020014-exact]
+    paths: ['.github/workflows/promote-020014.yml', '.github/scripts/promote_020014.py']
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: promote-020014-exact
+  cancel-in-progress: false
+jobs:
+  check:
+    if: github.repository == 'Herurg123/pii-shield-releases' && github.event.repository.private == false && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/automation/promote-020014-exact')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Проверить сценарий и неизменные входы
+        shell: python
+        run: |
+          import os, re, subprocess, sys
+          from pathlib import Path
+          env={k:v for k,v in os.environ.items() if not any(w in k.upper() for w in ("TOKEN","SECRET","PASSWORD","CREDENTIAL","AUTHORIZATION"))}
+          env.update({"GIT_CONFIG_NOSYSTEM":"1","GIT_CONFIG_GLOBAL":os.devnull,"GIT_TERMINAL_PROMPT":"0","PYTHONUTF8":"1"})
+          def checkout(name,sha):
+              assert re.fullmatch(r"[0-9a-f]{64}",sha)
+              dest=Path(os.environ["RUNNER_TEMP"])/name
+              dest.mkdir()
+              git=["git","-c","credential.helper=","-c","core.autocrlf=false","-c","protocol.file.allow=never"]
+              def run(args):return subprocess.check_output(git+args,cwd=dest,env=env,text=True).strip()
+              run(["init","--object-format=sha256"])
+              run(["fetch","--depth","1","https://github.com/Herurg123/pii-shield-releases.git",sha])
+              assert run(["rev-parse","FETCH_HEAD"])==sha
+              run(["checkout","--detach","FETCH_HEAD"])
+              assert run(["rev-parse","HEAD"])==sha
+              return dest
+          current=checkout("promotion",os.environ["GITHUB_SHA"])
+          accepted=checkout("accepted","cb991ac87cdd67aaf8934c6e807ba065aa930424a28602ac451f771971b29ced")
+          subprocess.run([sys.executable,str(current/".github/scripts/promote_020014.py"),str(accepted),"check"],cwd=accepted,env=env,check=True)
+          subprocess.run([sys.executable,str(accepted/"release/windows/test_release_handoff.py")],cwd=accepted,env=env,check=True)
+  publish:
+    name: Подтверждение точного публичного выпуска 0.20.014
+    needs: check
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: release-publish
+    permissions:
+      contents: write
+      actions: read
+    timeout-minutes: 15
+    steps:
+      - name: Получить проверенные сценарии без токена
+        shell: python
+        run: |
+          import os, re, subprocess
+          from pathlib import Path
+          env={k:v for k,v in os.environ.items() if not any(w in k.upper() for w in ("TOKEN","SECRET","PASSWORD","CREDENTIAL","AUTHORIZATION"))}
+          env.update({"GIT_CONFIG_NOSYSTEM":"1","GIT_CONFIG_GLOBAL":os.devnull,"GIT_TERMINAL_PROMPT":"0","PYTHONUTF8":"1"})
+          def checkout(name,sha):
+              assert re.fullmatch(r"[0-9a-f]{64}",sha)
+              dest=Path(os.environ["RUNNER_TEMP"])/name
+              dest.mkdir()
+              git=["git","-c","credential.helper=","-c","core.autocrlf=false","-c","protocol.file.allow=never"]
+              def run(args):return subprocess.check_output(git+args,cwd=dest,env=env,text=True).strip()
+              run(["init","--object-format=sha256"])
+              run(["fetch","--depth","1","https://github.com/Herurg123/pii-shield-releases.git",sha])
+              assert run(["rev-parse","FETCH_HEAD"])==sha
+              run(["checkout","--detach","FETCH_HEAD"])
+              assert run(["rev-parse","HEAD"])==sha
+          checkout("promotion",os.environ["GITHUB_SHA"])
+          checkout("accepted","cb991ac87cdd67aaf8934c6e807ba065aa930424a28602ac451f771971b29ced")
+      - name: Проверить сохранённые байты, опубликовать и проверить скачивание
+        shell: python
+        env:
+          RELEASE_TOKEN: ${{ github.token }}
+        run: |
+          import os, runpy, sys
+          from pathlib import Path
+          root=Path(os.environ["RUNNER_TEMP"])
+          accepted=root/"accepted"
+          path=root/"promotion/.github/scripts/promote_020014.py"
+          os.chdir(accepted)
+          sys.argv=[str(path),str(accepted),"publish"]
+          runpy.run_path(str(path),run_name="__main__")
