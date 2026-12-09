@@ -71,7 +71,7 @@ def main(out, observed=None, actual_native=None):
     archive=literal(ROOT/"build_candidate_runtime.py","EXPECTED_ARCHIVE")
     files=[{"path":x["path"],"bytes":x["bytes"],"sha256":x["sha256"],"owner":owner_file(x,native),"native":x["native"]} for x in outer]
     rights=read(ROOT/"msvc-rights.json");proof=read(ROOT/"msvc-provenance-result.json")
-    need(rights["status"]=="owner-confirmed" and rights["version"]=="0.20.011" and plan["version"] in ("0.20.011","0.20.012","0.20.013") and rights["release_approved"] is False,"Нет подтверждения прав для точной версии")
+    need(rights["status"]=="owner-confirmed" and rights["version"]=="0.20.011" and plan["version"] in ("0.20.011","0.20.012","0.20.013","0.20.014") and rights["release_approved"] is False,"Нет подтверждения прав для точной версии")
     need(proof["run"]==rights["provenance_run"]==47749366639,"Неверное доказательство происхождения")
     approved={x["path"]:x["sha256"] for x in rights["files"]}
     actual_msvc={x["path"]:x["sha256"] for x in files if x["owner"]=="msvc-runtime"}

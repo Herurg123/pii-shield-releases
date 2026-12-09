@@ -12,7 +12,7 @@ class SafeRedirect(urllib.request.HTTPRedirectHandler):
         u=urllib.parse.urlsplit(newurl)
         need(u.scheme=="https" and u.netloc in {"release-assets.githubusercontent.com","objects.githubusercontent.com"} and not u.fragment,"Недопустимый адрес перенаправления")
         return super().redirect_request(req,fp,code,msg,headers,newurl)
-need(os.environ.get("GITHUB_REPOSITORY")=="Herurg123/pii-shield-releases" and os.environ.get("GITHUB_REF") in ("refs/heads/main","refs/heads/automation/windows-020013-candidate") and sys.platform=="win32","Неверное окружение")
+need(os.environ.get("GITHUB_REPOSITORY")=="Herurg123/pii-shield-releases" and os.environ.get("GITHUB_REF") in ("refs/heads/main","refs/heads/automation/windows-020014-candidate") and sys.platform=="win32","Неверное окружение")
 need(os.environ.get("GITHUB_REF")=="refs/heads/main" or not os.environ.get("PII_HANDOFF_DIR"),"Ветка проверки не может сохранять ZIP")
 with tempfile.TemporaryDirectory(prefix="pii-runtime-probe-") as temp:
     root=Path(temp);archive=root/"python.tar.gz";digest=hashlib.sha256();size=0

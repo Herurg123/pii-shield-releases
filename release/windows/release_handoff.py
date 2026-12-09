@@ -177,7 +177,7 @@ def stage(api,folder,plan,review,plan_bytes,commit,run,owner):
     print("PROTECTED_DRAFT_SAVED",json.dumps({"release_id":rid,"archive_sha256":h,"manifest_sha256":m,"commit":commit},sort_keys=True),flush=True)
     return rid,h,m
 def publish(api,release_id,h,m,commit,plan,review,plan_bytes,run,owner):
-    need(plan["mode"]=="draft-ready","Режим личных испытаний запрещает публикацию")
+    need(plan["mode"]=="draft-ready" and plan["version"] not in ("0.20.013","0.20.014"),"Режим личных испытаний запрещает публикацию")
     review_ready(plan,review,plan_bytes);evidence_pass(api,review)
     need(type(release_id) is int and release_id>0 and all(HEX.fullmatch(x) for x in (h,m,commit)),"Неверные точные идентификаторы")
     owner_review(api,run,owner,"APPROVE "+h)

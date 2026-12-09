@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "0.20.013",
-  "mode": "test-draft",
+  "version": "0.20.014",
+  "mode": "candidate-only",
   "sources": {
     "core": {
       "repository": "Herurg123/pii-shield-core",
@@ -14,10 +14,10 @@
     "desktop": {
       "repository": "Herurg123/pii-shield-desktop",
       "repository_id": 1483493581,
-      "commit": "a53bf4c7524f047bc9c91ed179da1a78584fe856dc52db22a291e69d2efa5098",
-      "tree": "d542fd7ec7260e548b2c3db95063d4c0b39e13d51dc3e89edcd16c84b77fa484",
-      "files": 207,
-      "bytes": 2233114
+      "commit": "0100bad18d3341cebc67d05594629298a9683231268429225472064c106403b6",
+      "tree": "41621961dbbf48338c35fa007e94ceaa9537f1d1d147957c39be80e6a477c98c",
+      "files": 208,
+      "bytes": 2253224
     }
   },
   "evidence": [
@@ -82,6 +82,10 @@
       "sha": "8152cb84773e28bf93c0965700eaa3c4f3d1cd1a4ddcce6d7fa419277376a8bd"
     }
   ],
-  "pending": [],
+  "pending": [
+    "Полный Windows CI и независимая проверка исправления 0.20.014",
+    "Отдельная приёмка точных входов и защищённое сохранение испытательного ZIP",
+    "Ручная приёмка владельцем; публичный бинарный выпуск не разрешён"
+  ],
   "publication_approval": null
 }

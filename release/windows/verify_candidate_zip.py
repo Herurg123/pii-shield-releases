@@ -49,7 +49,7 @@ def verify(archive,manifest):
     from distribution_inventory import check_public_component,check_layout,no_control,SPDX_NAME,SCOPE,evidence_root,dependency_baseline
     with archive.open("rb") as f: digest=hashlib.file_digest(f,"sha256").hexdigest()
     need(m["archive_sha256"]==digest,"Хеш ZIP отличается")
-    need(m["version"]==plan["version"]=="0.20.013" and m["core_commit"]=="c527aef91bb4a379fdd01f3e903f5d198826ae514dfef49fedfddce658f8e4b9" and m["desktop_commit"]=="a53bf4c7524f047bc9c91ed179da1a78584fe856dc52db22a291e69d2efa5098","Неверные исходники")
+    need(m["version"]==plan["version"]=="0.20.014" and m["core_commit"]=="c527aef91bb4a379fdd01f3e903f5d198826ae514dfef49fedfddce658f8e4b9" and m["desktop_commit"]=="0100bad18d3341cebc67d05594629298a9683231268429225472064c106403b6","Неверные исходники")
     need(re.fullmatch(r"[0-9a-f]{64}",m["orchestrator_commit"]),"Нет точного сценария")
     with zipfile.ZipFile(archive) as z:
         actual=zip_rows(z)
@@ -77,7 +77,7 @@ def verify(archive,manifest):
             return decode((root/name).read_bytes())
         need(component["core_commit"]==m["core_commit"] and component["desktop_commit"]==m["desktop_commit"],"Неверный снимок реестра")
         rights=report("msvc-rights.json");proof=report("msvc-provenance-result.json")
-        need(rights["status"]=="owner-confirmed" and rights["version"]=="0.20.011" and m["version"] in ("0.20.011","0.20.012","0.20.013") and rights["release_approved"] is False and proof["run"]==rights["provenance_run"]==47749366639,"Нет подтверждения прав Microsoft")
+        need(rights["status"]=="owner-confirmed" and rights["version"]=="0.20.011" and m["version"] in ("0.20.011","0.20.012","0.20.013","0.20.014") and rights["release_approved"] is False and proof["run"]==rights["provenance_run"]==47749366639,"Нет подтверждения прав Microsoft")
         approved={x["path"]:x["sha256"] for x in rights["files"]}
         msvc={x["path"]:x["sha256"] for x in component["outer"] if x["owner"]=="msvc-runtime"}
         provenance=[x["data"] for x in proof["records"] if x["event"]=="MSVC_DLL_PROVENANCE"]
