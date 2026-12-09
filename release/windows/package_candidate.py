@@ -7,7 +7,7 @@ EXE = f"PII-Shield-v{VERSION}.exe"
 MUTABLE = {EXE, "_internal/base_library.zip"}
 OPTIONAL_DROP = {"_internal/PySide6/"+n+".dll" for n in ("Qt6Qml","Qt6QmlMeta","Qt6QmlModels","Qt6QmlWorkerScript","Qt6Quick")}
 CORE = "c527aef91bb4a379fdd01f3e903f5d198826ae514dfef49fedfddce658f8e4b9"
-DESKTOP = "26313c597493ff0e3f294b023cc7048de14217a812d41308df6af07c61a4d6cb"
+DESKTOP = "c319cca4e9b944c7f2de6578607f5f134bd06aaad88b60803eb8239c80c8b71e"
 
 def need(ok, message):
     if not ok:
