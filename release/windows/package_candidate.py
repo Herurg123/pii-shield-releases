@@ -2,12 +2,12 @@
 from pathlib import Path
 import hashlib, json, shutil, zipfile, stat, sys, datetime
 
-VERSION = "0.20.013"
+VERSION = "0.20.014"
 EXE = f"PII-Shield-v{VERSION}.exe"
 MUTABLE = {EXE, "_internal/base_library.zip"}
 OPTIONAL_DROP = {"_internal/PySide6/"+n+".dll" for n in ("Qt6Qml","Qt6QmlMeta","Qt6QmlModels","Qt6QmlWorkerScript","Qt6Quick")}
 CORE = "c527aef91bb4a379fdd01f3e903f5d198826ae514dfef49fedfddce658f8e4b9"
-DESKTOP = "a53bf4c7524f047bc9c91ed179da1a78584fe856dc52db22a291e69d2efa5098"
+DESKTOP = "c319cca4e9b944c7f2de6578607f5f134bd06aaad88b60803eb8239c80c8b71e"
 
 def need(ok, message):
     if not ok:

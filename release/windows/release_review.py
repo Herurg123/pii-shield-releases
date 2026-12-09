@@ -11,6 +11,7 @@ def read(p):return json.loads(p.read_text(encoding="utf-8"))
 def blob(raw):return hashlib.sha256(b"blob "+str(len(raw)).encode("ascii")+b"\0"+raw).hexdigest()
 def review_ready(plan,review,plan_bytes):
     need(plan["mode"] in ("draft-ready","test-draft") and plan["pending"]==[] and plan["publication_approval"] is None,"План не допускает защищённый черновик")
+    need(plan["version"] not in ("0.20.013","0.20.014") or plan["mode"]=="test-draft","Испытательный выпуск не допускает публикацию")
     need(review["schema"]==1 and review["status"]=="accepted" and review["plan_blob"]==blob(plan_bytes),"Приёмка не относится к точному плану")
     need(review["sources"]==plan["sources"] and review["version"]==plan["version"],"Снимок приёмки изменился")
     need(set(review["pins"])==PINS and all(HEX.fullmatch(v) for v in review["pins"].values()),"Не закреплены все входы приёмки")

@@ -28,7 +28,18 @@ def main():
     renamed=dependency_baseline(baseline,"0.20.013")
     assert renamed[0]["path"]=="PII-Shield-v0.20.013.exe" and renamed[0]["sha256"]==baseline[0]["sha256"] and renamed[1]==baseline[1]
     bad(lambda:dependency_baseline(baseline+[{"path":"PII-Shield-v0.20.013.exe"}],"0.20.013"))
-    bad(lambda:dependency_baseline(baseline,"0.20.014"))
+    renamed=dependency_baseline(baseline,"0.20.014")
+    assert renamed[0]["path"]=="PII-Shield-v0.20.014.exe" and renamed[0]["sha256"]==baseline[0]["sha256"] and renamed[1]==baseline[1]
+    bad(lambda:dependency_baseline(baseline+[{"path":"PII-Shield-v0.20.014.exe"}],"0.20.014"))
+    bad(lambda:dependency_baseline(baseline,"0.20.015"))
+    trial14=copy.deepcopy(trial);trial14["version"]="0.20.014"
+    raw14=json.dumps(trial14).encode();review14=copy.deepcopy(trial_review);review14["version"]="0.20.014";review14["plan_blob"]=blob(raw14)
+    assert review_ready(trial14,review14,raw14)
+    bad(lambda:publish(None,5,"a"*64,"b"*64,commit,trial14,review14,raw14,123,"owner"))
+    blocked14=copy.deepcopy(trial14);blocked14["mode"]="draft-ready"
+    blocked_raw=json.dumps(blocked14).encode();blocked_review=copy.deepcopy(review14);blocked_review["plan_blob"]=blob(blocked_raw)
+    bad(lambda:review_ready(blocked14,blocked_review,blocked_raw))
+    bad(lambda:publish(None,5,"a"*64,"b"*64,commit,blocked14,blocked_review,blocked_raw,123,"owner"))
     print("TEST_DRAFT_PUBLICATION_BLOCK_SELFTEST_PASS",flush=True)
     broken=copy.deepcopy(review);broken["pins"].pop(next(iter(PINS)));bad(lambda:review_ready(plan,broken,raw))
     checked=[]
