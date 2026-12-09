@@ -1,0 +1,32 @@
+name: Целевая диагностика исторического CSV 0.20.014
+on:
+  push:
+    branches: [test/windows-020014-csv-preflight]
+    paths: ['diagnostics/windows/csv_*.py', '.github/workflows/windows-csv-preflight.yml']
+permissions: {}
+jobs:
+  csv:
+    if: github.repository == 'Herurg123/pii-shield-releases' && github.event.repository.private == false && github.ref == 'refs/heads/test/windows-020014-csv-preflight'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Проверить точный сценарий CSV без выпуска
+        shell: python
+        run: |
+          import os,re,subprocess,sys,tempfile
+          from pathlib import Path
+          repo=os.environ["GITHUB_REPOSITORY"];sha=os.environ["GITHUB_SHA"]
+          assert repo=="Herurg123/pii-shield-releases" and re.fullmatch(r"[0-9a-f]{64}",sha)
+          assert os.environ["GITHUB_REF"]=="refs/heads/test/windows-020014-csv-preflight"
+          with tempfile.TemporaryDirectory(prefix="pii-csv-ci-") as td:
+              dest=Path(td)/"checkout";dest.mkdir()
+              env={k:v for k,v in os.environ.items() if not any(w in k.upper() for w in ("TOKEN","SECRET","PASSWORD","CREDENTIAL","AUTHORIZATION","PII_HANDOFF_DIR"))}
+              env.update({"GIT_CONFIG_NOSYSTEM":"1","GIT_CONFIG_GLOBAL":os.devnull,"GIT_TERMINAL_PROMPT":"0","PYTHONUTF8":"1","PYTHONIOENCODING":"utf-8"})
+              git=["git","-c","credential.helper=","-c","core.autocrlf=false","-c","protocol.file.allow=never"]
+              def run(args): return subprocess.check_output(args,cwd=dest,env=env,text=True,stderr=None).strip()
+              run(git+["init","--object-format=sha256"])
+              run(git+["fetch","--depth","1","https://github.com/"+repo+".git",sha])
+              assert run(git+["rev-parse","FETCH_HEAD"])==sha
+              run(git+["checkout","--detach","FETCH_HEAD"])
+              assert run(git+["rev-parse","HEAD"])==sha
+              subprocess.run([sys.executable,str(dest/"diagnostics"/"windows"/"csv_bootstrap.py")],cwd=dest,env=env,check=True)
