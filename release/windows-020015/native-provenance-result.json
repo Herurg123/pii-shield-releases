@@ -1,0 +1,1627 @@
+{
+  "schema": 1,
+  "run_id": 47746832921,
+  "job_id": 146390443192,
+  "source_commit": "3868560a4642d58b90b0acd6bb9e37568897b5b6d261ddea0c03d87684ba2803",
+  "release_approved": false,
+  "records": [
+    {
+      "event": "PROVENANCE_INPUT",
+      "data": {
+        "bytes": 87,
+        "sha256": "e92299a525f1174ed54d7ad7045b133dbb0384149e05a8269945ecc9a0bf4579",
+        "url": "https://github.com/openssl/openssl/releases/download/openssl-4.1.1/openssl-4.1.1.tar.gz.sha256"
+      }
+    },
+    {
+      "event": "PROVENANCE_INPUT",
+      "data": {
+        "bytes": 55863916,
+        "sha256": "cb6a1080edd2f71fd0cf785d57df479fe67998aa166151f407cb50e50db8fc62",
+        "url": "https://github.com/openssl/openssl/releases/download/openssl-4.1.1/openssl-4.1.1.tar.gz"
+      }
+    },
+    {
+      "event": "OPENSSL_SOURCE_PASS",
+      "data": {
+        "materials": [
+          {
+            "bytes": 1022,
+            "member": "openssl-4.1.1/AUTHORS.md",
+            "sha256": "b9f638dfc06b59c2d3b808186c3b30f713805a5db390f5b77b1703ac58acb83e"
+          },
+          {
+            "bytes": 10175,
+            "member": "openssl-4.1.1/LICENSE.txt",
+            "sha256": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a"
+          }
+        ],
+        "sha256": "cb6a1080edd2f71fd0cf785d57df479fe67998aa166151f407cb50e50db8fc62",
+        "version": "4.1.1"
+      }
+    },
+    {
+      "event": "PROVENANCE_INPUT",
+      "data": {
+        "bytes": 88,
+        "sha256": "1532f0d480492cb3b0ba11e1df47a156c67a574ea8d30cb48a33503bb6afedc3",
+        "url": "https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz.sha256"
+      }
+    },
+    {
+      "event": "PROVENANCE_INPUT",
+      "data": {
+        "bytes": 53337293,
+        "sha256": "809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03",
+        "url": "https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz"
+      }
+    },
+    {
+      "event": "OPENSSL_SOURCE_PASS",
+      "data": {
+        "materials": [
+          {
+            "bytes": 1022,
+            "member": "openssl-3.5.10/AUTHORS.md",
+            "sha256": "b9f638dfc06b59c2d3b808186c3b30f713805a5db390f5b77b1703ac58acb83e"
+          },
+          {
+            "bytes": 10175,
+            "member": "openssl-3.5.10/LICENSE.txt",
+            "sha256": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a"
+          }
+        ],
+        "sha256": "809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03",
+        "version": "3.5.10"
+      }
+    },
+    {
+      "event": "PROVENANCE_INPUT",
+      "data": {
+        "bytes": 44085912,
+        "sha256": "15398ece48353ca3f2486cbddc5d35c761a0cde4f9c33e425a517a31f0b483e9",
+        "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.12.16%2B20261201-x86_64-pc-windows-msvc-pgo-full.tar.zst"
+      }
+    },
+    {
+      "event": "PYTHON_BUILD_METADATA",
+      "data": {
+        "core": {
+          "links": [
+            {
+              "name": "version",
+              "system": true
+            },
+            {
+              "name": "ws2_32",
+              "system": true
+            },
+            {
+              "name": "Ole32",
+              "system": true
+            },
+            {
+              "name": "OleAut32",
+              "system": true
+            },
+            {
+              "name": "User32",
+              "system": true
+            },
+            {
+              "name": "pathcch",
+              "system": true
+            }
+          ],
+          "objs": [
+            "build/core/Hacl_Hash_MD5.obj",
+            "build/core/Hacl_Hash_SHA1.obj",
+            "build/core/Hacl_Hash_SHA2.obj",
+            "build/core/Hacl_Hash_SHA3.obj",
+            "build/core/Python-ast.obj",
+            "build/core/Python-tokenize.obj",
+            "build/core/_abc.obj",
+            "build/core/_bisectmodule.obj",
+            "build/core/_codecs_cn.obj",
+            "build/core/_codecs_hk.obj",
+            "build/core/_codecs_iso2022.obj",
+            "build/core/_codecs_jp.obj",
+            "build/core/_codecs_kr.obj",
+            "build/core/_codecs_tw.obj",
+            "build/core/_codecsmodule.obj",
+            "build/core/_collectionsmodule.obj",
+            "build/core/_contextvarsmodule.obj",
+            "build/core/_csv.obj",
+            "build/core/_datetimemodule.obj",
+            "build/core/_functoolsmodule.obj",
+            "build/core/_heapqmodule.obj",
+            "build/core/_iomodule.obj",
+            "build/core/_json.obj",
+            "build/core/_localemodule.obj",
+            "build/core/_lsprof.obj",
+            "build/core/_opcode.obj",
+            "build/core/_operator.obj",
+            "build/core/_pickle.obj",
+            "build/core/_randommodule.obj",
+            "build/core/_stat.obj",
+            "build/core/_statisticsmodule.obj",
+            "build/core/_struct.obj",
+            "build/core/_threadmodule.obj",
+            "build/core/_tracemalloc.obj",
+            "build/core/_typingmodule.obj",
+            "build/core/_warnings.obj",
+            "build/core/_weakref.obj",
+            "build/core/_winapi.obj",
+            "build/core/_xxinterpchannelsmodule.obj",
+            "build/core/_xxsubinterpretersmodule.obj",
+            "build/core/abstract.obj",
+            "build/core/action_helpers.obj",
+            "build/core/adler32.obj",
+            "build/core/arraymodule.obj",
+            "build/core/asdl.obj",
+            "build/core/assemble.obj",
+            "build/core/ast.obj",
+            "build/core/ast_opt.obj",
+            "build/core/ast_unparse.obj",
+            "build/core/atexitmodule.obj",
+            "build/core/audioop.obj",
+            "build/core/binascii.obj",
+            "build/core/blake2b_impl.obj",
+            "build/core/blake2module.obj",
+            "build/core/blake2s_impl.obj",
+            "build/core/bltinmodule.obj",
+            "build/core/boolobject.obj",
+            "build/core/bootstrap_hash.obj",
+            "build/core/bufferedio.obj",
+            "build/core/bytearrayobject.obj",
+            "build/core/bytes_methods.obj",
+            "build/core/bytesio.obj",
+            "build/core/bytesobject.obj",
+            "build/core/call.obj",
+            "build/core/capsule.obj",
+            "build/core/cellobject.obj",
+            "build/core/ceval.obj",
+            "build/core/ceval_gil.obj",
+            "build/core/classobject.obj",
+            "build/core/cmathmodule.obj",
+            "build/core/codecs.obj",
+            "build/core/codeobject.obj",
+            "build/core/compile.obj",
+            "build/core/complexobject.obj",
+            "build/core/compress.obj",
+            "build/core/config.obj",
+            "build/core/context.obj",
+            "build/core/crc32.obj",
+            "build/core/deepfreeze.obj",
+            "build/core/deflate.obj",
+            "build/core/descrobject.obj",
+            "build/core/dictobject.obj",
+            "build/core/dl_nt.obj",
+            "build/core/dtoa.obj",
+            "build/core/dynamic_annotations.obj",
+            "build/core/dynload_win.obj",
+            "build/core/enumobject.obj",
+            "build/core/errnomodule.obj",
+            "build/core/errors.obj",
+            "build/core/exceptions.obj",
+            "build/core/faulthandler.obj",
+            "build/core/fileio.obj",
+            "build/core/fileobject.obj",
+            "build/core/fileutils.obj",
+            "build/core/floatobject.obj",
+            "build/core/flowgraph.obj",
+            "build/core/formatter_unicode.obj",
+            "build/core/frame.obj",
+            "build/core/frameobject.obj",
+            "build/core/frozen.obj",
+            "build/core/funcobject.obj",
+            "build/core/future.obj",
+            "build/core/gcmodule.obj",
+            "build/core/genericaliasobject.obj",
+            "build/core/genobject.obj",
+            "build/core/getargs.obj",
+            "build/core/getbuildinfo.obj",
+            "build/core/getcompiler.obj",
+            "build/core/getcopyright.obj",
+            "build/core/getopt.obj",
+            "build/core/getpath.obj",
+            "build/core/getplatform.obj",
+            "build/core/getversion.obj",
+            "build/core/hamt.obj",
+            "build/core/hashtable.obj",
+            "build/core/import.obj",
+            "build/core/importdl.obj",
+            "build/core/infback.obj",
+            "build/core/inffast.obj",
+            "build/core/inflate.obj",
+            "build/core/inftrees.obj",
+            "build/core/initconfig.obj",
+            "build/core/instrumentation.obj",
+            "build/core/interpreteridobject.obj",
+            "build/core/intrinsics.obj",
+            "build/core/invalid_parameter_handler.obj",
+            "build/core/iobase.obj",
+            "build/core/iterobject.obj",
+            "build/core/itertoolsmodule.obj",
+            "build/core/legacy_tracing.obj",
+            "build/core/listobject.obj",
+            "build/core/longobject.obj",
+            "build/core/main.obj",
+            "build/core/marshal.obj",
+            "build/core/mathmodule.obj",
+            "build/core/md5module.obj",
+            "build/core/memoryobject.obj",
+            "build/core/methodobject.obj",
+            "build/core/mmapmodule.obj",
+            "build/core/modsupport.obj",
+            "build/core/moduleobject.obj",
+            "build/core/msvcrtmodule.obj",
+            "build/core/multibytecodec.obj",
+            "build/core/myreadline.obj",
+            "build/core/mysnprintf.obj",
+            "build/core/mystrtoul.obj",
+            "build/core/namespaceobject.obj",
+            "build/core/object.obj",
+            "build/core/obmalloc.obj",
+            "build/core/odictobject.obj",
+            "build/core/parser.obj",
+            "build/core/pathconfig.obj",
+            "build/core/peg_api.obj",
+            "build/core/pegen.obj",
+            "build/core/pegen_errors.obj",
+            "build/core/perf_trampoline.obj",
+            "build/core/picklebufobject.obj",
+            "build/core/posixmodule.obj",
+            "build/core/preconfig.obj",
+            "build/core/pyarena.obj",
+            "build/core/pyctype.obj",
+            "build/core/pyfpe.obj",
+            "build/core/pyhash.obj",
+            "build/core/pylifecycle.obj",
+            "build/core/pymath.obj",
+            "build/core/pystate.obj",
+            "build/core/pystrcmp.obj",
+            "build/core/pystrhex.obj",
+            "build/core/pystrtod.obj",
+            "build/core/pythonrun.obj",
+            "build/core/pytime.obj",
+            "build/core/rangeobject.obj",
+            "build/core/rotatingtree.obj",
+            "build/core/setobject.obj",
+            "build/core/sha1module.obj",
+            "build/core/sha2module.obj",
+            "build/core/sha3module.obj",
+            "build/core/signalmodule.obj",
+            "build/core/sliceobject.obj",
+            "build/core/specialize.obj",
+            "build/core/sre.obj",
+            "build/core/string_parser.obj",
+            "build/core/stringio.obj",
+            "build/core/structmember.obj",
+            "build/core/structseq.obj",
+            "build/core/suggestions.obj",
+            "build/core/symtable.obj",
+            "build/core/symtablemodule.obj",
+            "build/core/sysmodule.obj",
+            "build/core/textio.obj",
+            "build/core/thread.obj",
+            "build/core/timemodule.obj",
+            "build/core/token.obj",
+            "build/core/tokenizer.obj",
+            "build/core/traceback.obj",
+            "build/core/tracemalloc.obj",
+            "build/core/trees.obj",
+            "build/core/tupleobject.obj",
+            "build/core/typeobject.obj",
+            "build/core/typevarobject.obj",
+            "build/core/uncompr.obj",
+            "build/core/unicodectype.obj",
+            "build/core/unicodeobject.obj",
+            "build/core/unionobject.obj",
+            "build/core/weakrefobject.obj",
+            "build/core/winconsoleio.obj",
+            "build/core/winreg.obj",
+            "build/core/xxsubtype.obj",
+            "build/core/zlibmodule.obj",
+            "build/core/zutil.obj"
+          ],
+          "shared_lib": "install/python312.dll"
+        },
+        "extensions": {
+          "_asyncio": [
+            {
+              "in_core": false,
+              "init_fn": "PyInit__asyncio",
+              "links": [],
+              "objs": [
+                "build/extensions/_asyncio/_asynciomodule.obj"
+              ],
+              "required": false,
+              "shared_lib": "install/DLLs/_asyncio.pyd",
+              "static_lib": null,
+              "variant": "default"
+            }
+          ],
+          "_bz2": [
+            {
+              "in_core": false,
+              "init_fn": "PyInit__bz2",
+              "license_paths": [
+                "licenses/LICENSE.bzip2.txt"
+              ],
+              "license_public_domain": null,
+              "licenses": [
+                "bzip2-1.0.6"
+              ],
+              "links": [],
+              "objs": [
+                "build/extensions/_bz2/_bz2module.obj",
+                "build/extensions/_bz2/blocksort.obj",
+                "build/extensions/_bz2/bzlib.obj",
+                "build/extensions/_bz2/compress.obj",
+                "build/extensions/_bz2/crctable.obj",
+                "build/extensions/_bz2/decompress.obj",
+                "build/extensions/_bz2/huffman.obj",
+                "build/extensions/_bz2/randtable.obj"
+              ],
+              "required": false,
+              "shared_lib": "install/DLLs/_bz2.pyd",
+              "static_lib": null,
+              "variant": "default"
+            }
+          ],
+          "_ctypes": [
+            {
+              "in_core": false,
+              "init_fn": "PyInit__ctypes",
+              "license_paths": [
+                "licenses/LICENSE.libffi.txt"
+              ],
+              "license_public_domain": null,
+              "licenses": [
+                "MIT"
+              ],
+              "links": [
+                {
+                  "name": "libffi-8",
+                  "path_dynamic": "install/DLLs/libffi-8.dll"
+                }
+              ],
+              "objs": [
+                "build/extensions/_ctypes/_ctypes.obj",
+                "build/extensions/_ctypes/callbacks.obj",
+                "build/extensions/_ctypes/callproc.obj",
+                "build/extensions/_ctypes/cfield.obj",
+                "build/extensions/_ctypes/malloc_closure.obj",
+                "build/extensions/_ctypes/stgdict.obj"
+              ],
+              "required": false,
+              "shared_lib": "install/DLLs/_ctypes.pyd",
+              "static_lib": null,
+              "variant": "default"
+            }
+          ],
+          "_decimal": [
+            {
+              "in_core": false,
+              "init_fn": "PyInit__decimal",
+              "links": [],
+              "objs": [
+                "build/extensions/_decimal/_decimal.obj",
+                "build/extensions/_decimal/basearith.obj",
+                "build/extensions/_decimal/constants.obj",
+                "build/extensions/_decimal/context.obj",
+                "build/extensions/_decimal/convolute.obj",
+                "build/extensions/_decimal/crt.obj",
+                "build/extensions/_decimal/difradix2.obj",
+                "build/extensions/_decimal/fnt.obj",
+                "build/extensions/_decimal/fourstep.obj",
+                "build/extensions/_decimal/io.obj",
+                "build/extensions/_decimal/mpalloc.obj",
+                "build/extensions/_decimal/mpdecimal.obj",
+                "build/extensions/_decimal/numbertheory.obj",
+                "build/extensions/_decimal/sixstep.obj",
+                "build/extensions/_decimal/transpose.obj",
+                "build/extensions/_decimal/vcdiv64.obj"
+              ],
+              "required": false,
+              "shared_lib": "install/DLLs/_decimal.pyd",
+              "static_lib": null,
+              "variant": "default"
+            }
+          ],
+          "_elementtree": [
+            {
+              "in_core": false,
+              "init_fn": "PyInit__elementtree",
+              "links": [],
+              "objs": [
+                "build/extensions/_elementtree/_elementtree.obj",
+                "build/extensions/_elementtree/xcs.obj",
+                "build/extensions/_elementtree/xmlparse.obj",
+                "build/extensions/_elementtree/xmlrole.obj",
+                "build/extensions/_elementtree/xmltok.obj"
+              ],
+              "required": false,
+              "shared_lib": "install/DLLs/_elementtree.pyd",
+              "static_lib": null,
+              "variant": "default"
+            }
+          ],
+          "_hashlib": [
+            {
+              "in_core": false,
+              "init_fn": "PyInit__hashlib",
+              "license_paths": [
+                "licenses/LICENSE.openssl-3.txt"
+              ],
+              "license_public_domain": null,
+              "licenses": [
+                "Apache-2.0"
+              ],
+              "links": [
+                {
+                  "name": "ws2_32",
+                  "system": true
+                },
+                {
+                  "name": "libcrypto-1_1-x64",
+                  "path_dynamic": "install/DLLs/libcrypto-1_1-x64.dll"
+                }
+              ],
+              "objs": [
+                "build/extensions/_hashlib/_hashopenssl.obj"
+              ],
+              "required": false,
+              "shared_lib": "install/DLLs/_hashlib.pyd",
+              "static_lib": null,
+              "variant": "default"
+            }
+          ],
+          "_lzma": [
+            {
+              "in_core": false,
+              "init_fn": "PyInit__lzma",
+              "license_paths": [
+                "licenses/LICENSE.liblzma.txt"
+              ],
+              "license_public_domain": null,
+              "licenses": [
+                "0BSD"
+              ],
+              "links": [],
+              "objs": [
+                "build/extensions/_lzma/_lzmamodule.obj"
+              ],
+              "required": false,
+              "shared_lib": "install/DLLs/_lzma.pyd",
+              "static_lib": null,
+              "variant": "default"
+            }
+          ],
+          "_multiprocessing": [
+            {
+              "in_core": false,
+              "init_fn": "PyInit__multiprocessing",
+              "links": [
+                {
+                  "name": "ws2_32",
+                  "system": true
+                }
+              ],
+              "objs": [
+                "build/extensions/_multiprocessing/multiprocessing.obj",
+                "build/extensions/_multiprocessing/semaphore.obj"
+              ],
+              "required": false,
+              "shared_lib": "install/DLLs/_multiprocessing.pyd",
+              "static_lib": null,
+              "variant": "default"
+            }
+          ],
+          "_overlapped": [
+            {
+              "in_core": false,
+              "init_fn": "PyInit__overlapped",
+              "links": [
+                {
+                  "name": "ws2_32",
+                  "system": true
+                }
+              ],
+              "objs": [
+                "build/extensions/_overlapped/overlapped.obj"
+              ],
+              "required": false,
+              "shared_lib": "install/DLLs/_overlapped.pyd",
+              "static_lib": null,
+              "variant": "default"
+            }
+          ],
+          "_queue": [
+            {
+              "in_core": false,
+              "init_fn": "PyInit__queue",
+              "links": [],
+              "objs": [
+                "build/extensions/_queue/_queuemodule.obj"
+              ],
+              "required": false,
+              "shared_lib": "install/DLLs/_queue.pyd",
+              "static_lib": null,
+              "variant": "default"
+            }
+          ],
+          "_socket": [
+            {
+              "in_core": false,
+              "init_fn": "PyInit__socket",
+              "links": [
+                {
+                  "name": "Rpcrt4",
+                  "system": true
+                },
+                {
+                  "name": "iphlpapi",
+                  "system": true
+                },
+                {
+                  "name": "ws2_32",
+                  "system": true
+                }
+              ],
+              "objs": [
+                "build/extensions/_socket/socketmodule.obj"
+              ],
+              "required": false,
+              "shared_lib": "install/DLLs/_socket.pyd",
+              "static_lib": null,
+              "variant": "default"
+            }
+          ],
+          "_ssl": [
+            {
+              "in_core": false,
+              "init_fn": "PyInit__ssl",
+              "license_paths": [
+                "licenses/LICENSE.openssl-3.txt"
+              ],
+              "license_public_domain": null,
+              "licenses": [
+                "Apache-2.0"
+              ],
+              "links": [
+                {
+                  "name": "crypt32",
+                  "system": true
+                },
+                {
+                  "name": "ws2_32",
+                  "system": true
+                },
+                {
+                  "name": "libcrypto-1_1-x64",
+                  "path_dynamic": "install/DLLs/libcrypto-1_1-x64.dll"
+                },
+                {
+                  "name": "libssl-1_1-x64",
+                  "path_dynamic": "install/DLLs/libssl-1_1-x64.dll"
+                }
+              ],
+              "objs": [
+                "build/extensions/_ssl/_ssl.obj"
+              ],
+              "required": false,
+              "shared_lib": "install/DLLs/_ssl.pyd",
+              "static_lib": null,
+              "variant": "default"
+            }
+          ],
+          "_uuid": [
+            {
+              "in_core": false,
+              "init_fn": "PyInit__uuid",
+              "license_paths": [
+                "licenses/LICENSE.libuuid.txt"
+              ],
+              "license_public_domain": null,
+              "licenses": [
+                "BSD-3-Clause"
+              ],
+              "links": [
+                {
+                  "name": "rpcrt4",
+                  "system": true
+                }
+              ],
+              "objs": [
+                "build/extensions/_uuid/_uuidmodule.obj"
+              ],
+              "required": false,
+              "shared_lib": "install/DLLs/_uuid.pyd",
+              "static_lib": null,
+              "variant": "default"
+            }
+          ],
+          "_wmi": [
+            {
+              "in_core": false,
+              "init_fn": "PyInit__wmi",
+              "links": [
+                {
+                  "name": "propsys",
+                  "system": true
+                },
+                {
+                  "name": "wbemuuid",
+                  "system": true
+                }
+              ],
+              "objs": [
+                "build/extensions/_wmi/_wmimodule.obj"
+              ],
+              "required": false,
+              "shared_lib": "install/DLLs/_wmi.pyd",
+              "static_lib": null,
+              "variant": "default"
+            }
+          ],
+          "pyexpat": [
+            {
+              "in_core": false,
+              "init_fn": "PyInit_pyexpat",
+              "links": [],
+              "objs": [
+                "build/extensions/pyexpat/pyexpat.obj",
+                "build/extensions/pyexpat/xcs.obj",
+                "build/extensions/pyexpat/xmlparse.obj",
+                "build/extensions/pyexpat/xmlrole.obj",
+                "build/extensions/pyexpat/xmltok.obj"
+              ],
+              "required": false,
+              "shared_lib": "install/DLLs/pyexpat.pyd",
+              "static_lib": null,
+              "variant": "default"
+            }
+          ],
+          "select": [
+            {
+              "in_core": false,
+              "init_fn": "PyInit_select",
+              "links": [
+                {
+                  "name": "ws2_32",
+                  "system": true
+                }
+              ],
+              "objs": [
+                "build/extensions/select/selectmodule.obj"
+              ],
+              "required": false,
+              "shared_lib": "install/DLLs/select.pyd",
+              "static_lib": null,
+              "variant": "default"
+            }
+          ],
+          "unicodedata": [
+            {
+              "in_core": false,
+              "init_fn": "PyInit_unicodedata",
+              "links": [],
+              "objs": [
+                "build/extensions/unicodedata/unicodedata.obj"
+              ],
+              "required": false,
+              "shared_lib": "install/DLLs/unicodedata.pyd",
+              "static_lib": null,
+              "variant": "default"
+            }
+          ],
+          "zlib": [
+            {
+              "in_core": true,
+              "init_fn": "PyInit_zlib",
+              "links": [],
+              "objs": [],
+              "required": false,
+              "shared_lib": null,
+              "static_lib": null,
+              "variant": "default"
+            }
+          ]
+        },
+        "keys": [
+          "build_info",
+          "build_options",
+          "crt_features",
+          "libpython_link_mode",
+          "license_path",
+          "licenses",
+          "optimizations",
+          "python_abi_tag",
+          "python_bytecode_magic_number",
+          "python_config_vars",
+          "python_exe",
+          "python_extension_module_loading",
+          "python_implementation_cache_tag",
+          "python_implementation_hex_version",
+          "python_implementation_name",
+          "python_implementation_version",
+          "python_major_minor_version",
+          "python_paths",
+          "python_paths_abstract",
+          "python_platform_tag",
+          "python_stdlib_test_packages",
+          "python_suffixes",
+          "python_symbol_visibility",
+          "python_tag",
+          "python_version",
+          "run_tests",
+          "target_triple",
+          "tcl_library_path",
+          "tcl_library_paths",
+          "version"
+        ],
+        "license_path": "licenses/LICENSE.cpython.txt",
+        "licenses": [
+          "Python-2.0",
+          "CNRI-Python"
+        ],
+        "member": "python/PYTHON.json",
+        "python_version": "3.12.16",
+        "sha256": "7ab9668c76598e01af68a95b3f28d1ceaa0ae733286e03438382b6f8bb99d05a"
+      }
+    },
+    {
+      "event": "PROVENANCE_INPUT",
+      "data": {
+        "bytes": 81906382,
+        "sha256": "b5b31abbf2d5c64e8b756d81b198744ef62b0a3c47f0e33ca87523fdd369a9ea",
+        "url": "https://files.pythonhosted.org/packages/6f/f0/8db372b4730d9a847edd7c1007f23a468e5ee529a322a2e7d26fc788186f/pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl"
+      }
+    },
+    {
+      "event": "QT_BUILD_SOURCE_REFERENCES",
+      "data": {
+        "components": [
+          {
+            "bom-ref": "SPDXRef-Package-qtbase-qt-module-Core-aac38e9857eb",
+            "evidence": null,
+            "externalReferences": [
+              {
+                "type": "bom",
+                "url": "urn:cdx:e1e97b62-3195-5a29-8a15-72c0935ba9a1/1#SPDXRef-Package-qtbase-qt-module-Core-aac38e9857eb"
+              }
+            ],
+            "name": "Core",
+            "properties": null,
+            "purl": null,
+            "version": "6.12.1"
+          },
+          {
+            "bom-ref": "SPDXRef-Package-qtbase-qt-module-Gui-aac38e9857eb",
+            "evidence": null,
+            "externalReferences": [
+              {
+                "type": "bom",
+                "url": "urn:cdx:e1e97b62-3195-5a29-8a15-72c0935ba9a1/1#SPDXRef-Package-qtbase-qt-module-Gui-aac38e9857eb"
+              }
+            ],
+            "name": "Gui",
+            "properties": null,
+            "purl": null,
+            "version": "6.12.1"
+          },
+          {
+            "bom-ref": "SPDXRef-Package-qtbase-qt-module-Network-aac38e9857eb",
+            "evidence": null,
+            "externalReferences": [
+              {
+                "type": "bom",
+                "url": "urn:cdx:e1e97b62-3195-5a29-8a15-72c0935ba9a1/1#SPDXRef-Package-qtbase-qt-module-Network-aac38e9857eb"
+              }
+            ],
+            "name": "Network",
+            "properties": null,
+            "purl": null,
+            "version": "6.12.1"
+          },
+          {
+            "bom-ref": "SPDXRef-Package-qtbase-qt-module-OpenGL-aac38e9857eb",
+            "evidence": null,
+            "externalReferences": [
+              {
+                "type": "bom",
+                "url": "urn:cdx:e1e97b62-3195-5a29-8a15-72c0935ba9a1/1#SPDXRef-Package-qtbase-qt-module-OpenGL-aac38e9857eb"
+              }
+            ],
+            "name": "OpenGL",
+            "properties": null,
+            "purl": null,
+            "version": "6.12.1"
+          },
+          {
+            "bom-ref": "SPDXRef-Package-qtdeclarative-qt-module-Qml-0cdcd0d50ea2",
+            "evidence": null,
+            "externalReferences": [
+              {
+                "type": "bom",
+                "url": "urn:cdx:765eb52a-5fb5-5c59-93c2-997e3cb752c7/1#SPDXRef-Package-qtdeclarative-qt-module-Qml-0cdcd0d50ea2"
+              }
+            ],
+            "name": "Qml",
+            "properties": null,
+            "purl": null,
+            "version": "6.12.1"
+          },
+          {
+            "bom-ref": "SPDXRef-Package-pyside6-essentials-library-QtCore-9c2c8de9d238",
+            "evidence": null,
+            "externalReferences": null,
+            "name": "QtCore",
+            "properties": [
+              {
+                "name": "qt:sbom:entity_type",
+                "value": "LIBRARY"
+              },
+              {
+                "name": "spdx:external-reference:package-manager:purl",
+                "value": "pkg:generic/qt_for_python/qt_for_python-QtCore?library_name=QtCore&vcs_url=https://code.qt.io/pyside/pyside-setup.git#PySide6/QtCore"
+              },
+              {
+                "name": "spdx:external-reference:package-manager:purl",
+                "value": "pkg:git/code.qt.io/pyside/pyside-setup?library_name=QtCore&vcs_url=https://code.qt.io/pyside/pyside-setup.git#PySide6/QtCore"
+              },
+              {
+                "name": "spdx:external-reference:package-manager:purl",
+                "value": "pkg:github/pyside/pyside-setup?library_name=QtCore&vcs_url=https://code.qt.io/pyside/pyside-setup.git#PySide6/QtCore"
+              }
+            ],
+            "purl": "pkg:pypi/pyside6-essentials?library_name=QtCore&vcs_url=https://code.qt.io/pyside/pyside-setup.git#PySide6/QtCore",
+            "version": "6.12.1"
+          },
+          {
+            "bom-ref": "SPDXRef-Package-pyside6-essentials-library-QtGui-9c2c8de9d238",
+            "evidence": null,
+            "externalReferences": null,
+            "name": "QtGui",
+            "properties": [
+              {
+                "name": "qt:sbom:entity_type",
+                "value": "LIBRARY"
+              },
+              {
+                "name": "spdx:external-reference:package-manager:purl",
+                "value": "pkg:generic/qt_for_python/qt_for_python-QtGui?library_name=QtGui&vcs_url=https://code.qt.io/pyside/pyside-setup.git#PySide6/QtGui"
+              },
+              {
+                "name": "spdx:external-reference:package-manager:purl",
+                "value": "pkg:git/code.qt.io/pyside/pyside-setup?library_name=QtGui&vcs_url=https://code.qt.io/pyside/pyside-setup.git#PySide6/QtGui"
+              },
+              {
+                "name": "spdx:external-reference:package-manager:purl",
+                "value": "pkg:github/pyside/pyside-setup?library_name=QtGui&vcs_url=https://code.qt.io/pyside/pyside-setup.git#PySide6/QtGui"
+              }
+            ],
+            "purl": "pkg:pypi/pyside6-essentials?library_name=QtGui&vcs_url=https://code.qt.io/pyside/pyside-setup.git#PySide6/QtGui",
+            "version": "6.12.1"
+          },
+          {
+            "bom-ref": "SPDXRef-Package-pyside6-essentials-library-QtNetwork-9c2c8de9d238",
+            "evidence": null,
+            "externalReferences": null,
+            "name": "QtNetwork",
+            "properties": [
+              {
+                "name": "qt:sbom:entity_type",
+                "value": "LIBRARY"
+              },
+              {
+                "name": "spdx:external-reference:package-manager:purl",
+                "value": "pkg:generic/qt_for_python/qt_for_python-QtNetwork?library_name=QtNetwork&vcs_url=https://code.qt.io/pyside/pyside-setup.git#PySide6/QtNetwork"
+              },
+              {
+                "name": "spdx:external-reference:package-manager:purl",
+                "value": "pkg:git/code.qt.io/pyside/pyside-setup?library_name=QtNetwork&vcs_url=https://code.qt.io/pyside/pyside-setup.git#PySide6/QtNetwork"
+              },
+              {
+                "name": "spdx:external-reference:package-manager:purl",
+                "value": "pkg:github/pyside/pyside-setup?library_name=QtNetwork&vcs_url=https://code.qt.io/pyside/pyside-setup.git#PySide6/QtNetwork"
+              }
+            ],
+            "purl": "pkg:pypi/pyside6-essentials?library_name=QtNetwork&vcs_url=https://code.qt.io/pyside/pyside-setup.git#PySide6/QtNetwork",
+            "version": "6.12.1"
+          },
+          {
+            "bom-ref": "SPDXRef-Package-pyside6-essentials-library-QtOpenGL-9c2c8de9d238",
+            "evidence": null,
+            "externalReferences": null,
+            "name": "QtOpenGL",
+            "properties": [
+              {
+                "name": "qt:sbom:entity_type",
+                "value": "LIBRARY"
+              },
+              {
+                "name": "spdx:external-reference:package-manager:purl",
+                "value": "pkg:generic/qt_for_python/qt_for_python-QtOpenGL?library_name=QtOpenGL&vcs_url=https://code.qt.io/pyside/pyside-setup.git#PySide6/QtOpenGL"
+              },
+              {
+                "name": "spdx:external-reference:package-manager:purl",
+                "value": "pkg:git/code.qt.io/pyside/pyside-setup?library_name=QtOpenGL&vcs_url=https://code.qt.io/pyside/pyside-setup.git#PySide6/QtOpenGL"
+              },
+              {
+                "name": "spdx:external-reference:package-manager:purl",
+                "value": "pkg:github/pyside/pyside-setup?library_name=QtOpenGL&vcs_url=https://code.qt.io/pyside/pyside-setup.git#PySide6/QtOpenGL"
+              }
+            ],
+            "purl": "pkg:pypi/pyside6-essentials?library_name=QtOpenGL&vcs_url=https://code.qt.io/pyside/pyside-setup.git#PySide6/QtOpenGL",
+            "version": "6.12.1"
+          },
+          {
+            "bom-ref": "SPDXRef-Package-pyside6-essentials-library-QtSvg-9c2c8de9d238",
+            "evidence": null,
+            "externalReferences": null,
+            "name": "QtSvg",
+            "properties": [
+              {
+                "name": "qt:sbom:entity_type",
+                "value": "LIBRARY"
+              },
+              {
+                "name": "spdx:external-reference:package-manager:purl",
+                "value": "pkg:generic/qt_for_python/qt_for_python-QtSvg?library_name=QtSvg&vcs_url=https://code.qt.io/pyside/pyside-setup.git#PySide6/QtSvg"
+              },
+              {
+                "name": "spdx:external-reference:package-manager:purl",
+                "value": "pkg:git/code.qt.io/pyside/pyside-setup?library_name=QtSvg&vcs_url=https://code.qt.io/pyside/pyside-setup.git#PySide6/QtSvg"
+              },
+              {
+                "name": "spdx:external-reference:package-manager:purl",
+                "value": "pkg:github/pyside/pyside-setup?library_name=QtSvg&vcs_url=https://code.qt.io/pyside/pyside-setup.git#PySide6/QtSvg"
+              }
+            ],
+            "purl": "pkg:pypi/pyside6-essentials?library_name=QtSvg&vcs_url=https://code.qt.io/pyside/pyside-setup.git#PySide6/QtSvg",
+            "version": "6.12.1"
+          },
+          {
+            "bom-ref": "SPDXRef-Package-pyside6-essentials-library-QtWidgets-9c2c8de9d238",
+            "evidence": null,
+            "externalReferences": null,
+            "name": "QtWidgets",
+            "properties": [
+              {
+                "name": "qt:sbom:entity_type",
+                "value": "LIBRARY"
+              },
+              {
+                "name": "spdx:external-reference:package-manager:purl",
+                "value": "pkg:generic/qt_for_python/qt_for_python-QtWidgets?library_name=QtWidgets&vcs_url=https://code.qt.io/pyside/pyside-setup.git#PySide6/QtWidgets"
+              },
+              {
+                "name": "spdx:external-reference:package-manager:purl",
+                "value": "pkg:git/code.qt.io/pyside/pyside-setup?library_name=QtWidgets&vcs_url=https://code.qt.io/pyside/pyside-setup.git#PySide6/QtWidgets"
+              },
+              {
+                "name": "spdx:external-reference:package-manager:purl",
+                "value": "pkg:github/pyside/pyside-setup?library_name=QtWidgets&vcs_url=https://code.qt.io/pyside/pyside-setup.git#PySide6/QtWidgets"
+              }
+            ],
+            "purl": "pkg:pypi/pyside6-essentials?library_name=QtWidgets&vcs_url=https://code.qt.io/pyside/pyside-setup.git#PySide6/QtWidgets",
+            "version": "6.12.1"
+          },
+          {
+            "bom-ref": "SPDXRef-Package-qtdeclarative-qt-module-Quick-0cdcd0d50ea2",
+            "evidence": null,
+            "externalReferences": [
+              {
+                "type": "bom",
+                "url": "urn:cdx:765eb52a-5fb5-5c59-93c2-997e3cb752c7/1#SPDXRef-Package-qtdeclarative-qt-module-Quick-0cdcd0d50ea2"
+              }
+            ],
+            "name": "Quick",
+            "properties": null,
+            "purl": null,
+            "version": "6.12.1"
+          },
+          {
+            "bom-ref": "SPDXRef-Package-qtsvg-qt-module-Svg-b6146037cc17",
+            "evidence": null,
+            "externalReferences": [
+              {
+                "type": "bom",
+                "url": "urn:cdx:fe72f3df-fb45-53fb-b227-9b8fcdbc92f1/1#SPDXRef-Package-qtsvg-qt-module-Svg-b6146037cc17"
+              }
+            ],
+            "name": "Svg",
+            "properties": null,
+            "purl": null,
+            "version": "6.12.1"
+          },
+          {
+            "bom-ref": "SPDXRef-Package-qtbase-qt-module-Widgets-aac38e9857eb",
+            "evidence": null,
+            "externalReferences": [
+              {
+                "type": "bom",
+                "url": "urn:cdx:e1e97b62-3195-5a29-8a15-72c0935ba9a1/1#SPDXRef-Package-qtbase-qt-module-Widgets-aac38e9857eb"
+              }
+            ],
+            "name": "Widgets",
+            "properties": null,
+            "purl": null,
+            "version": "6.12.1"
+          }
+        ],
+        "metadata_component": {
+          "bom-ref": "SPDXRef-Package-pyside6-essentials-9c2c8de9d238",
+          "description": "Built by CMake 4.3.2 with Release configuration for Windows (AMD64)\n",
+          "externalReferences": [
+            {
+              "type": "distribution",
+              "url": "git://code.qt.io/pyside/pyside-setup.git"
+            }
+          ],
+          "manufacturer": {
+            "name": "QtGroup",
+            "url": [
+              "https://qt.io"
+            ]
+          },
+          "name": "pyside6-essentials",
+          "supplier": {
+            "name": "QtGroup",
+            "url": [
+              "https://qt.io"
+            ]
+          },
+          "type": "framework",
+          "version": "6.12.1"
+        }
+      }
+    },
+    {
+      "event": "PROVENANCE_INPUT",
+      "data": {
+        "bytes": 68898646,
+        "sha256": "44075a84e329db55b9bef5f342a70fd26d69e48ad1d33cb89d9664581c641156",
+        "url": "https://mupdf.com/downloads/archive/mupdf-1.28.2-source.tar.gz"
+      }
+    },
+    {
+      "event": "MUPDF_WINDOWS_PROJECTS",
+      "data": [
+        {
+          "definitions": [
+            "WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)"
+          ],
+          "name": "mupdf-1.28.2-source/platform/win32/bin2coff.vcxproj",
+          "references": [],
+          "thirdparty": []
+        },
+        {
+          "definitions": [],
+          "name": "mupdf-1.28.2-source/platform/win32/javaviewer.vcxproj",
+          "references": [
+            "javaviewerlib.vcxproj",
+            "libmupdf.vcxproj",
+            "libresources.vcxproj"
+          ],
+          "thirdparty": []
+        },
+        {
+          "definitions": [
+            "WIN32;NDEBUG;%(PreprocessorDefinitions)",
+            "WIN32;_DEBUG;%(PreprocessorDefinitions)",
+            "WIN64;NDEBUG;%(PreprocessorDefinitions)",
+            "WIN64;_DEBUG;%(PreprocessorDefinitions)"
+          ],
+          "name": "mupdf-1.28.2-source/platform/win32/javaviewerlib.vcxproj",
+          "references": [
+            "libmupdf.vcxproj"
+          ],
+          "thirdparty": []
+        },
+        {
+          "definitions": [
+            "NDEBUG;%(PreprocessorDefinitions)",
+            "WIN32;NDEBUG;_WINDOWS;_USRDLL;BUILDING_LIBCURL;CURL_STATICLIB;CURL_DISABLE_LDAP;USE_SCHANNEL;USE_WINDOWS_SSPI;%(PreprocessorDefinitions)",
+            "WIN32;_DEBUG;_WINDOWS;_USRDLL;BUILDING_LIBCURL;CURL_STATICLIB;CURL_DISABLE_LDAP;USE_SCHANNEL;USE_WINDOWS_SSPI;%(PreprocessorDefinitions)",
+            "WIN32;_DEBUG;_WINDOWS;_USRDLL;BUILDING_LIBCURL;CURL_STATICLIB;CURL_DISABLE_LDAP;USE_SCHANNEL;USE_WINDOWS_SSPI;USE_SCHANNEL;USE_WINDOWS_SSPI;%(PreprocessorDefinitions)",
+            "_DEBUG;%(PreprocessorDefinitions)"
+          ],
+          "name": "mupdf-1.28.2-source/platform/win32/libcurl.vcxproj",
+          "references": [],
+          "thirdparty": [
+            "curl"
+          ]
+        },
+        {
+          "definitions": [
+            "_CRT_SECURE_NO_WARNINGS;MEMENTO;WIN32;_DEBUG;_LIB",
+            "_CRT_SECURE_NO_WARNINGS;MEMENTO;_DEBUG;_LIB",
+            "_CRT_SECURE_NO_WARNINGS;NDEBUG;_LIB;%(PreprocessorDefinitions)",
+            "_CRT_SECURE_NO_WARNINGS;WIN32;NDEBUG;_LIB",
+            "_CRT_SECURE_NO_WARNINGS;WIN32;_DEBUG;_LIB",
+            "_CRT_SECURE_NO_WARNINGS;_DEBUG;_LIB"
+          ],
+          "name": "mupdf-1.28.2-source/platform/win32/libextract.vcxproj",
+          "references": [],
+          "thirdparty": [
+            "extract"
+          ]
+        },
+        {
+          "definitions": [
+            "FREEGLUT_LIB_PRAGMAS=0;FREEGLUT_STATIC;HAVE_U__INT64;NEED_XPARSEGEOMETRY_IMPL;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)"
+          ],
+          "name": "mupdf-1.28.2-source/platform/win32/libfreeglut.vcxproj",
+          "references": [],
+          "thirdparty": [
+            "freeglut"
+          ]
+        },
+        {
+          "definitions": [
+            "WIN32;NDEBUG;_CRT_SECURE_NO_WARNINGS;HB_NO_MT;hb_malloc_impl=fz_hb_malloc;hb_calloc_impl=fz_hb_calloc;hb_realloc_impl=fz_hb_realloc;hb_free_impl=fz_hb_free;HAVE_FREETYPE;%(PreprocessorDefinitions)",
+            "WIN32;_DEBUG;_CRT_SECURE_NO_WARNINGS;HB_NO_MT;hb_malloc_impl=fz_hb_malloc;hb_calloc_impl=fz_hb_calloc;hb_realloc_impl=fz_hb_realloc;hb_free_impl=fz_hb_free;HAVE_FREETYPE;%(PreprocessorDefinitions)",
+            "WIN32;_DEBUG;_CRT_SECURE_NO_WARNINGS;MEMENTO=1;HB_NO_MT;hb_malloc_impl=fz_hb_malloc;hb_calloc_impl=fz_hb_calloc;hb_realloc_impl=fz_hb_realloc;hb_free_impl=fz_hb_free;HAVE_FREETYPE;%(PreprocessorDefinitions)",
+            "WIN64;NDEBUG;_CRT_SECURE_NO_WARNINGS;HB_NO_MT;hb_malloc_impl=fz_hb_malloc;hb_calloc_impl=fz_hb_calloc;hb_realloc_impl=fz_hb_realloc;hb_free_impl=fz_hb_free;HAVE_FREETYPE;%(PreprocessorDefinitions)",
+            "WIN64;_DEBUG;_CRT_SECURE_NO_WARNINGS;HB_NO_MT;hb_malloc_impl=fz_hb_malloc;hb_calloc_impl=fz_hb_calloc;hb_realloc_impl=fz_hb_realloc;hb_free_impl=fz_hb_free;HAVE_FREETYPE;%(PreprocessorDefinitions)",
+            "WIN64;_DEBUG;_CRT_SECURE_NO_WARNINGS;MEMENTO=1;HB_NO_MT;hb_malloc_impl=fz_hb_malloc;hb_calloc_impl=fz_hb_calloc;hb_realloc_impl=fz_hb_realloc;hb_free_impl=fz_hb_free;HAVE_FREETYPE;%(PreprocessorDefinitions)"
+          ],
+          "name": "mupdf-1.28.2-source/platform/win32/libharfbuzz.vcxproj",
+          "references": [],
+          "thirdparty": [
+            "harfbuzz"
+          ]
+        },
+        {
+          "definitions": [
+            "HAVE_LEPTONICA;LEPTONICA_INTERCEPT_ALLOC=1;HAVE_LIBPNG=0;HAVE_LIBTIFF=0;HAVE_LIBJPEG=0;HAVE_LIBZ=0;HAVE_LIBGIF=0;HAVE_LIBUNGIF=0;HAVE_LIBWEBP=0;HAVE_LIBWEBP_ANIM=0;HAVE_LIBJP2K=0;_CRT_SECURE_NO_WARNINGS;MEMENTO;WIN32;_DEBUG;_LIB",
+            "HAVE_LEPTONICA;LEPTONICA_INTERCEPT_ALLOC=1;HAVE_LIBPNG=0;HAVE_LIBTIFF=0;HAVE_LIBJPEG=0;HAVE_LIBZ=0;HAVE_LIBGIF=0;HAVE_LIBUNGIF=0;HAVE_LIBWEBP=0;HAVE_LIBWEBP_ANIM=0;HAVE_LIBJP2K=0;_CRT_SECURE_NO_WARNINGS;MEMENTO;_DEBUG;_LIB",
+            "HAVE_LEPTONICA;LEPTONICA_INTERCEPT_ALLOC=1;HAVE_LIBPNG=0;HAVE_LIBTIFF=0;HAVE_LIBJPEG=0;HAVE_LIBZ=0;HAVE_LIBGIF=0;HAVE_LIBUNGIF=0;HAVE_LIBWEBP=0;HAVE_LIBWEBP_ANIM=0;HAVE_LIBJP2K=0;_CRT_SECURE_NO_WARNINGS;NDEBUG;_LIB;%(PreprocessorDefinitions)",
+            "HAVE_LEPTONICA;LEPTONICA_INTERCEPT_ALLOC=1;HAVE_LIBPNG=0;HAVE_LIBTIFF=0;HAVE_LIBJPEG=0;HAVE_LIBZ=0;HAVE_LIBGIF=0;HAVE_LIBUNGIF=0;HAVE_LIBWEBP=0;HAVE_LIBWEBP_ANIM=0;HAVE_LIBJP2K=0;_CRT_SECURE_NO_WARNINGS;WIN32;NDEBUG;_LIB",
+            "HAVE_LEPTONICA;LEPTONICA_INTERCEPT_ALLOC=1;HAVE_LIBPNG=0;HAVE_LIBTIFF=0;HAVE_LIBJPEG=0;HAVE_LIBZ=0;HAVE_LIBGIF=0;HAVE_LIBUNGIF=0;HAVE_LIBWEBP=0;HAVE_LIBWEBP_ANIM=0;HAVE_LIBJP2K=0;_CRT_SECURE_NO_WARNINGS;WIN32;_DEBUG;_LIB",
+            "HAVE_LEPTONICA;LEPTONICA_INTERCEPT_ALLOC=1;HAVE_LIBPNG=0;HAVE_LIBTIFF=0;HAVE_LIBJPEG=0;HAVE_LIBZ=0;HAVE_LIBGIF=0;HAVE_LIBUNGIF=0;HAVE_LIBWEBP=0;HAVE_LIBWEBP_ANIM=0;HAVE_LIBJP2K=0;_CRT_SECURE_NO_WARNINGS;_DEBUG;_LIB"
+          ],
+          "name": "mupdf-1.28.2-source/platform/win32/libleptonica.vcxproj",
+          "references": [],
+          "thirdparty": [
+            "leptonica"
+          ]
+        },
+        {
+          "definitions": [
+            "WIN32;NDEBUG;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)",
+            "WIN32;_DEBUG;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)",
+            "WIN64;NDEBUG;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)",
+            "WIN64;_DEBUG;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)"
+          ],
+          "name": "mupdf-1.28.2-source/platform/win32/libluratech.vcxproj",
+          "references": [],
+          "thirdparty": [
+            "luratech"
+          ]
+        },
+        {
+          "definitions": [
+            "ZXING_EXPERIMENTAL_API;HAVE_ZXINGCPP=1;FZ_ENABLE_BARCODE=1;MEMENTO;_CRT_SECURE_NO_WARNINGS;WIN32;_DEBUG;_LIB",
+            "ZXING_EXPERIMENTAL_API;HAVE_ZXINGCPP=1;FZ_ENABLE_BARCODE=1;_CRT_SECURE_NO_WARNINGS;MEMENTO;WIN32;_DEBUG;_LIB",
+            "ZXING_EXPERIMENTAL_API;HAVE_ZXINGCPP=1;FZ_ENABLE_BARCODE=1;_CRT_SECURE_NO_WARNINGS;WIN32;NDEBUG;_LIB",
+            "ZXING_EXPERIMENTAL_API;HAVE_ZXINGCPP=1;FZ_ENABLE_BARCODE=1;_CRT_SECURE_NO_WARNINGS;WIN32;_DEBUG;_LIB"
+          ],
+          "name": "mupdf-1.28.2-source/platform/win32/libmubarcode.vcxproj",
+          "references": [
+            "libzxing.vcxproj"
+          ],
+          "thirdparty": []
+        },
+        {
+          "definitions": [
+            "CMARK_GFM_STATIC_DEFINE;HAVE_LEPTONICA;HAVE_TESSERACT;WIN32;NDEBUG;OPJ_STATIC;HAVE_LCMS2MT=1;%(PreprocessorDefinitions)",
+            "CMARK_GFM_STATIC_DEFINE;HAVE_LEPTONICA;HAVE_TESSERACT;WIN32;_DEBUG;OPJ_STATIC;HAVE_LCMS2MT=1;%(PreprocessorDefinitions)",
+            "CMARK_GFM_STATIC_DEFINE;HAVE_LEPTONICA;HAVE_TESSERACT;WIN64;NDEBUG;OPJ_STATIC;HAVE_LCMS2MT=1;%(PreprocessorDefinitions)",
+            "CMARK_GFM_STATIC_DEFINE;HAVE_LEPTONICA;HAVE_TESSERACT;WIN64;_DEBUG;OPJ_STATIC;HAVE_LCMS2MT=1;%(PreprocessorDefinitions)",
+            "CMARK_GFM_STATIC_DEFINE;HAVE_LIBARCHIVE;LIBARCHIVE_STATIC;HAVE_TESSERACT;HAVE_LEPTONICA;WIN32;NDEBUG;HAVE_LIBCRYPTO;OPJ_STATIC;HAVE_LCMS2MT=1;%(PreprocessorDefinitions)",
+            "CMARK_GFM_STATIC_DEFINE;HAVE_LIBARCHIVE;LIBARCHIVE_STATIC;HAVE_TESSERACT;HAVE_LEPTONICA;WIN32;_DEBUG;HAVE_LIBCRYPTO;MEMENTO=1;MEMENTO_MUPDF_HACKS=1;OPJ_STATIC;HAVE_LCMS2MT=1;%(PreprocessorDefinitions)",
+            "CMARK_GFM_STATIC_DEFINE;HAVE_LIBARCHIVE;LIBARCHIVE_STATIC;HAVE_TESSERACT;HAVE_LEPTONICA;WIN32;_DEBUG;HAVE_LIBCRYPTO;OPJ_STATIC;HAVE_LCMS2MT=1;%(PreprocessorDefinitions)",
+            "CMARK_GFM_STATIC_DEFINE;HAVE_LIBARCHIVE;LIBARCHIVE_STATIC;HAVE_TESSERACT;HAVE_LEPTONICA;WIN64;NDEBUG;HAVE_LIBCRYPTO;OPJ_STATIC;HAVE_LCMS2MT=1;%(PreprocessorDefinitions)",
+            "CMARK_GFM_STATIC_DEFINE;HAVE_LIBARCHIVE;LIBARCHIVE_STATIC;HAVE_TESSERACT;HAVE_LEPTONICA;WIN64;_DEBUG;HAVE_LIBCRYPTO;MEMENTO=1;MEMENTO_MUPDF_HACKS=1;OPJ_STATIC;HAVE_LCMS2MT=1;%(PreprocessorDefinitions)",
+            "CMARK_GFM_STATIC_DEFINE;HAVE_LIBARCHIVE;LIBARCHIVE_STATIC;HAVE_TESSERACT;HAVE_LEPTONICA;WIN64;_DEBUG;HAVE_LIBCRYPTO;OPJ_STATIC;HAVE_LCMS2MT=1;%(PreprocessorDefinitions)",
+            "CMARK_GFM_STATIC_DEFINE;HAVE_TESSERACT;HAVE_LEPTONICA;WIN32;_DEBUG;MEMENTO=1;MEMENTO_MUPDF_HACKS=1;OPJ_STATIC;HAVE_LCMS2MT=1;%(PreprocessorDefinitions)",
+            "CMARK_GFM_STATIC_DEFINE;HAVE_TESSERACT;HAVE_LEPTONICA;WIN64;_DEBUG;MEMENTO=1;MEMENTO_MUPDF_HACKS=1;OPJ_STATIC;HAVE_LCMS2MT=1;%(PreprocessorDefinitions)",
+            "CMARK_GFM_STATIC_DEFINE;TOFU_CJK_EXT=1;HAVE_LEPTONICA;HAVE_TESSERACT;WIN32;NDEBUG;OPJ_STATIC;HAVE_LCMS2MT=1;%(PreprocessorDefinitions)",
+            "CMARK_GFM_STATIC_DEFINE;TOFU_CJK_EXT=1;HAVE_LEPTONICA;HAVE_TESSERACT;WIN32;_DEBUG;OPJ_STATIC;HAVE_LCMS2MT=1;%(PreprocessorDefinitions)",
+            "CMARK_GFM_STATIC_DEFINE;TOFU_CJK_EXT=1;HAVE_LEPTONICA;HAVE_TESSERACT;WIN64;NDEBUG;OPJ_STATIC;HAVE_LCMS2MT=1;%(PreprocessorDefinitions)",
+            "CMARK_GFM_STATIC_DEFINE;TOFU_CJK_EXT=1;HAVE_LEPTONICA;HAVE_TESSERACT;WIN64;_DEBUG;OPJ_STATIC;HAVE_LCMS2MT=1;%(PreprocessorDefinitions)",
+            "CMARK_GFM_STATIC_DEFINE;TOFU_CJK_EXT=1;HAVE_TESSERACT;HAVE_LEPTONICA;WIN32;_DEBUG;MEMENTO=1;MEMENTO_MUPDF_HACKS=1;OPJ_STATIC;HAVE_LCMS2MT=1;%(PreprocessorDefinitions)",
+            "CMARK_GFM_STATIC_DEFINE;TOFU_CJK_EXT=1;HAVE_TESSERACT;HAVE_LEPTONICA;WIN64;_DEBUG;MEMENTO=1;MEMENTO_MUPDF_HACKS=1;OPJ_STATIC;HAVE_LCMS2MT=1;%(PreprocessorDefinitions)"
+          ],
+          "name": "mupdf-1.28.2-source/platform/win32/libmupdf.vcxproj",
+          "references": [
+            "",
+            "libextract.vcxproj",
+            "libharfbuzz.vcxproj",
+            "libmubarcode.vcxproj",
+            "libpkcs7.vcxproj",
+            "libresources.vcxproj",
+            "libtesseract.vcxproj",
+            "libthirdparty.vcxproj"
+          ],
+          "thirdparty": []
+        },
+        {
+          "definitions": [
+            "WIN32;NDEBUG;%(PreprocessorDefinitions)",
+            "WIN32;_DEBUG;MEMENTO=1;%(PreprocessorDefinitions)",
+            "WIN32;_DEBUG;MEMENTO=1;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)",
+            "WIN64;NDEBUG;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)",
+            "WIN64;_DEBUG;MEMENTO=1;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)",
+            "WIN64;_DEBUG;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)"
+          ],
+          "name": "mupdf-1.28.2-source/platform/win32/libmuthreads.vcxproj",
+          "references": [],
+          "thirdparty": []
+        },
+        {
+          "definitions": [
+            "HAVE_LEPTONICA;HAVE_TESSERACT;WIN32;NDEBUG;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)",
+            "HAVE_LEPTONICA;HAVE_TESSERACT;WIN32;_DEBUG;MEMENTO=1;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)",
+            "HAVE_LEPTONICA;HAVE_TESSERACT;WIN32;_DEBUG;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)",
+            "HAVE_LEPTONICA;HAVE_TESSERACT;WIN64;NDEBUG;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)",
+            "HAVE_LEPTONICA;HAVE_TESSERACT;WIN64;_DEBUG;MEMENTO=1;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)",
+            "HAVE_LEPTONICA;HAVE_TESSERACT;WIN64;_DEBUG;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)",
+            "HAVE_SMARTOFFICE;HAVE_LEPTONICA;HAVE_TESSERACT;WIN32;NDEBUG;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)",
+            "HAVE_SMARTOFFICE;HAVE_LEPTONICA;HAVE_TESSERACT;WIN32;_DEBUG;MEMENTO=1;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)",
+            "HAVE_SMARTOFFICE;HAVE_LEPTONICA;HAVE_TESSERACT;WIN32;_DEBUG;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)",
+            "HAVE_SMARTOFFICE;HAVE_LEPTONICA;HAVE_TESSERACT;WIN64;NDEBUG;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)",
+            "HAVE_SMARTOFFICE;HAVE_LEPTONICA;HAVE_TESSERACT;WIN64;_DEBUG;MEMENTO=1;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)",
+            "HAVE_SMARTOFFICE;HAVE_LEPTONICA;HAVE_TESSERACT;WIN64;_DEBUG;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)"
+          ],
+          "name": "mupdf-1.28.2-source/platform/win32/libmutool.vcxproj",
+          "references": [
+            "libmupdf.vcxproj",
+            "libmuthreads.vcxproj",
+            "sodochandler.vcxproj"
+          ],
+          "thirdparty": []
+        },
+        {
+          "definitions": [
+            "WIN32;NDEBUG;%(PreprocessorDefinitions)",
+            "WIN32;NDEBUG;HAVE_LIBCRYPTO;%(PreprocessorDefinitions)",
+            "WIN32;_DEBUG;%(PreprocessorDefinitions)",
+            "WIN32;_DEBUG;HAVE_LIBCRYPTO;%(PreprocessorDefinitions)",
+            "WIN32;_DEBUG;HAVE_LIBCRYPTO;MEMENTO=1;%(PreprocessorDefinitions)",
+            "WIN32;_DEBUG;MEMENTO=1;%(PreprocessorDefinitions)",
+            "WIN64;NDEBUG;%(PreprocessorDefinitions)",
+            "WIN64;NDEBUG;HAVE_LIBCRYPTO;%(PreprocessorDefinitions)",
+            "WIN64;_DEBUG;%(PreprocessorDefinitions)",
+            "WIN64;_DEBUG;HAVE_LIBCRYPTO;%(PreprocessorDefinitions)",
+            "WIN64;_DEBUG;HAVE_LIBCRYPTO;MEMENTO=1;%(PreprocessorDefinitions)",
+            "WIN64;_DEBUG;MEMENTO=1;%(PreprocessorDefinitions)"
+          ],
+          "name": "mupdf-1.28.2-source/platform/win32/libpkcs7.vcxproj",
+          "references": [],
+          "thirdparty": []
+        },
+        {
+          "definitions": [],
+          "name": "mupdf-1.28.2-source/platform/win32/libresources.vcxproj",
+          "references": [
+            "bin2coff.vcxproj"
+          ],
+          "thirdparty": []
+        },
+        {
+          "definitions": [
+            "HAVE_LEPTONICA;HAVE_TESSERACT;TESSERACT_IMAGEDATA_AS_PIX;TESSERACT_DISABLE_DEBUG_FONTS;GRAPHICS_DISABLED;DISABLED_LEGACY_ENGINE;WIN32;DEBUG;HAVE_AVX;HAVE_AVX2;HAVE_SSE4_1;HAVE_FMA;__AVX__;__AVX2__;__FMA__;__SSE4_1__",
+            "HAVE_LEPTONICA;HAVE_TESSERACT;TESSERACT_IMAGEDATA_AS_PIX;TESSERACT_DISABLE_DEBUG_FONTS;GRAPHICS_DISABLED;DISABLED_LEGACY_ENGINE;WIN32;HAVE_;_CRT_SECURE_NO_WARNINGS;_DEBUG;_LIB",
+            "HAVE_LEPTONICA;HAVE_TESSERACT;TESSERACT_IMAGEDATA_AS_PIX;TESSERACT_DISABLE_DEBUG_FONTS;GRAPHICS_DISABLED;DISABLED_LEGACY_ENGINE;WIN32;HAVE_AVX;HAVE_AVX2;HAVE_SSE4_1;HAVE_FMA;__AVX__;__AVX2__;__FMA__;__SSE4_1__;_CRT_SECURE_NO_WARNINGS;MEMENTO;_DEBUG;_LIB",
+            "HAVE_LEPTONICA;HAVE_TESSERACT;TESSERACT_IMAGEDATA_AS_PIX;TESSERACT_DISABLE_DEBUG_FONTS;GRAPHICS_DISABLED;DISABLED_LEGACY_ENGINE;WIN32;HAVE_AVX;HAVE_AVX2;HAVE_SSE4_1;HAVE_FMA;__AVX__;__AVX2__;__FMA__;__SSE4_1__;_CRT_SECURE_NO_WARNINGS;NDEBUG;_LIB",
+            "HAVE_LEPTONICA;HAVE_TESSERACT;TESSERACT_IMAGEDATA_AS_PIX;TESSERACT_DISABLE_DEBUG_FONTS;GRAPHICS_DISABLED;DISABLED_LEGACY_ENGINE;WIN32;HAVE_AVX;HAVE_AVX2;HAVE_SSE4_1;HAVE_FMA;__AVX__;__AVX2__;__FMA__;__SSE4_1__;_CRT_SECURE_NO_WARNINGS;_DEBUG;_LIB",
+            "HAVE_LEPTONICA;HAVE_TESSERACT;TESSERACT_IMAGEDATA_AS_PIX;TESSERACT_DISABLE_DEBUG_FONTS;GRAPHICS_DISABLED;DISABLED_LEGACY_ENGINE;WIN32;_CRT_SECURE_NO_WARNINGS;MEMENTO;_DEBUG;_LIB",
+            "HAVE_LEPTONICA;HAVE_TESSERACT;TESSERACT_IMAGEDATA_AS_PIX;TESSERACT_DISABLE_DEBUG_FONTS;GRAPHICS_DISABLED;DISABLED_LEGACY_ENGINE;WIN32;_CRT_SECURE_NO_WARNINGS;NDEBUG;_LIB",
+            "HAVE_LEPTONICA;HAVE_TESSERACT;TESSERACT_IMAGEDATA_AS_PIX;TESSERACT_DISABLE_DEBUG_FONTS;GRAPHICS_DISABLED;DISABLED_LEGACY_ENGINE;_CRT_SECURE_NO_WARNINGS;MEMENTO;WIN32;_DEBUG;_LIB",
+            "HAVE_LEPTONICA;HAVE_TESSERACT;TESSERACT_IMAGEDATA_AS_PIX;TESSERACT_DISABLE_DEBUG_FONTS;GRAPHICS_DISABLED;DISABLED_LEGACY_ENGINE;_CRT_SECURE_NO_WARNINGS;WIN32;NDEBUG;_LIB"
+          ],
+          "name": "mupdf-1.28.2-source/platform/win32/libtesseract.vcxproj",
+          "references": [
+            "libleptonica.vcxproj"
+          ],
+          "thirdparty": [
+            "tesseract"
+          ]
+        },
+        {
+          "definitions": [
+            "CMARK_GFM_STATIC_DEFINE;WIN32;NDEBUG;_CRT_SECURE_NO_WARNINGS;FT2_BUILD_LIBRARY;OPJ_STATIC;USE_JPIP=1;FT_CONFIG_MODULES_H=\"slimftmodules.h\";FT_CONFIG_OPTIONS_H=\"slimftoptions.h\";verbose=-1;JBIG_EXTERNAL_MEMENTO_H=\"memento.h\";%(PreprocessorDefinitions)",
+            "CMARK_GFM_STATIC_DEFINE;WIN32;_DEBUG;_CRT_SECURE_NO_WARNINGS;FT2_BUILD_LIBRARY;OPJ_STATIC;USE_JPIP=1;FT_CONFIG_MODULES_H=\"slimftmodules.h\";FT_CONFIG_OPTIONS_H=\"slimftoptions.h\";MEMENTO=1;verbose=-1;JBIG_EXTERNAL_MEMENTO_H=\"memento.h\";%(PreprocessorDefinitions)",
+            "CMARK_GFM_STATIC_DEFINE;WIN32;_DEBUG;_CRT_SECURE_NO_WARNINGS;FT2_BUILD_LIBRARY;OPJ_STATIC;USE_JPIP=1;FT_CONFIG_MODULES_H=\"slimftmodules.h\";FT_CONFIG_OPTIONS_H=\"slimftoptions.h\";verbose=-1;JBIG_EXTERNAL_MEMENTO_H=\"memento.h\";%(PreprocessorDefinitions)",
+            "CMARK_GFM_STATIC_DEFINE;WIN64;NDEBUG;_CRT_SECURE_NO_WARNINGS;FT2_BUILD_LIBRARY;OPJ_STATIC;USE_JPIP=1;FT_CONFIG_MODULES_H=\"slimftmodules.h\";FT_CONFIG_OPTIONS_H=\"slimftoptions.h\";verbose=-1;%(PreprocessorDefinitions)",
+            "CMARK_GFM_STATIC_DEFINE;WIN64;_DEBUG;_CRT_SECURE_NO_WARNINGS;FT2_BUILD_LIBRARY;OPJ_STATIC;USE_JPIP=1;FT_CONFIG_MODULES_H=\"slimftmodules.h\";FT_CONFIG_OPTIONS_H=\"slimftoptions.h\";MEMENTO=1;verbose=-1;%(PreprocessorDefinitions)",
+            "CMARK_GFM_STATIC_DEFINE;WIN64;_DEBUG;_CRT_SECURE_NO_WARNINGS;FT2_BUILD_LIBRARY;OPJ_STATIC;USE_JPIP=1;FT_CONFIG_MODULES_H=\"slimftmodules.h\";FT_CONFIG_OPTIONS_H=\"slimftoptions.h\";verbose=-1;%(PreprocessorDefinitions)"
+          ],
+          "name": "mupdf-1.28.2-source/platform/win32/libthirdparty.vcxproj",
+          "references": [
+            ""
+          ],
+          "thirdparty": [
+            "brotli",
+            "cmark-gfm",
+            "freetype",
+            "gumbo-parser",
+            "jbig2dec",
+            "lcms2",
+            "libjpeg",
+            "mujs",
+            "openjpeg",
+            "zlib"
+          ]
+        },
+        {
+          "definitions": [
+            "ZXING_HAS_CHAR8;ZXING_USE_ZINT;ZXING_EXPERIMENTAL_API;ZINT_NO_PNG;MEMENTO;_CRT_SECURE_NO_WARNINGS;WIN32;_DEBUG;_LIB",
+            "ZXING_HAS_CHAR8;ZXING_USE_ZINT;ZXING_EXPERIMENTAL_API;ZINT_NO_PNG;_CRT_SECURE_NO_WARNINGS;MEMENTO;WIN32;_DEBUG;_LIB",
+            "ZXING_HAS_CHAR8;ZXING_USE_ZINT;ZXING_EXPERIMENTAL_API;ZINT_NO_PNG;_CRT_SECURE_NO_WARNINGS;WIN32;NDEBUG;_LIB",
+            "ZXING_HAS_CHAR8;ZXING_USE_ZINT;ZXING_EXPERIMENTAL_API;ZINT_NO_PNG;_CRT_SECURE_NO_WARNINGS;WIN32;_DEBUG;_LIB"
+          ],
+          "name": "mupdf-1.28.2-source/platform/win32/libzxing.vcxproj",
+          "references": [],
+          "thirdparty": [
+            "zint",
+            "zxing-cpp"
+          ]
+        },
+        {
+          "definitions": [
+            "WIN32;NDEBUG;%(PreprocessorDefinitions)",
+            "WIN32;_DEBUG;MEMENTO=1;%(PreprocessorDefinitions)",
+            "WIN32;_DEBUG;MEMENTO=1;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)",
+            "WIN64;NDEBUG;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)",
+            "WIN64;_DEBUG;MEMENTO=1;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)",
+            "WIN64;_DEBUG;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)"
+          ],
+          "name": "mupdf-1.28.2-source/platform/win32/mu-office-lib.vcxproj",
+          "references": [
+            "libmupdf.vcxproj",
+            "libmuthreads.vcxproj"
+          ],
+          "thirdparty": []
+        },
+        {
+          "definitions": [
+            "WIN32;NDEBUG;%(PreprocessorDefinitions)",
+            "WIN32;_DEBUG;%(PreprocessorDefinitions)",
+            "WIN32;_DEBUG;MEMENTO=1;%(PreprocessorDefinitions)",
+            "WIN64;NDEBUG;%(PreprocessorDefinitions)",
+            "WIN64;_DEBUG;%(PreprocessorDefinitions)",
+            "WIN64;_DEBUG;MEMENTO=1;%(PreprocessorDefinitions)"
+          ],
+          "name": "mupdf-1.28.2-source/platform/win32/mu-office-test.vcxproj",
+          "references": [
+            "mu-office-lib.vcxproj"
+          ],
+          "thirdparty": []
+        },
+        {
+          "definitions": [
+            "WIN32;NDEBUG;MUDRAW_STANDALONE;HAVE_LEPTONICA;HAVE_TESSERACT;%(PreprocessorDefinitions)",
+            "WIN32;_DEBUG;MUDRAW_STANDALONE;HAVE_LEPTONICA;HAVE_TESSERACT;%(PreprocessorDefinitions)",
+            "WIN32;_DEBUG;MUDRAW_STANDALONE;HAVE_LEPTONICA;HAVE_TESSERACT;MEMENTO=1;%(PreprocessorDefinitions)",
+            "WIN64;NDEBUG;MUDRAW_STANDALONE;HAVE_LEPTONICA;HAVE_TESSERACT;%(PreprocessorDefinitions)",
+            "WIN64;_DEBUG;MUDRAW_STANDALONE;HAVE_LEPTONICA;HAVE_TESSERACT;%(PreprocessorDefinitions)",
+            "WIN64;_DEBUG;MUDRAW_STANDALONE;HAVE_LEPTONICA;HAVE_TESSERACT;MEMENTO=1;%(PreprocessorDefinitions)"
+          ],
+          "name": "mupdf-1.28.2-source/platform/win32/mudraw.vcxproj",
+          "references": [
+            "libmupdf.vcxproj",
+            "libmuthreads.vcxproj"
+          ],
+          "thirdparty": []
+        },
+        {
+          "definitions": [
+            "WIN32;NDEBUG;HAVE_CURL=1;CURL_STATICLIB=1;%(PreprocessorDefinitions)",
+            "WIN32;NDEBUG;HAVE_LIBCRYPTO;HAVE_CURL=1;CURL_STATICLIB=1;%(PreprocessorDefinitions)",
+            "WIN32;_DEBUG;FT2_BUILD_LIBRARY;OPJ_STATIC;HAVE_CURL=1;CURL_STATICLIB=1;%(PreprocessorDefinitions)",
+            "WIN32;_DEBUG;FT2_BUILD_LIBRARY;OPJ_STATIC;HAVE_LIBCRYPTO;HAVE_CURL=1;CURL_STATICLIB=1;%(PreprocessorDefinitions)",
+            "WIN32;_DEBUG;FT2_BUILD_LIBRARY;OPJ_STATIC;HAVE_LIBCRYPTO;MEMENTO=1;HAVE_CURL=1;CURL_STATICLIB=1;%(PreprocessorDefinitions)",
+            "WIN32;_DEBUG;FT2_BUILD_LIBRARY;OPJ_STATIC;MEMENTO=1;HAVE_CURL=1;CURL_STATICLIB=1;%(PreprocessorDefinitions)",
+            "WIN64;NDEBUG;HAVE_CURL=1;%(PreprocessorDefinitions)",
+            "WIN64;NDEBUG;HAVE_LIBCRYPTO;HAVE_CURL=1;%(PreprocessorDefinitions)",
+            "WIN64;_DEBUG;FT2_BUILD_LIBRARY;OPJ_STATIC;HAVE_CURL=1;%(PreprocessorDefinitions)",
+            "WIN64;_DEBUG;FT2_BUILD_LIBRARY;OPJ_STATIC;HAVE_LIBCRYPTO;HAVE_CURL=1;%(PreprocessorDefinitions)",
+            "WIN64;_DEBUG;FT2_BUILD_LIBRARY;OPJ_STATIC;HAVE_LIBCRYPTO;MEMENTO=1;HAVE_CURL=1;%(PreprocessorDefinitions)",
+            "WIN64;_DEBUG;FT2_BUILD_LIBRARY;OPJ_STATIC;MEMENTO=1;HAVE_CURL=1;%(PreprocessorDefinitions)"
+          ],
+          "name": "mupdf-1.28.2-source/platform/win32/mupdf-curl.vcxproj",
+          "references": [
+            "libcurl.vcxproj",
+            "libmupdf.vcxproj"
+          ],
+          "thirdparty": []
+        },
+        {
+          "definitions": [
+            "FREEGLUT_LIB_PRAGMAS=0;FREEGLUT_STATIC;WIN32;NDEBUG;%(PreprocessorDefinitions)",
+            "FREEGLUT_LIB_PRAGMAS=0;FREEGLUT_STATIC;WIN32;_DEBUG;%(PreprocessorDefinitions)",
+            "FREEGLUT_LIB_PRAGMAS=0;FREEGLUT_STATIC;WIN32;_DEBUG;MEMENTO;%(PreprocessorDefinitions)",
+            "FREEGLUT_LIB_PRAGMAS=0;FREEGLUT_STATIC;WIN64;NDEBUG;%(PreprocessorDefinitions)",
+            "FREEGLUT_LIB_PRAGMAS=0;FREEGLUT_STATIC;WIN64;_DEBUG;%(PreprocessorDefinitions)",
+            "FREEGLUT_LIB_PRAGMAS=0;FREEGLUT_STATIC;WIN64;_DEBUG;MEMENTO=1;%(PreprocessorDefinitions)"
+          ],
+          "name": "mupdf-1.28.2-source/platform/win32/mupdf-gl.vcxproj",
+          "references": [
+            "libfreeglut.vcxproj",
+            "libmupdf.vcxproj"
+          ],
+          "thirdparty": []
+        },
+        {
+          "definitions": [
+            "WIN32;NDEBUG;%(PreprocessorDefinitions)",
+            "WIN32;NDEBUG;HAVE_LIBCRYPTO;%(PreprocessorDefinitions)",
+            "WIN32;_DEBUG;FT2_BUILD_LIBRARY;OPJ_STATIC;%(PreprocessorDefinitions)",
+            "WIN32;_DEBUG;FT2_BUILD_LIBRARY;OPJ_STATIC;HAVE_LIBCRYPTO;%(PreprocessorDefinitions)",
+            "WIN32;_DEBUG;FT2_BUILD_LIBRARY;OPJ_STATIC;HAVE_LIBCRYPTO;MEMENTO=1;%(PreprocessorDefinitions)",
+            "WIN32;_DEBUG;FT2_BUILD_LIBRARY;OPJ_STATIC;MEMENTO=1;%(PreprocessorDefinitions)",
+            "WIN64;NDEBUG;%(PreprocessorDefinitions)",
+            "WIN64;NDEBUG;HAVE_LIBCRYPTO;%(PreprocessorDefinitions)",
+            "WIN64;_DEBUG;FT2_BUILD_LIBRARY;OPJ_STATIC;%(PreprocessorDefinitions)",
+            "WIN64;_DEBUG;FT2_BUILD_LIBRARY;OPJ_STATIC;HAVE_LIBCRYPTO;%(PreprocessorDefinitions)",
+            "WIN64;_DEBUG;FT2_BUILD_LIBRARY;OPJ_STATIC;HAVE_LIBCRYPTO;MEMENTO=1;%(PreprocessorDefinitions)",
+            "WIN64;_DEBUG;FT2_BUILD_LIBRARY;OPJ_STATIC;MEMENTO=1;%(PreprocessorDefinitions)"
+          ],
+          "name": "mupdf-1.28.2-source/platform/win32/mupdf.vcxproj",
+          "references": [
+            "libmupdf.vcxproj"
+          ],
+          "thirdparty": []
+        },
+        {
+          "definitions": [
+            "WIN32;NDEBUG;FZ_DLL;%(PreprocessorDefinitions)",
+            "WIN32;_DEBUG;FZ_DLL;%(PreprocessorDefinitions)",
+            "WIN64;NDEBUG;FZ_DLL;%(PreprocessorDefinitions)",
+            "WIN64;_DEBUG;FZ_DLL;%(PreprocessorDefinitions)",
+            "WIN64;_DEBUG;MEMENTO;FZ_DLL;%(PreprocessorDefinitions)"
+          ],
+          "name": "mupdf-1.28.2-source/platform/win32/mupdfcpp.vcxproj",
+          "references": [
+            "libmupdf.vcxproj"
+          ],
+          "thirdparty": []
+        },
+        {
+          "definitions": [
+            "WIN32;NDEBUG;FZ_DLL_CLIENT;%(PreprocessorDefinitions)",
+            "WIN32;_DEBUG;FZ_DLL_CLIENT;%(PreprocessorDefinitions)",
+            "WIN64;NDEBUG;FZ_DLL_CLIENT;%(PreprocessorDefinitions)",
+            "WIN64;_DEBUG;FZ_DLL_CLIENT;%(PreprocessorDefinitions)",
+            "WIN64;_DEBUG;MEMENTO;FZ_DLL_CLIENT;%(PreprocessorDefinitions)"
+          ],
+          "name": "mupdf-1.28.2-source/platform/win32/mupdfcsharpswig.vcxproj",
+          "references": [
+            "libmupdfcsharpswig.vcxproj"
+          ],
+          "thirdparty": []
+        },
+        {
+          "definitions": [
+            "WIN32;NDEBUG;FZ_DLL_CLIENT;SWIG_PYTHON_SILENT_MEMLEAK;%(PreprocessorDefinitions)",
+            "WIN32;_DEBUG;FZ_DLL_CLIENT;SWIG_PYTHON_SILENT_MEMLEAK;%(PreprocessorDefinitions)",
+            "WIN64;NDEBUG;FZ_DLL_CLIENT;SWIG_PYTHON_SILENT_MEMLEAK;%(PreprocessorDefinitions)",
+            "WIN64;_DEBUG;FZ_DLL_CLIENT;SWIG_PYTHON_SILENT_MEMLEAK;%(PreprocessorDefinitions)"
+          ],
+          "name": "mupdf-1.28.2-source/platform/win32/mupdfpyswig.vcxproj",
+          "references": [
+            "libmupdfpyswig.vcxproj"
+          ],
+          "thirdparty": []
+        },
+        {
+          "definitions": [
+            "WIN32;NDEBUG;%(PreprocessorDefinitions)",
+            "WIN32;_DEBUG;%(PreprocessorDefinitions)",
+            "WIN32;_DEBUG;MEMENTO=1;%(PreprocessorDefinitions)",
+            "WIN64;NDEBUG;%(PreprocessorDefinitions)",
+            "WIN64;_DEBUG;%(PreprocessorDefinitions)",
+            "WIN64;_DEBUG;MEMENTO=1;%(PreprocessorDefinitions)"
+          ],
+          "name": "mupdf-1.28.2-source/platform/win32/muraster.vcxproj",
+          "references": [
+            "libmupdf.vcxproj",
+            "libmuthreads.vcxproj",
+            "libresources.vcxproj"
+          ],
+          "thirdparty": []
+        },
+        {
+          "definitions": [
+            "WIN32;NDEBUG;HAVE_LEPTONICA;HAVE_TESSERACT;%(PreprocessorDefinitions)",
+            "WIN32;NDEBUG;HAVE_SMARTOFFICE;HAVE_LEPTONICA;HAVE_TESSERACT;%(PreprocessorDefinitions)",
+            "WIN32;_DEBUG;HAVE_LEPTONICA;HAVE_TESSERACT;%(PreprocessorDefinitions)",
+            "WIN32;_DEBUG;HAVE_SMARTOFFICE;HAVE_LEPTONICA;HAVE_TESSERACT;%(PreprocessorDefinitions)",
+            "WIN32;_DEBUG;MEMENTO;HAVE_LEPTONICA;HAVE_TESSERACT;%(PreprocessorDefinitions)",
+            "WIN32;_DEBUG;MEMENTO;HAVE_SMARTOFFICE;HAVE_LEPTONICA;HAVE_TESSERACT;%(PreprocessorDefinitions)",
+            "WIN64;NDEBUG;HAVE_LEPTONICA;HAVE_TESSERACT;%(PreprocessorDefinitions)",
+            "WIN64;NDEBUG;HAVE_SMARTOFFICE;HAVE_LEPTONICA;HAVE_TESSERACT;%(PreprocessorDefinitions)",
+            "WIN64;_DEBUG;HAVE_LEPTONICA;HAVE_TESSERACT;%(PreprocessorDefinitions)",
+            "WIN64;_DEBUG;HAVE_SMARTOFFICE;HAVE_LEPTONICA;HAVE_TESSERACT;%(PreprocessorDefinitions)",
+            "WIN64;_DEBUG;MEMENTO;HAVE_LEPTONICA;HAVE_TESSERACT;%(PreprocessorDefinitions)",
+            "WIN64;_DEBUG;MEMENTO;HAVE_SMARTOFFICE;HAVE_LEPTONICA;HAVE_TESSERACT;%(PreprocessorDefinitions)"
+          ],
+          "name": "mupdf-1.28.2-source/platform/win32/mutool.vcxproj",
+          "references": [
+            "libmutool.vcxproj"
+          ],
+          "thirdparty": []
+        },
+        {
+          "definitions": [
+            "WIN32;NDEBUG;%(PreprocessorDefinitions)",
+            "WIN32;_DEBUG;%(PreprocessorDefinitions)",
+            "WIN32;_DEBUG;MEMENTO=1;%(PreprocessorDefinitions)",
+            "WIN64;NDEBUG;%(PreprocessorDefinitions)",
+            "WIN64;_DEBUG;%(PreprocessorDefinitions)",
+            "WIN64;_DEBUG;MEMENTO=1;%(PreprocessorDefinitions)"
+          ],
+          "name": "mupdf-1.28.2-source/platform/win32/searchtest.vcxproj",
+          "references": [
+            "libmupdf.vcxproj",
+            "libmuthreads.vcxproj",
+            "libresources.vcxproj"
+          ],
+          "thirdparty": []
+        },
+        {
+          "definitions": [
+            "WIN32;NDEBUG;HAVE_SMARTOFFICE;%(PreprocessorDefinitions)",
+            "WIN32;_DEBUG;MEMENTO=1;HAVE_SMARTOFFICE;%(PreprocessorDefinitions)",
+            "WIN32;_DEBUG;MEMENTO=1;HAVE_SMARTOFFICE;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)",
+            "WIN64;NDEBUG;HAVE_SMARTOFFICE;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)",
+            "WIN64;_DEBUG;HAVE_SMARTOFFICE;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)",
+            "WIN64;_DEBUG;MEMENTO=1;HAVE_SMARTOFFICE;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)"
+          ],
+          "name": "mupdf-1.28.2-source/platform/win32/sodochandler.vcxproj",
+          "references": [
+            "",
+            "libmupdf.vcxproj"
+          ],
+          "thirdparty": [
+            "so"
+          ]
+        },
+        {
+          "definitions": [
+            "WIN32;NDEBUG;%(PreprocessorDefinitions)",
+            "WIN32;_DEBUG;%(PreprocessorDefinitions)",
+            "WIN32;_DEBUG;MEMENTO=1;%(PreprocessorDefinitions)",
+            "WIN64;NDEBUG;%(PreprocessorDefinitions)",
+            "WIN64;_DEBUG;%(PreprocessorDefinitions)",
+            "WIN64;_DEBUG;MEMENTO=1;%(PreprocessorDefinitions)"
+          ],
+          "name": "mupdf-1.28.2-source/platform/win32/storytest.vcxproj",
+          "references": [
+            "libmupdf.vcxproj",
+            "libmuthreads.vcxproj",
+            "libresources.vcxproj"
+          ],
+          "thirdparty": []
+        }
+      ]
+    },
+    {
+      "event": "NATIVE_PROVENANCE_PASS",
+      "data": {
+        "mupdf_projects": 32,
+        "openssl": 2,
+        "python_metadata": true,
+        "qt_refs": 14,
+        "release_approved": false
+      }
+    }
+  ]
+}
