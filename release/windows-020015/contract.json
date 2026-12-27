@@ -1,0 +1,336 @@
+{
+  "schema": 1,
+  "version": "0.20.015",
+  "core_version": "0.1.0rc6",
+  "public_sources": {
+    "core": {
+      "repository": "Herurg123/pii-shield-core",
+      "repository_id": 1483492777,
+      "commit": "2bca5ccdce805af6e074cd5bb8219a2bfac47f110d3e5a0c68ed2eb6ce2e3d68",
+      "tree": "35692429908be189e5d1928d821303a98662b59b41e52bf148cd9886c4bf47c0",
+      "files": 97,
+      "bytes": 1199572
+    },
+    "desktop": {
+      "repository": "Herurg123/pii-shield-desktop",
+      "repository_id": 1483493581,
+      "commit": "314003134a26214eec4a631063a324d5bd3eeae3e8da190863bd69a32fd4d4f4",
+      "tree": "61b6359103ae535e0e177b6b0be646033be39ffad790269f5f2007151e67a45f",
+      "files": 220,
+      "bytes": 2423808
+    }
+  },
+  "old_release": {
+    "tag": "v0.20.014",
+    "release_id": 475087093,
+    "asset_id": 855092026,
+    "bytes": 72545325,
+    "sha256": "cb5a5c9f78c1cee7f11b2ba9741d34a3a40379dae236504b11880e8a110412fa"
+  },
+  "stage_files": [
+    "test_stage10_docx_hyperlinks.py",
+    "test_stage11_docx_revisions.py",
+    "test_stage12_pdf_metadata.py",
+    "test_stage13_pdf_links.py",
+    "test_stage14_pdf_embedded.py",
+    "test_stage16_transaction.py",
+    "test_stage17_docx_comments.py",
+    "test_stage18_docx_notes.py",
+    "test_stage19_docx_fields.py",
+    "test_stage20_pdf_annotations.py",
+    "test_stage21_pdf_bookmarks.py",
+    "test_stage22_project_binding.py",
+    "test_stage23_names.py",
+    "test_stage24_egress.py",
+    "test_stage26_offline.py",
+    "test_stage27_nominatives.py",
+    "test_stage28_docx_runs.py",
+    "test_stage29_multiline_addresses.py",
+    "test_stage29b_long_addresses.py",
+    "test_stage29c_address_geometry.py",
+    "test_stage29d_analysis_vault.py",
+    "test_stage29e_source_tags.py",
+    "test_stage29f_address_tag_residuals.py",
+    "test_stage29g_pdf_layout_geometry.py",
+    "test_stage29h_core_smoke.py",
+    "test_stage29h_prerelease_html_cli.py",
+    "test_stage2_cards.py",
+    "test_stage30a_docx_page_boundaries.py",
+    "test_stage30b_org_variants.py",
+    "test_stage30c_names_formats.py",
+    "test_stage31a_kz_ids.py",
+    "test_stage31b_kz_org.py",
+    "test_stage32_release_vault.py",
+    "test_stage3_orgs.py",
+    "test_stage4_persons.py",
+    "test_stage5_licenses.py",
+    "test_stage6_vault.py",
+    "test_stage8_security_gate.py",
+    "test_stage9_docx_metadata.py"
+  ],
+  "legacy_files": [
+    "tests/test_pii_shield.py"
+  ],
+  "stage32_methods": [
+    "test_native_parent_and_protected_aliases",
+    "test_pdf_effective_targets_and_default_collision",
+    "test_docx_actual_stage_and_publish_failure",
+    "test_docx_actual_stage_late_alias",
+    "test_installed_rc6_cli_mcp_utf8"
+  ],
+  "gui_files": [
+    "tests/test_v10_clipboard.py",
+    "tests/test_v10_manual_selection.py",
+    "tests/test_v10b_engine_merge_save.py",
+    "tests/test_v11a_pdf_text.py",
+    "tests/test_v11b_partial_restore.py",
+    "tests/test_v11b_project_tags.py",
+    "tests/test_v11c_document_audit.py",
+    "tests/test_v11d_delivery.py",
+    "tests/test_v12a_rich_answer_docx.py",
+    "tests/test_v12b_docx_review.py",
+    "tests/test_v12c_unified_save.py",
+    "tests/test_v12d_format_views.py",
+    "tests/test_v12e_pdf_unicode.py",
+    "tests/test_v12f_pdf_roundtrip.py",
+    "tests/test_v12g_engine27.py",
+    "tests/test_v12h_pdf_unicode.py",
+    "tests/test_v12i_formatted_pdf.py",
+    "tests/test_v12j_unified_controls.py",
+    "tests/test_v12k_dialog_sizing.py",
+    "tests/test_v12l_section_help.py",
+    "tests/test_v12m_editable_answer.py",
+    "tests/test_v17_035_delivery.py",
+    "tests/test_v18_036_final_ui.py",
+    "tests/test_v18_040_export.py",
+    "tests/test_v18_041_restored_delivery.py",
+    "tests/test_v19_001_manual_identity.py",
+    "tests/test_v19_002_safe_undo.py",
+    "tests/test_v19_003_storage.py",
+    "tests/test_v19_004_backup.py",
+    "tests/test_v19_005_update.py",
+    "tests/test_v19_006_file_safety.py",
+    "tests/test_v19_007_delivery_policy.py",
+    "tests/test_v19_008_engine_integration.py",
+    "tests/test_v19_009_full_cycle.py",
+    "tests/test_v19_011_restore_preflight.py",
+    "tests/test_v19_012_pdf_layout.py",
+    "tests/test_v19_013_pdf_reflow.py",
+    "tests/test_v19_014_complex_cells.py",
+    "tests/test_v19_015_pdf_styles.py",
+    "tests/test_v19_016_engine29.py",
+    "tests/test_v19_017_docx_exact.py",
+    "tests/test_v19_018_pdf_grid.py",
+    "tests/test_v19_019_final_layout.py",
+    "tests/test_v19_020_review_boundaries.py",
+    "tests/test_v19_021_pdf_selection.py",
+    "tests/test_v19_022_docx_selection.py",
+    "tests/test_v19_023_stage29b.py",
+    "tests/test_v19_024_stage29c.py",
+    "tests/test_v20_001_restore_audit.py",
+    "tests/test_v20_002_new_documents.py",
+    "tests/test_v20_003_application_icon.py",
+    "tests/test_v20_005_address_review.py",
+    "tests/test_v20_007_person_boundary.py",
+    "tests/test_v20_008_exe_version.py",
+    "tests/test_v20_009_merged_clipboard.py",
+    "tests/test_v20_010_paste_focus.py",
+    "tests/test_v20_011_initial_focus.py",
+    "tests/test_v20_012_engine_display.py",
+    "tests/test_v20_012_restored_content.py",
+    "tests/test_v20_013_clean_delivery.py",
+    "tests/test_v20_014_highlight_review.py",
+    "tests/test_v20_015_adapter_identity.py",
+    "tests/test_v20_015_rc6_gui.py",
+    "tests/test_v2_core.py",
+    "tests/test_v2_documents.py",
+    "tests/test_v2_gui.py",
+    "tests/test_v3_export.py",
+    "tests/test_v3_gui.py",
+    "tests/test_v3_portable.py",
+    "tests/test_v4_gui.py",
+    "tests/test_v4_review.py",
+    "tests/test_v5_gui.py",
+    "tests/test_v5_links.py",
+    "tests/test_v6_2_links_phone.py",
+    "tests/test_v6_3_preview_formats.py",
+    "tests/test_v6_4_nbsp_preview.py",
+    "tests/test_v6_csv.py",
+    "tests/test_v6_gui.py",
+    "tests/test_v6_manual.py",
+    "tests/test_v7_docx_pdf_drafts.py",
+    "tests/test_v7_filters.py",
+    "tests/test_v8_engine_restoration.py",
+    "tests/test_v9_formatted_export.py",
+    "tests/test_v9_formatted_restore.py"
+  ],
+  "embedded_files": [
+    "tests/engine23/test_stage23_names.py",
+    "tests/engine24/test_stage24_egress.py",
+    "tests/engine26/test_stage26_offline.py",
+    "tests/engine27/test_stage27_nominatives.py",
+    "tests/engine28/test_stage28_docx_runs.py",
+    "tests/engine29/test_stage29_multiline_addresses.py",
+    "tests/engine29b/test_prerelease_html_cli.py",
+    "tests/engine29b/test_stage29b_long_addresses.py",
+    "tests/engine29b/test_stage29c_address_geometry.py",
+    "tests/engine29b/test_stage29d_analysis_vault.py",
+    "tests/engine29b/test_stage29e_source_tags.py",
+    "tests/engine29b/test_stage29f_address_tag_residuals.py",
+    "tests/engine29b/test_stage29g_pdf_layout_geometry.py",
+    "tests/engine29b/test_stage30c_names_formats.py",
+    "tests/engine30a/test_stage30a_docx_page_boundaries.py",
+    "tests/engine30b/test_stage30b_org_variants.py",
+    "tests/engine31/test_stage22_project_binding.py",
+    "tests/engine31/test_stage31a_kz_ids.py",
+    "tests/engine31/test_stage31b_kz_org.py",
+    "tests/engine31/test_stage32_release_vault.py"
+  ],
+  "embedded_artifacts": [
+    {
+      "path": "tests/engine23/test_stage23_names.py",
+      "sha256": "5c854f0bea89c3254255218d44bb17d4f171166a163d0ce4bfc84703fd11b5b4",
+      "bytes": 8690
+    },
+    {
+      "path": "tests/engine27/test_stage27_nominatives.py",
+      "sha256": "ed16c25bca7616ce60e5fd4e3fc1f73941fa47e84c3b6dd9197d03fb426fa013",
+      "bytes": 12529
+    },
+    {
+      "path": "tests/engine24/test_stage24_egress.py",
+      "sha256": "abfb2980aac9a138ee74088608cb8441fa175a79dd52706be3b2e2d2accd566a",
+      "bytes": 11715
+    },
+    {
+      "path": "tests/engine26/test_stage26_offline.py",
+      "sha256": "e063e5a4ddc10d2f79ec621348ec4151ae541c06a83605d0b4d27d63112edecb",
+      "bytes": 21274
+    },
+    {
+      "path": "tests/engine28/test_stage28_docx_runs.py",
+      "sha256": "23de7d0f24b731eb609c81835d086ca3671f8ffc930cf8aa72f0fa3d2805e73f",
+      "bytes": 14220
+    },
+    {
+      "path": "tests/engine29/test_stage29_multiline_addresses.py",
+      "sha256": "5b924ae35b6def918e6efd06878c079a91b156e64e016fcef81967c46899f670",
+      "bytes": 8194
+    },
+    {
+      "path": "tests/engine26/mcp_server.py",
+      "sha256": "e3b452586327d034fa5aded43a494a3061004383395c24d6530103041b3414c8",
+      "bytes": 15671
+    },
+    {
+      "path": "tests/engine28/samples/make_samples.py",
+      "sha256": "9b894213197456440321ca96c0ed5e9c27909060f64de3d2120e08b9a1781ca9",
+      "bytes": 6984
+    },
+    {
+      "path": "tests/engine30a/test_stage30a_docx_page_boundaries.py",
+      "sha256": "bfe0d61a56b7bb5b9b6c2ea135b1af604dfff686783ec8aa68e4c6de84650502",
+      "bytes": 12149
+    },
+    {
+      "path": "tests/engine30a/mcp_server.py",
+      "sha256": "e3b452586327d034fa5aded43a494a3061004383395c24d6530103041b3414c8",
+      "bytes": 15671
+    },
+    {
+      "path": "tests/engine30b/test_stage30b_org_variants.py",
+      "sha256": "7ff0dd3f053d9e9142d54fb4348fd7e80de3428d84e9ab3190ed07b76c35b3fa",
+      "bytes": 15967
+    },
+    {
+      "path": "tests/engine29b/test_stage29b_long_addresses.py",
+      "sha256": "4104728dac1ff00649de80926d81cd8b0b423436f9f676d2f28aad8a6d2a1b00",
+      "bytes": 24855
+    },
+    {
+      "path": "tests/engine29b/mcp_server.py",
+      "sha256": "e3b452586327d034fa5aded43a494a3061004383395c24d6530103041b3414c8",
+      "bytes": 15671
+    },
+    {
+      "path": "tests/engine29b/test_stage29c_address_geometry.py",
+      "sha256": "6d722e6804d3b0aea09cae377a80e0c731e6d776797eb9720d888ce34b7253ad",
+      "bytes": 23833
+    },
+    {
+      "path": "tests/engine29b/test_stage29d_analysis_vault.py",
+      "sha256": "0af6e4e066fae386397c99ab1d5e2e60a5e5954d9fc530930c91086716886691",
+      "bytes": 6220
+    },
+    {
+      "path": "tests/engine29b/test_stage29e_source_tags.py",
+      "sha256": "9fe35e3702862c1293b7f819587c41b720b54d29ea03aaa28896a7e1ab7f4a1f",
+      "bytes": 6131
+    },
+    {
+      "path": "tests/engine29b/test_stage29f_address_tag_residuals.py",
+      "sha256": "b7fcb02d426cd627f82deaf49e8922c4a82f4687bb9e6392eb65db5a3e3063a7",
+      "bytes": 10642
+    },
+    {
+      "path": "tests/engine29b/test_stage29g_pdf_layout_geometry.py",
+      "sha256": "a4cfa0c8663fa56a0c33c6da9d48e2bc609be5ca7a263033c5a690ba69bb75ac",
+      "bytes": 8945
+    },
+    {
+      "path": "tests/engine29b/test_stage30c_names_formats.py",
+      "sha256": "fdd8c375b1ec315117e2230233d912c896a896a77ed40b875c8ebaaab96f1cc3",
+      "bytes": 15651
+    },
+    {
+      "path": "tests/engine29b/test_prerelease_html_cli.py",
+      "sha256": "71d2489a7a6a2beea28ec0f63e47826a9b2e043f419d94603dd5a5f245f38f06",
+      "bytes": 10590
+    },
+    {
+      "path": "tests/engine31/test_stage22_project_binding.py",
+      "sha256": "6a6382816635e79e374bcafc63797d34a6de0d2b8eee7cbed66ffe74b8448af9",
+      "bytes": 21032
+    },
+    {
+      "path": "tests/engine31/test_stage31a_kz_ids.py",
+      "sha256": "05f27d38b3f833689f9d9f082ba4bfb1f20bb3b3bfc79f84cd4ffd640a567d23",
+      "bytes": 12710
+    },
+    {
+      "path": "tests/engine31/test_stage31b_kz_org.py",
+      "sha256": "30dbdfd45aa198413a894d0d8923f14983f0779a43f9e1a7c2a2e3c145ef142b",
+      "bytes": 9740
+    },
+    {
+      "path": "tests/engine31/docs/kz02a/cases.tsv",
+      "sha256": "7848d661e20cb963418b6e805bbbcce462efa886e3a2778260c5d4d0bbbad28d",
+      "bytes": 4006
+    },
+    {
+      "path": "tests/engine31/docs/kz02a/holdout.tsv",
+      "sha256": "efb71c631abd347b1b4afec8d76d5fdb6b5938752cbcd85e9b7100889621eb3a",
+      "bytes": 1057
+    },
+    {
+      "path": "tests/engine31/mcp_server.py",
+      "sha256": "e3b452586327d034fa5aded43a494a3061004383395c24d6530103041b3414c8",
+      "bytes": 15671
+    },
+    {
+      "path": "tests/engine31/test_stage32_release_vault.py",
+      "sha256": "5893ef7ef40252954c36e26e6135f5850b29d14305b5b79ee0232f1ade20cdb5",
+      "bytes": 12158
+    }
+  ],
+  "extra_test_wheel": {
+    "name": "pytest-timeout",
+    "version": "2.4.0",
+    "filename": "pytest_timeout-2.4.0-py3-none-any.whl",
+    "sha256": "c42667e5cdadb151aeb5b26d114aff6bdf5a907f176a007a30b940d3d865b5c2",
+    "bytes": 14382,
+    "groups": [
+      "test"
+    ]
+  }
+}

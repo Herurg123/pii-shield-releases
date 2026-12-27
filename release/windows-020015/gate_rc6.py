@@ -1,0 +1,209 @@
+"""Обязательные регрессии RC6 и Desktop; без API записи."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import xml.etree.ElementTree as ET
+
+HEX = re.compile(r"[0-9a-f]{64}")
+def need(ok, message):
+    if not ok:
+        raise ValueError(message)
+def sha(path):
+    with Path(path).open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+def load(path):
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+def save_new(path, data):
+    with Path(path).open("x", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, sort_keys=True, indent=2)
+def junit(path, files=(), methods=()):
+    root = ET.parse(path).getroot()
+    suites = [root] if root.tag == "testsuite" else list(root.findall("testsuite"))
+    need(bool(suites), "No JUnit suite")
+    cases = []
+    for suite in suites:
+        count = int(suite.attrib["tests"])
+        rows = suite.findall("testcase")
+        need(count > 0 and count == len(rows), "Empty or inconsistent JUnit")
+        need(all(int(suite.attrib[k]) == 0 for k in ("failures", "errors", "skipped")), "FAIL/ERROR/SKIP")
+        need(not any(node.tag in {"failure", "error", "skipped"} for node in suite.iter()), "Failed case")
+        cases.extend(rows)
+    names = [c.attrib["name"].split("[", 1)[0] for c in cases]
+    classes = [c.attrib.get("classname", "") for c in cases]
+    for test_file in files:
+        stem = Path(test_file).stem
+        need(any(stem in name.split(".") for name in classes), "Missing module: " + stem)
+    for method in methods:
+        need(method in names, "Missing method: " + method)
+    return {"tests": len(cases), "failures": 0, "errors": 0, "skipped": 0, "sha256": sha(path)}
+
+def checked_junit(report, files=(), methods=()):
+    result = junit(report, files, methods)
+    result["sha256"] = sha(report)
+    return result
+
+def test_env(env):
+    result = {k:v for k,v in env.items() if not re.search(r"TOKEN|SECRET|PASSWORD|CREDENTIAL",k,re.I)}
+    for key in ("PYTHONPATH", "PYTHONHOME", "PYTEST_ADDOPTS", "PYTEST_PLUGINS"):
+        result.pop(key, None)
+    result.update(CI="true", PYTHONUTF8="1", PYTHONIOENCODING="utf-8", PYTEST_DISABLE_PLUGIN_AUTOLOAD="1")
+    return result
+
+def command(py, args, cwd, env, timeout=3600):
+    subprocess.run([str(py), *map(str,args)], cwd=cwd, env=env, check=True, timeout=timeout)
+
+def pytest_report(py, src, files, report, env, methods=(), isolated=False):
+    report = Path(report).resolve()
+    need(not report.exists() and bool(files), "Report exists or empty suite")
+    args = (["-I"] if isolated else []) + ["-m","pytest","-p","pytest_timeout","--timeout=180","-q","-rs","--junitxml="+str(report)] + (["--import-mode=importlib"] if isolated else []) + list(map(str,files))
+    result=subprocess.run([str(py),*map(str,args)],cwd=src,env=env,timeout=3600,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+    log=result.stdout.decode("utf-8","replace")
+    print(log[-12000:] if result.returncode else log[-4000:],flush=True)
+    need(result.returncode==0 and not re.search(r"\b[1-9]\d* (?:skipped|xfailed|xpassed|deselected)\b",log),"Incomplete pytest suite")
+    result = checked_junit(report, files, methods)
+    print("STRICT_JUNIT_PASS", report.name, json.dumps(result, sort_keys=True), flush=True)
+    return result
+
+def core_gate(py, src, out, env, contract):
+    src, out = Path(src).resolve(), Path(out).resolve()
+    out.mkdir(parents=True, exist_ok=False)
+    env = test_env(env)
+    need(sorted(p.name for p in src.glob("test_stage*.py")) == contract["stage_files"], "Wrong Core stage set")
+    # These are the exact reviewed public equivalents of the private gates.
+    for script in ("scripts/check_repository.py", "scripts/verify_snapshot.py", "samples/make_samples.py"):
+        need((src/script).is_file(), "Missing gate input: "+script)
+        command(py,[script],src,env)
+    for name in ("cases.tsv","holdout.tsv"):
+        row = next(r for r in contract["embedded_artifacts"] if r["path"].endswith("/"+name))
+        need(sha(src/"docs"/"kz02a"/name) == row["sha256"], "KZ fixture changed")
+    command(py,["-I","-X","utf8","-c","import importlib.metadata as m,pathlib,sys,pii_shield; assert m.version('pii-shield-core')=='0.1.0rc6'; assert pathlib.Path(pii_shield.__file__).resolve().is_relative_to(pathlib.Path(sys.prefix).resolve())"],out,env)
+    a = pytest_report(py,src,contract["stage_files"],out/"core-stage.xml",env,contract["stage32_methods"])
+    b = pytest_report(py,src,contract["legacy_files"],out/"core-legacy.xml",env)
+    # Explicit separate isolated check of installed wheel, not Desktop's vendored Core.
+    c = pytest_report(py,out,[str(src/"test_stage32_release_vault.py")],out/"core-installed-stage32.xml",env,contract["stage32_methods"],True)
+    result = {"core-stage":a,"core-legacy":b,"core-installed-stage32":c}
+    print("STRICT_CORE_PASS",json.dumps(result,sort_keys=True),flush=True)
+    save_new(out/"core-results.json",result)
+    return result
+
+def gui_gate(py, src, out, env, contract, public_core):
+    src, out = Path(src).resolve(), Path(out).resolve()
+    out.mkdir(parents=True, exist_ok=False)
+    env = test_env(env)
+    env["QT_QPA_PLATFORM"]="offscreen"
+    manifest=load(src/"docs/ENGINE_SNAPSHOT.json")
+    need(manifest["public_core_tree"] == contract["public_sources"]["core"]["tree"] and public_core == contract["public_sources"]["core"]["commit"] and bool(HEX.fullmatch(public_core)), "Wrong Core binding")
+    need(sorted(p.relative_to(src).as_posix() for p in (src/"tests").glob("test_v*.py"))==contract["gui_files"], "Wrong GUI test set")
+    for row in contract["embedded_artifacts"]:
+        p=src/row["path"]
+        need(p.stat().st_size==row["bytes"] and sha(p)==row["sha256"],"Embedded artifact changed: "+row["path"])
+    for script in ("scripts/check_tracked_safety.py","scripts/verify_engine_snapshot.py","tests/engine28/samples/make_samples.py"):
+        command(py,[script],src,env)
+    reports=[]
+    for i, path in enumerate(contract["embedded_files"]):
+        if path.endswith("test_stage32_release_vault.py"):
+            continue # executed on installed Core above
+        reports.append(pytest_report(py,src,[path],out/("embedded-%02d.xml"%i),env))
+    base=pytest_report(py,src,["tests/test_core.py","tests/test_gui.py","tests/test_source_preview_identity.py"],out/"desktop-base.xml",env)
+    scripts=pytest_report(py,src,["scripts/test_check_tracked_safety.py","scripts/test_release_payload_gate.py"],out/"desktop-scripts.xml",env)
+    p=subprocess.run([str(py),"-u","scripts/run_gui_ci.py"],cwd=src,env=env,timeout=3600,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+    log=out/"desktop-gui.log"
+    with log.open("xb") as f: f.write(p.stdout)
+    s=p.stdout.decode("utf-8","replace")
+    print(s[-12000:] if p.returncode else s[-5000:], flush=True)
+    need(p.returncode==0,"GUI regression failed")
+    matches=re.findall(r"(?m)^GUI gate: tests=(\d+), failures=0, errors=0, skipped=0\r?$",s)
+    need(len(matches)==1 and int(matches[0])>0 and re.search(r"(?m)^OK\r?$",s) is not None,"GUI not fully passed")
+    need(not re.search(r"(?mi)^.*(?:\.\.\. skipped|expected failure|unexpected success).*$",s),"GUI incomplete")
+    result={"desktop-embedded":reports,"desktop-base":base,"desktop-scripts":scripts,"desktop-gui":{"tests":int(matches[0]),"failures":0,"errors":0,"skipped":0,"sha256":sha(log)}}
+    print("STRICT_GUI_PASS",json.dumps(result,sort_keys=True),flush=True)
+    save_new(out/"desktop-results.json",result)
+    return result
+
+def lock_check(src, mapping, names, expected):
+    rows={}
+    for line in (src/"requirements/windows-cp312-x64.txt").read_text(encoding="utf-8").splitlines():
+        if not line.strip() or line.startswith(("#","--")):
+            continue
+        m=re.fullmatch(r"([a-z0-9-]+)==([^ ]+) --hash=sha256:([a-f0-9]{64})",line)
+        need(m is not None and m[1] not in rows,"Invalid requirements line")
+        rows[m[1]]=(m[2],m[3])
+    need(len(rows)==expected and set(rows)==set(names),"Lock closure mismatch")
+    need(all(rows[n]==(mapping[n]["version"],mapping[n]["sha256"]) for n in names),"Lock bytes mismatch")
+    print("SOURCE_REQUIREMENTS_LOCK_PASS",len(rows),flush=True)
+
+def previous_release_migration(root, py, exe, buildenv, exe_env, windows_env, run, contract):
+    import shutil
+    import urllib.parse
+    import urllib.request
+    import zipfile
+    from verify_candidate_zip import zip_rows
+    old = contract["old_release"]
+    need(old["tag"]=="v0.20.014" and old["asset_id"]==855092026 and old["release_id"]==475087093,"Wrong migration baseline")
+    class Redirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self,req,fp,code,msg,headers,newurl):
+            u=urllib.parse.urlsplit(newurl)
+            need(u.scheme=="https" and u.netloc in {"release-assets.githubusercontent.com","objects.githubusercontent.com"} and not u.fragment,"Unexpected redirect")
+            return super().redirect_request(req,fp,code,msg,headers,newurl)
+    archive=root/"previous-release.zip"
+    url="https://github.com/Herurg123/pii-shield-releases/releases/download/"+old["tag"]+"/PII-Shield-windows-x64.zip"
+    opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),Redirect())
+    digest=hashlib.sha256(); size=0
+    with opener.open(urllib.request.Request(url,headers={"User-Agent":"PII-Shield-migration"}),timeout=180) as response, archive.open("xb") as f:
+        need(response.status==200,"Old ZIP unavailable")
+        while chunk:=response.read(1024*1024):
+            size+=len(chunk); need(size<=old["bytes"],"Old ZIP too large")
+            digest.update(chunk); f.write(chunk)
+    need(size==old["bytes"] and digest.hexdigest()==old["sha256"],"Old ZIP mismatch")
+    payload=root/"previous-payload"; payload.mkdir()
+    with zipfile.ZipFile(archive) as z:
+        records=zip_rows(z)
+        for name,(n,h) in records.items():
+            dest=payload.joinpath(*name.split("/"))
+            need(dest.resolve().is_relative_to(payload.resolve()),"Old ZIP path")
+            dest.parent.mkdir(parents=True,exist_ok=True)
+            with z.open(name) as a,dest.open("xb") as b: shutil.copyfileobj(a,b)
+            need(dest.stat().st_size==n and sha(dest)==h,"Extracted bytes mismatch")
+    old_exe=payload/"PII-Shield-v0.20.014.exe"
+    need(old_exe.is_file(),"Old EXE absent")
+    isolated=root/"previous-exe-test"; isolated.mkdir()
+    run("previous-packaged-selftest",[old_exe,"--self-test"],isolated,exe_env,timeout=180)
+    run("previous-packaged-selftest-windows",[old_exe,"--self-test"],isolated,windows_env,timeout=180)
+    need(sha(old_exe)==records[old_exe.name][1],"Old EXE changed")
+    scenario=Path(__file__).with_name("migration_frozen.py")
+    work=root/"migration-fixture"
+    run("old-frozen-create",[py,"-I",scenario,"old",old_exe,work],root,buildenv,timeout=300)
+    run("new-frozen-migration",[py,"-I",scenario,"new",exe,work],root,buildenv,timeout=300)
+    need(sha(archive)==old["sha256"],"Old archive changed")
+    print("PREVIOUS_RELEASE_MIGRATION_PASS",old["sha256"],flush=True)
+
+def verify_timeout_wheel(path, row, facts):
+    import base64
+    import csv
+    import io
+    import zipfile
+    need(row["groups"]==["test"] and facts["native_files"]==0 and
+         (facts["license_expression"]=="MIT" or facts["license_field"]=="MIT") and
+         facts["declared_license_files"] and not facts["missing_declared_license_files"] and facts["license_files"],
+         "Не подтверждён MIT test-only wheel")
+    need(path.stat().st_size==row["bytes"] and sha(path)==row["sha256"],"Timeout wheel bytes changed")
+    with zipfile.ZipFile(path) as z:
+        names=z.namelist()
+        need(len(names)==len(set(names)) and all(not n.endswith("/") for n in names),"Необычный состав timeout wheel")
+        records=[n for n in names if n.endswith(".dist-info/RECORD")]
+        need(len(records)==1,"Нет RECORD timeout wheel")
+        record=records[0]
+        rows=list(csv.reader(io.StringIO(z.read(record).decode("utf-8"))))
+        need(len(rows)==len(names) and {r[0] for r in rows}==set(names),"Неполный RECORD timeout wheel")
+        for p,h,size in rows:
+            if p==record:
+                need(not h and not size,"Неверная запись RECORD")
+                continue
+            raw=z.read(p)
+            digest=base64.urlsafe_b64encode(hashlib.sha256(raw).digest()).decode("ascii").rstrip("=")
+            need(h=="sha256="+digest and size==str(len(raw)),"Неверный RECORD timeout wheel")
+        need(any(b"Permission is hereby granted" in z.read(x["path"]) for x in facts["license_files"]),"Нет текста MIT")
+    print("TEST_ONLY_TIMEOUT_WHEEL_LICENSE_RECORD_PASS",json.dumps(facts,ensure_ascii=True,sort_keys=True),flush=True)
