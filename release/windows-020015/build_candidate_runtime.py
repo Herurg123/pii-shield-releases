@@ -115,8 +115,8 @@ from pip._vendor.packaging.requirements import Requirement
 # Заполнить только фактическими одобренными публичными SHA-256 и составом.
 # Ни один закрытый SHA не допускается. Незаполненная конфигурация блокирует запуск.
 SOURCES = {
-    "core": ("d041529453564cc07c7046f2892eeac13baf51881542e96eda454d2b1fdd4fcc","ef7810f8907e2f62236755f77e4e3cf2320e39c39fb0933ab5ffa8c5caad48bc",97,1207485),
-    "desktop": ("8f8e7d8477d8053b4e7432bc40ef536502b2dde99486af77ec600eeb9e36c730","111fd5ac7f9f5a06d121cab68aa1d0c593af57e3daf1c0490f430db210494400",220,2433084),
+    "core": ("059be7888be755a6efe42e78688aa67af7457da0d86f32ef3da947e0645dc45f","760ca88be86e23c5ced3f9f2023540942d6f6d33fabbde486b43abd45fd72260",97,1209089),
+    "desktop": ("454f7efc50c6cfdcc3ea9256f00a03a42aa62f4db342fdfbe8b5af108690b9d0","b1c84b7301a385df49d00c4812f7f00e149fcac02b04a5f318a9663d24c9d7ce",220,2435313),
 }
 OLD_DESKTOP = ("da9ce6901baa0cdc00e3adb6e15137ec7f7fcc19300a8973a0c7ecdd07ae9374","8b254a0e658d35f0b024e7053e3eb1ef894136ca9c0f8ea8acb0d461a5ace3ed",205,2179744)
 PREVIOUS_HIGHLIGHT_DESKTOP = ("a53bf4c7524f047bc9c91ed179da1a78584fe856dc52db22a291e69d2efa5098","d542fd7ec7260e548b2c3db95063d4c0b39e13d51dc3e89edcd16c84b77fa484",207,2233114)

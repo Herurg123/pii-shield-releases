@@ -45,8 +45,8 @@ def validate(plan):
     need(plan["version"]=="0.20.015","Профиль только 0.20.015")
     contract=read(ROOT/"contract.json")
     need(contract["public_sources"]==plan["sources"],"Контракт исходников изменился")
-    need((plan["sources"]["core"]["tree"],plan["sources"]["core"]["files"],plan["sources"]["core"]["bytes"])==("ef7810f8907e2f62236755f77e4e3cf2320e39c39fb0933ab5ffa8c5caad48bc",97,1207485),"Изменилось принятое дерево Core")
-    need((plan["sources"]["desktop"]["tree"],plan["sources"]["desktop"]["files"],plan["sources"]["desktop"]["bytes"])==("111fd5ac7f9f5a06d121cab68aa1d0c593af57e3daf1c0490f430db210494400",220,2433084),"Изменилось принятое дерево Desktop")
+    need((plan["sources"]["core"]["tree"],plan["sources"]["core"]["files"],plan["sources"]["core"]["bytes"])==("760ca88be86e23c5ced3f9f2023540942d6f6d33fabbde486b43abd45fd72260",97,1209089),"Изменилось принятое дерево Core")
+    need((plan["sources"]["desktop"]["tree"],plan["sources"]["desktop"]["files"],plan["sources"]["desktop"]["bytes"])==("b1c84b7301a385df49d00c4812f7f00e149fcac02b04a5f318a9663d24c9d7ce",220,2435313),"Изменилось принятое дерево Desktop")
     pins=literal(ROOT/"build_candidate_runtime.py","SOURCES")
     for role,src in plan["sources"].items():
         need(set(src)=={"repository","repository_id","commit","tree","files","bytes"},"Неизвестные данные исходника")
