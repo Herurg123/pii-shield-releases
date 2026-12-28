@@ -18,8 +18,8 @@ LICENSES/native-catalog содержит проверенные материал
 
 Исходный код можно скачивать отдельно от программы, бесплатно. Для данной версии используйте именно указанные снимки и архивы, а не текущую ветку main стороннего проекта.
 
-- [Core 0.1.0rc6](https://github.com/Herurg123/pii-shield-core/tree/d041529453564cc07c7046f2892eeac13baf51881542e96eda454d2b1fdd4fcc).
-- [Desktop 0.20.015](https://github.com/Herurg123/pii-shield-desktop/tree/8f8e7d8477d8053b4e7432bc40ef536502b2dde99486af77ec600eeb9e36c730).
+- [Core 0.1.0rc6](https://github.com/Herurg123/pii-shield-core/tree/059be7888be755a6efe42e78688aa67af7457da0d86f32ef3da947e0645dc45f).
+- [Desktop 0.20.015](https://github.com/Herurg123/pii-shield-desktop/tree/454f7efc50c6cfdcc3ea9256f00a03a42aa62f4db342fdfbe8b5af108690b9d0).
 - [MuPDF 1.28.2: исходный архив](https://mupdf.com/downloads/archive/mupdf-1.28.2-source.tar.gz); [PyMuPDF 1.28.2: исходный пакет](https://files.pythonhosted.org/packages/a3/fb/b6761fa2d5266f2cdb24c3b91f4023070ab7848381417678e7a289a1d52a/pymupdf-1.28.2.tar.gz).
 - [Qt 6.12.1: исходники модулей](https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/); [PySide6 6.12.1: исходный архив](https://download.qt.io/official_releases/QtForPython/pyside6/PySide6-6.12.1-src/pyside-setup-everywhere-src-6.12.1.tar.xz). Точные файлы и SHA-256 в реестре ниже. DLL и PYD остаются отдельными; пользователь вправе заменять их совместимыми модифицированными библиотеками. См. BUILD.md.
 - [lxml 6.2.1: исходный пакет](https://files.pythonhosted.org/packages/7c/b6/bf9f4746ced527642368ca56a9afe7f8c640fbf672c0f3d64d90f3d4a11f/lxml-6.2.1.tar.gz); [рецепт нативной сборки и libiconv](https://github.com/lxml/libxml2-win-binaries/tree/09829d8af2e63fff6891c7b9e1627fa53cb921b7); [libiconv](https://github.com/winlibs/libiconv/tree/accac417318a3eef7402685a268cab8037e62ba1). Рецепт проверки модифицированной библиотеки в BUILD.md.
