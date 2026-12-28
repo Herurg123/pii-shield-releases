@@ -1,14 +1,19 @@
-"""Локальные синтетические отрицательные проверки, без сети."""
+"""Автономные проверки stdlib; реальный pytest только в режиме --real-pytest."""
+import hashlib
+import os
+import subprocess
+import sys
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 from pathlib import Path
-from gate_rc6 import checked_junit, lock_check
+from gate_rc6 import checked_junit, lock_check, pytest_summary, validate_pytest_result, test_env as gate_test_env, SUBTEST_PROBE
 
 class GateTests(unittest.TestCase):
-    def run_xml(self, text, files=(), methods=()):
+    def run_xml(self, text, files=(), methods=(), **kwargs):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/"report.xml";p.write_text(text,encoding="utf-8")
-            return checked_junit(p,files,methods)
+            return checked_junit(p,files,methods,**kwargs)
     def test_pass(self):
         r=self.run_xml('<testsuite tests="1" failures="0" errors="0" skipped="0"><testcase classname="test_stage32_release_vault.Tests" name="test_x"/></testsuite>',["test_stage32_release_vault.py"],["test_x"])
         self.assertEqual(r["tests"],1)
@@ -38,5 +43,92 @@ class GateTests(unittest.TestCase):
             for raw in ("demo==1.0 --hash=sha256:"+"b"*64+"\n", f.read_text(encoding="utf-8")*2,"demo>=1.0\n"):
                 f.write_text(raw,encoding="utf-8")
                 with self.assertRaises(ValueError): lock_check(p,mapping,["demo"],1)
+
+    def test_summary(self):
+        self.assertEqual(pytest_summary("1177 passed, 72 subtests passed in 252.25s (0:04:12)\r\n"),(1177,72))
+        self.assertEqual(pytest_summary("=== 2 passed, 1 warning in 0.02s ===\n"),(2,0))
+        self.assertEqual(pytest_summary("2 passed, 5 subtests passed in 0.02s\n"),(2,5))
+    def test_bad_summary(self):
+        for log in ("", "2 passed", "2 passed in 0.02s\ntrailing", "2 passed in 0.02s\n2 passed in 0.02s", "0 passed in 0.02s", "5 subtests passed in 0.02s", "2 passed, 0 subtests passed in 0.02s", "2 passed, 3 passed in 0.02s", "2 passed, 1 subtests failed in 0.02s", "2 passed, 1 warning, 2 warnings in 0.02s", "2 passed, 1 unknown in 0.02s"):
+            with self.subTest(log=log), self.assertRaises(ValueError):
+                pytest_summary(log)
+        for label in ("failed", "error", "errors", "skipped", "xfailed", "xpassed", "deselected", "subtests failed", "subtests skipped"):
+            with self.subTest(label=label), self.assertRaises(ValueError):
+                pytest_summary("2 passed, 1 "+label+" in 0.02s")
+    def test_subtest_counts(self):
+        xml='<testsuite tests="7" failures="0" errors="0" skipped="0"><testcase classname="test_a.C" name="test_x"/><testcase classname="test_a" name="test_y"/></testsuite>'
+        r=self.run_xml(xml,["test_a.py"],["test_x","test_y"],summary=(2,5))
+        self.assertEqual((r["tests"],r["subtests"],r["junit_tests"]),(2,5,7))
+        self.assertEqual(r["sha256"],hashlib.sha256(xml.encode()).hexdigest())
+        for summary in (None,(1,6),(2,4),(2,6),(3,4),(0,7),(2,-1),(True,6)):
+            with self.subTest(summary=summary), self.assertRaises(ValueError):
+                self.run_xml(xml,summary=summary)
+        for files, methods in ((["missing.py"],()),((),["missing"])):
+            with self.subTest(files=files,methods=methods), self.assertRaises(ValueError):
+                self.run_xml(xml,files,methods,summary=(2,5))
+    def test_corrupt_xml(self):
+        row='<testcase classname="test_a.C" name="test_x"/>'
+        suite='<testsuite tests="7" failures="0" errors="0" skipped="0">'+row+row.replace('test_x','test_y')+'</testsuite>'
+        for xml in ("",suite[:-4],"<wrong>"+suite+"</wrong>",suite.replace(row,"",1),suite.replace('test_y','test_x'),suite.replace('tests="7"','tests="1"'),suite.replace('tests="7"','tests="0"'),suite.replace('skipped="0"','skipped="1"'),suite.replace('errors="0"','errors="1"'),suite.replace('failures="0"','failures="1"'),"<testsuites>"+suite+row+"</testsuites>","<testsuites>"+suite+suite+"</testsuites>",suite.replace(row,"<other>"+row+"</other>"),suite.replace('name="test_y"','name=""')):
+            with self.subTest(xml=xml), self.assertRaises((ValueError,ET.ParseError)):
+                self.run_xml(xml,summary=(2,5))
+        for marker in ("failure","error","skipped"):
+            xml=suite.replace(row,row[:-2]+"><"+marker+"/></testcase>")
+            with self.subTest(marker=marker), self.assertRaises(ValueError):
+                self.run_xml(xml,summary=(2,5))
+    def test_synthetic_windows_counts(self):
+        rows="".join('<testcase classname="test_a.C" name="test_%d"/>'%i for i in range(1177))
+        suite='<testsuite tests="1249" failures="0" errors="0" skipped="0">'+rows+'</testsuite>'
+        result=self.run_xml('<testsuites tests="1249">'+suite+'</testsuites>',summary=pytest_summary("1177 passed, 72 subtests passed in 252.25s (0:04:12)"))
+        self.assertEqual((result["tests"],result["subtests"],result["junit_tests"]),(1177,72,1249))
+        for key, value in (("tests",1248),("errors",1),("failures",1),("skipped",1)):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                self.run_xml('<testsuites %s="%d">'%(key,value)+suite+'</testsuites>',summary=(1177,72))
+
+    def test_process_gate(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/"report.xml"
+            p.write_text('<testsuite tests="7" failures="0" errors="0" skipped="0"><testcase name="test_x"/><testcase name="test_y"/></testsuite>',encoding="utf-8")
+            for log, rc in (("2 passed, 5 subtests passed in 0.02s",1),("2 passed, 5 subtests passed in 0.02s",5),("2 passed, 4 subtests passed in 0.02s",0),("1 passed, 6 subtests passed in 0.02s",0),("2 passed, 1 skipped, 4 subtests passed in 0.02s",0),("1 deselected\n2 passed, 5 subtests passed in 0.02s",0)):
+                with self.subTest(log=log,rc=rc), self.assertRaises(ValueError):
+                    validate_pytest_result(p,log,rc)
+            p.unlink()
+            with self.assertRaises(FileNotFoundError):
+                validate_pytest_result(p,"2 passed, 5 subtests passed in 0.02s",0)
+
+    def check_real_pytest_reports(self):
+        # Реальный локальный pytest; версия фиксируется в выводе, не выдаётся за 9.2.0.
+        import pytest
+        print("LOCAL_PYTEST_VERSION",pytest.__version__,flush=True)
+        cases=(
+            ("pass",SUBTEST_PROBE,None),
+            ("native_fail",SUBTEST_PROBE.replace("assert i < 2","assert i < 1"),"failure"),
+            ("native_skip",SUBTEST_PROBE.replace("assert i < 2","if i == 1: pytest.skip('synthetic')"),"skipped"),
+            ("unittest_fail",SUBTEST_PROBE.replace("self.assertLess(i, 3)","self.assertLess(i, 2)"),"failure"),
+            ("unittest_skip",SUBTEST_PROBE.replace("self.assertLess(i, 3)","if i == 2: self.skipTest('synthetic')"),"skipped"),
+        )
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            for label, code, marker in cases:
+                with self.subTest(label=label):
+                    name="test_probe_"+label+".py"
+                    (root/name).write_text(code,encoding="utf-8")
+                    report=root/(label+".xml")
+                    proc=subprocess.run([sys.executable,"-I","-m","pytest","-q","-rs","--color=no","--import-mode=importlib","--junitxml="+str(report),name],cwd=root,env=gate_test_env(os.environ),stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=60)
+                    log=proc.stdout.decode("utf-8","replace")
+                    print("LOCAL_REAL_PYTEST",label,proc.returncode,log.strip().splitlines()[-1],flush=True)
+                    if marker is None:
+                        r=validate_pytest_result(report,log,proc.returncode,[name],["test_unittest","test_native"])
+                        self.assertEqual((r["tests"],r["subtests"],r["junit_tests"]),(2,5,7))
+                    else:
+                        self.assertTrue(any(node.tag==marker for node in ET.parse(report).getroot().iter()))
+                        with self.assertRaises(ValueError):
+                            validate_pytest_result(report,log,proc.returncode)
+                        with self.assertRaises(ValueError):
+                            checked_junit(report,summary=(2,5))
 if __name__=="__main__":
-    unittest.main()
+    if sys.argv[1:] == ["--real-pytest"]:
+        unittest.main(argv=[sys.argv[0], "GateTests.check_real_pytest_reports"])
+    else:
+        print("LOCAL_REAL_PYTEST_NOT_RUN (use --real-pytest)", flush=True)
+        unittest.main()
