@@ -197,31 +197,43 @@ PAYLOAD_CASES = (
     "symlink", "reserved path", "traversal", "wrong ZIP SHA", "wrong manifest SHA",
     "changed README", "changed member", "unexpected empty dir", "case collision",
 )
-PAYLOAD_DIAGNOSTIC = "README PDF verified: exact source digest, version, Russian text and public links\n"
+# Машинный результат передаётся отдельным файлом, независимо от stdout.
+PAYLOAD_ADAPTER = '''import json
+from pathlib import Path
+import runpy
+import sys
+script, draft, result = map(Path, sys.argv[1:])
+sys.path.insert(0, str(script.parent))
+rows = runpy.run_path(str(script), run_name="payload_probe_source")["probe"](draft)
+with result.open("x", encoding="utf-8", newline="\\n") as f:
+    json.dump(rows, f, ensure_ascii=True, indent=2, allow_nan=False)
+raise SystemExit(0 if all(r["matches"] for r in rows) else 1)
+'''
 
 
 def payload_sources(src):
     result = {}
     for name, expected in PAYLOAD_SOURCE_BLOBS.items():
-        raw = (Path(src)/name).read_bytes()
+        path = Path(src)/name
+        need(path.is_file() and not path.is_symlink() and path.resolve().is_relative_to(Path(src).resolve()),
+             "Invalid payload source: " + name)
+        raw = path.read_bytes()
         blob = hashlib.sha256(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
         need(blob == expected, "Payload source changed: " + name)
         result[name] = {"git_sha256_blob": blob, "sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw)}
     return result
 
 
-def validate_payload_result(stdout, stderr, returncode):
-    need(type(returncode) is int and returncode == 0 and stderr == b"", "Payload CLI failed or wrote stderr")
-    text = stdout.decode("utf-8", "strict").replace("\r\n", "\n")
-    prefix = PAYLOAD_DIAGNOSTIC * 2
-    need(text.startswith(prefix), "Missing exact payload PDF diagnostics")
+def validate_payload_result(machine, stderr, returncode):
+    need(type(returncode) is int and returncode == 0 and stderr == b"", "Payload process failed or wrote stderr")
+    need(0 < len(machine) <= 65536, "Payload JSON size")
     def unique_keys(pairs):
         obj = {}
         for key, value in pairs:
             need(key not in obj, "Duplicate payload JSON key")
             obj[key] = value
         return obj
-    rows = json.loads(text[len(prefix):], object_pairs_hook=unique_keys)
+    rows = json.loads(machine.decode("utf-8", "strict"), object_pairs_hook=unique_keys)
     need(type(rows) is list and len(rows) == len(PAYLOAD_CASES) == 16, "Incomplete payload scenarios")
     for i, (row, name) in enumerate(zip(rows, PAYLOAD_CASES)):
         need(type(row) is dict and set(row) == {"case", "expected", "observed", "matches"}, "Invalid payload row")
@@ -232,34 +244,166 @@ def validate_payload_result(stdout, stderr, returncode):
     return rows
 
 
+PAYLOAD_FILES = ("desktop-payload.stdout", "desktop-payload.stderr", "desktop-payload-machine.json")
+PAYLOAD_DRAFT_NAME = "payload-probe-01-synthetic-readme.md"
+PAYLOAD_RECEIPT = "desktop-payload-results.json"
+
+
+def payload_diagnostics(out, phase, exc, returncode):
+    # В публичный журнал попадают только размеры, хеши и фрагменты из закрытого списка.
+    allowed = {"README PDF verified: exact source digest, version, Russian text and public links",
+               "README PDF unreadable", "README source checksum mismatch",
+               "README version or Russian text missing", "README PDF text differs from Markdown",
+               "Incorrect README PDF link annotations", "Empty README PDF page",
+               "README title must match current app version", "README links must match the approved public destinations"}
+    safe_lines = allowed | {"ValueError: " + x for x in allowed} | {
+        "ModuleNotFoundError: No module named '" + name + "'" for name in ("fitz", "markdown_it", "bs4")}
+    reason = str(exc)
+    safe_reasons = {"Payload process failed or wrote stderr", "Payload JSON size", "Duplicate payload JSON key",
+                    "Incomplete payload scenarios", "Invalid payload row", "Missing or invalid payload output",
+                    "Payload synthetic draft changed", "Payload process wrote stderr", "Payload sources changed during probe",
+                    "Incomplete or stale early payload evidence", "Early payload receipt changed", "Payload output must be fresh"}
+    safe_reasons.update("Wrong payload scenario: " + name for name in PAYLOAD_CASES)
+    safe_reasons.update(prefix + name for prefix in ("Invalid payload source: ", "Payload source changed: ")
+                        for name in PAYLOAD_SOURCE_BLOBS)
+    data = {"phase": phase, "exception": type(exc).__name__, "exit": returncode, "files": {},
+            "reason": reason if reason in safe_reasons else "[redacted]"}
+    for name in PAYLOAD_FILES:
+        path = Path(out)/name
+        try:
+            if not path.is_file() or path.is_symlink():
+                data["files"][name] = {"status": "missing_or_invalid"}
+                continue
+            size = path.stat().st_size
+            with path.open("rb") as f:
+                sample = f.read(1024)
+                f.seek(max(len(sample), size - 1024))
+                tail = f.read(1024)
+            lines = sample.decode("utf-8", "replace").splitlines()[:4]
+            lines += (tail or sample).decode("utf-8", "replace").splitlines()[-4:]
+            preview = [line if line in safe_lines else "[redacted line]" for line in lines]
+            data["files"][name] = {"bytes": size, "sha256": sha(path),
+                                   "preview": preview, "sample_crlf": sample.count(b"\r\n"),
+                                   "sample_lf": sample.count(b"\n"), "sample_bom": sample.startswith(b"\xef\xbb\xbf")}
+        except OSError:
+            data["files"][name] = {"status": "unreadable"}
+    # При ненулевом exit показываем известные имена и bool, но не принимаем их за результат.
+    data["machine_diagnostic"] = {"status": "unavailable"}
+    try:
+        machine = Path(out)/PAYLOAD_FILES[2]
+        if machine.is_file() and not machine.is_symlink():
+            with machine.open("rb") as f:
+                raw = f.read(65537)
+            need(0 < len(raw) <= 65536, "Payload JSON size")
+            def unique_keys(pairs):
+                obj = {}
+                for key, value in pairs:
+                    need(key not in obj, "Duplicate payload JSON key")
+                    obj[key] = value
+                return obj
+            rows = json.loads(raw.decode("utf-8", "strict"), object_pairs_hook=unique_keys)
+            if type(rows) is list:
+                safe_rows = []
+                for row in rows[:16]:
+                    if type(row) is not dict:
+                        safe_rows.append({"case": "[invalid row]"})
+                        continue
+                    case = row.get("case")
+                    safe_rows.append({"case": case if type(case) is str and case in PAYLOAD_CASES else "[redacted case]",
+                                      **{key: row.get(key) if type(row.get(key)) is bool else None
+                                         for key in ("expected", "observed", "matches")}})
+                data["machine_diagnostic"] = {"status": "diagnostic_only", "count": len(rows), "rows": safe_rows}
+            else:
+                data["machine_diagnostic"] = {"status": "invalid_root"}
+    except (OSError, ValueError, UnicodeError, RecursionError):
+        data["machine_diagnostic"] = {"status": "invalid_or_unreadable"}
+    return data
+
+
+def payload_receipt_data(src, out, returncode):
+    src, out = Path(src), Path(out)
+    draft = out/PAYLOAD_DRAFT_NAME
+    log, errors, machine = (out/name for name in PAYLOAD_FILES)
+    for path in (draft, log, errors, machine):
+        need(path.is_file() and not path.is_symlink(), "Missing or invalid payload output")
+    need(sha(draft) == PAYLOAD_DRAFT_SHA256, "Payload synthetic draft changed")
+    need(errors.stat().st_size == 0, "Payload process wrote stderr")
+    with machine.open("rb") as f:
+        raw = f.read(65537)
+    rows = validate_payload_result(raw, b"", returncode)
+    return {"tests": len(rows), "positive": 1, "negative": 15, "failures": 0, "errors": 0, "skipped": 0,
+            "exit": returncode, "sha256": sha(log), "stdout_bytes": log.stat().st_size,
+            "stderr_bytes": 0, "stderr_sha256": sha(errors), "machine_bytes": len(raw),
+            "machine_sha256": hashlib.sha256(raw).hexdigest(), "draft_sha256": sha(draft),
+            "source_files": payload_sources(src), "cases": rows}
+
+
 def payload_probe(py, src, out, env):
     src, out = Path(src).resolve(), Path(out).resolve()
-    sources = payload_sources(src)
-    draft = out/"payload-probe-01-synthetic-readme.md"
-    with draft.open("xb") as f:
-        f.write(PAYLOAD_DRAFT)
-    need(sha(draft) == PAYLOAD_DRAFT_SHA256, "Payload synthetic draft changed")
-    # Без -I: штатный CLI импортирует соседние модули scripts из проверенного снимка.
-    proc = subprocess.run([str(py), str(src/"scripts/test_release_payload_gate.py"), str(draft)],
-                          cwd=src, env=env, timeout=300, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    log = out/"desktop-payload.stdout"
-    with log.open("xb") as f:
-        f.write(proc.stdout)
-    with (out/"desktop-payload.stderr").open("xb") as f:
-        f.write(proc.stderr)
-    need(payload_sources(src) == sources and sha(draft) == PAYLOAD_DRAFT_SHA256, "Payload inputs changed during CLI")
-    rows = validate_payload_result(proc.stdout, proc.stderr, proc.returncode)
-    result = {"tests": len(rows), "positive": 1, "negative": 15, "failures": 0, "errors": 0, "skipped": 0,
-              "exit": proc.returncode, "sha256": sha(log), "stdout_bytes": len(proc.stdout),
-              "stderr_bytes": len(proc.stderr), "draft_sha256": sha(draft), "source_files": sources, "cases": rows}
-    save_new(out/"desktop-payload-results.json", result)
-    print("STRICT_PAYLOAD_PROBE_PASS", json.dumps(result, sort_keys=True), flush=True)
-    return result
+    # Каталог создан единожды специально для раннего обязательного probe.
+    phase, returncode = "inputs", None
+    success = out/PAYLOAD_RECEIPT
+    try:
+        need(out.is_dir() and not any(out.iterdir()), "Payload output must be fresh")
+        sources = payload_sources(src)
+        draft = out/PAYLOAD_DRAFT_NAME
+        with draft.open("xb") as f:
+            f.write(PAYLOAD_DRAFT)
+        need(sha(draft) == PAYLOAD_DRAFT_SHA256, "Payload synthetic draft changed")
+        phase = "process"
+        log, errors, machine = (out/name for name in PAYLOAD_FILES)
+        # -I исключает PYTHONPATH/user site, явный путь указывает на проверенные соседние модули.
+        with log.open("xb") as stdout, errors.open("xb") as stderr:
+            proc = subprocess.run([str(py), "-I", "-B", "-X", "utf8", "-u", "-c", PAYLOAD_ADAPTER,
+                                   str(src/"scripts/test_release_payload_gate.py"), str(draft), str(machine)],
+                                  cwd=src, env=test_env(env), timeout=300, stdout=stdout, stderr=stderr)
+        returncode = proc.returncode
+        phase = "validation"
+        result = payload_receipt_data(src, out, returncode)
+        need(result["source_files"] == sources, "Payload sources changed during probe")
+        phase = "receipt"
+        save_new(success, result)
+        print("STRICT_PAYLOAD_PROBE_PASS", json.dumps(result, sort_keys=True), flush=True)
+        return result
+    except Exception as exc:
+        # Сохраняем ограниченную безопасную диагностику даже при timeout/ошибке запуска/JSON.
+        # Raw-файлы остаются в рабочем каталоге, JSON в CI log переживает его очистку.
+        payload_failure(out, phase, exc, returncode)
 
 
-def gui_gate(py, src, out, env, contract, public_core):
+def payload_failure(out, phase, exc, returncode):
+    data = payload_diagnostics(out, phase, exc, returncode)
+    try:
+        (out/PAYLOAD_RECEIPT).unlink(missing_ok=True)
+        data["success_receipt_removed"] = True
+    except OSError:
+        data["success_receipt_removed"] = False
+    print("STRICT_PAYLOAD_PROBE_FAIL", json.dumps(data, ensure_ascii=True, sort_keys=True), flush=True)
+    try:
+        save_new(out/"desktop-payload-failure.json", data)
+    except OSError:
+        print("PAYLOAD_FAILURE_RECEIPT_WRITE_FAILED", flush=True)
+    raise ValueError("PAYLOAD-PROBE-01 failed at " + phase) from None
+
+
+def require_early_payload(src, out, receipt):
+    out = Path(out)
+    try:
+        need({p.name for p in out.iterdir()} == set(PAYLOAD_FILES) | {PAYLOAD_DRAFT_NAME, PAYLOAD_RECEIPT},
+             "Incomplete or stale early payload evidence")
+        saved = out/PAYLOAD_RECEIPT
+        exact = json.dumps(receipt, ensure_ascii=False, sort_keys=True, indent=2)
+        need(saved.is_file() and not saved.is_symlink() and saved.read_text(encoding="utf-8") == exact and
+             json.dumps(payload_receipt_data(src, out, 0), ensure_ascii=False, sort_keys=True, indent=2) == exact,
+             "Early payload receipt changed")
+        return receipt
+    except Exception as exc:
+        payload_failure(out, "early-recheck", exc, None)
+
+
+def gui_gate(py, src, out, env, contract, public_core, payload):
     src, out = Path(src).resolve(), Path(out).resolve()
-    out.mkdir(parents=True, exist_ok=False)
+    payload = require_early_payload(src, out, payload)
     env = test_env(env)
     env["QT_QPA_PLATFORM"]="offscreen"
     manifest=load(src/"docs/ENGINE_SNAPSHOT.json")
@@ -277,7 +421,6 @@ def gui_gate(py, src, out, env, contract, public_core):
         reports.append(pytest_report(py,src,[path],out/("embedded-%02d.xml"%i),env))
     base=pytest_report(py,src,["tests/test_core.py","tests/test_gui.py","tests/test_source_preview_identity.py"],out/"desktop-base.xml",env)
     scripts=pytest_report(py,src,["scripts/test_check_tracked_safety.py"],out/"desktop-scripts.xml",env)
-    payload=payload_probe(py,src,out,env)
     p=subprocess.run([str(py),"-u","scripts/run_gui_ci.py"],cwd=src,env=env,timeout=3600,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
     log=out/"desktop-gui.log"
     with log.open("xb") as f: f.write(p.stdout)
