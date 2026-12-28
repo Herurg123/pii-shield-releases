@@ -9,7 +9,7 @@ import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from gate_rc6 import checked_junit, lock_check, pytest_summary, validate_pytest_result, test_env as gate_test_env, SUBTEST_PROBE
-from gate_rc6 import PAYLOAD_CASES, PAYLOAD_DIAGNOSTIC, PAYLOAD_DRAFT, PAYLOAD_DRAFT_SHA256, validate_payload_result, payload_sources
+from gate_rc6 import PAYLOAD_CASES, PAYLOAD_DRAFT, PAYLOAD_DRAFT_SHA256, validate_payload_result, payload_sources
 
 class GateTests(unittest.TestCase):
     def run_xml(self, text, files=(), methods=(), **kwargs):
@@ -98,13 +98,10 @@ class GateTests(unittest.TestCase):
             with self.assertRaises(FileNotFoundError):
                 validate_pytest_result(p,"2 passed, 5 subtests passed in 0.02s",0)
 
-    def test_payload_real_stdout_fixture(self):
-        # Воспроизводим сохранённый stdout независимого настоящего CLI; это проверка парсера.
+    def test_payload_machine_result(self):
         rows = [{"case": name, "expected": i == 0, "observed": i == 0, "matches": True}
                 for i, name in enumerate(PAYLOAD_CASES)]
-        raw = (PAYLOAD_DIAGNOSTIC * 2 + json.dumps(rows, indent=2) + "\n").encode("utf-8")
-        self.assertEqual(len(raw), 1850)
-        self.assertEqual(hashlib.sha256(raw).hexdigest(), "419dd46195ea228f9f21135d72298643e13a70e525eacd21a479bdeced82d1a1")
+        raw = json.dumps(rows, indent=2).encode("utf-8")
         self.assertEqual(validate_payload_result(raw, b"", 0), rows)
         self.assertEqual(validate_payload_result(raw.replace(b"\n", b"\r\n"), b"", 0), rows)
         self.assertEqual(hashlib.sha256(PAYLOAD_DRAFT).hexdigest(), PAYLOAD_DRAFT_SHA256)
@@ -113,18 +110,17 @@ class GateTests(unittest.TestCase):
     def test_payload_reject_invalid_results(self):
         rows = [{"case": name, "expected": i == 0, "observed": i == 0, "matches": True}
                 for i, name in enumerate(PAYLOAD_CASES)]
-        prefix = (PAYLOAD_DIAGNOSTIC * 2).encode("utf-8")
         def output(value):
-            return prefix + json.dumps(value).encode("utf-8") + b"\n"
+            return json.dumps(value).encode("utf-8") + b"\n"
         good = output(rows)
         for label, raw, stderr, rc in (
             ("exit", good, b"", 1), ("stderr", good, b"unexpected", 0),
             ("missing", b"", b"", 0), ("truncated", good[:-3], b"", 0),
-            ("missing diagnostic", good[len(PAYLOAD_DIAGNOSTIC):], b"", 0),
-            ("extra diagnostic", PAYLOAD_DIAGNOSTIC.encode() + good, b"", 0),
+            ("diagnostic in machine", b"diagnostic\n" + good, b"", 0),
             ("trailing text", good + b"unexpected", b"", 0),
             ("second JSON", good + b"[]", b"", 0),
             ("invalid UTF8", good + b"\xff", b"", 0),
+            ("oversize", good + b" " * 65536, b"", 0),
             ("duplicate key", good.replace(b'"matches": true', b'"matches": false, "matches": true', 1), b"", 0),
             ("missing case", output(rows[:-1]), b"", 0),
             ("duplicate case", output(rows[:-1] + [rows[0]]), b"", 0),
@@ -149,12 +145,118 @@ class GateTests(unittest.TestCase):
     def test_payload_source_binding(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
-            with self.assertRaises(FileNotFoundError):
+            with self.assertRaises(ValueError):
                 payload_sources(root)
             (root/"scripts").mkdir()
             (root/"scripts/test_release_payload_gate.py").write_bytes(b"not approved")
             with self.assertRaises(ValueError):
                 payload_sources(root)
+
+    def test_payload_adapter_process_and_early_receipt(self):
+        # Синтетические процессы проверяют только транспорт и fail-closed, не продукт.
+        from contextlib import redirect_stdout
+        from io import StringIO
+        from unittest.mock import patch
+        import gate_rc6 as gate
+        rows = [{"case": name, "expected": i == 0, "observed": i == 0, "matches": True}
+                for i, name in enumerate(PAYLOAD_CASES)]
+        base = "from pathlib import Path\nimport sys\ndef probe(draft):\n"
+        for label, code, accepted in (
+            ("quiet", "    return " + repr(rows), True),
+            ("arbitrary_stdout", "    sys.stdout.buffer.write(b'\\xff [fake JSON]\\r\\nC:/PRIVATE_TEST_PATH\\n')\n    return " + repr(rows), True),
+            ("nonzero", "    return " + repr([dict(rows[0], matches=False)] + rows[1:]), False),
+            ("stderr", "    print('PRIVATE_TEST_PATH',file=sys.stderr)\n    return " + repr(rows), False),
+            ("missing_machine", "    print('PRIVATE_TEST_PATH')\n    raise SystemExit(0)", False),
+            ("bad_machine", "    return " + repr(rows[:-1]), False),
+            ("changed_draft", "    draft.write_bytes(b'changed')\n    return " + repr(rows), False),
+            ("changed_source", "    Path(__file__).write_bytes(b'changed')\n    return " + repr(rows), False),
+        ):
+            with self.subTest(label=label), tempfile.TemporaryDirectory() as d:
+                src = Path(d)/"src"
+                (src/"scripts").mkdir(parents=True)
+                script = src/"scripts/test_release_payload_gate.py"
+                raw = (base + code + "\n").encode("utf-8")
+                script.write_bytes(raw)
+                pins = {"scripts/test_release_payload_gate.py": hashlib.sha256(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()}
+                out = Path(d)/"out"
+                out.mkdir()
+                log = StringIO()
+                with patch.object(gate, "PAYLOAD_SOURCE_BLOBS", pins), redirect_stdout(log):
+                    if accepted:
+                        receipt = gate.payload_probe(sys.executable, src, out, os.environ)
+                        self.assertEqual(receipt["tests"], 16)
+                        self.assertEqual(gate.require_early_payload(src, out, receipt), receipt)
+                        (out/gate.PAYLOAD_FILES[0]).write_bytes(b"changed")
+                        with self.assertRaises(ValueError):
+                            gate.require_early_payload(src, out, receipt)
+                    else:
+                        with self.assertRaises(ValueError):
+                            gate.payload_probe(sys.executable, src, out, os.environ)
+                self.assertFalse((out/gate.PAYLOAD_RECEIPT).exists())
+                self.assertTrue((out/"desktop-payload-failure.json").is_file())
+                self.assertIn("STRICT_PAYLOAD_PROBE_FAIL", log.getvalue())
+                self.assertNotIn("PRIVATE_TEST_PATH", log.getvalue())
+                self.assertEqual("STRICT_PAYLOAD_PROBE_PASS" in log.getvalue(), accepted)
+                if label == "nonzero":
+                    diagnostic = json.loads((out/"desktop-payload-failure.json").read_text(encoding="utf-8"))["machine_diagnostic"]
+                    self.assertEqual(diagnostic["status"], "diagnostic_only")
+                    self.assertEqual(diagnostic["count"], 16)
+                    self.assertIs(diagnostic["rows"][0]["matches"], False)
+
+    def test_payload_launch_and_timeout_diagnostics(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        from unittest.mock import patch
+        import gate_rc6 as gate
+        for label in ("launch", "timeout"):
+            with self.subTest(label=label), tempfile.TemporaryDirectory() as d:
+                root = Path(d)
+                (root/"scripts").mkdir()
+                raw = b"synthetic"
+                (root/"scripts/test_release_payload_gate.py").write_bytes(raw)
+                pins = {"scripts/test_release_payload_gate.py": hashlib.sha256(b"blob 9\0" + raw).hexdigest()}
+                out = root/"out"
+                out.mkdir()
+                def fail(*args, **kwargs):
+                    kwargs["stdout"].write(b"partial PRIVATE_TEST_PATH\n")
+                    if label == "timeout":
+                        raise subprocess.TimeoutExpired("private command", 300)
+                    raise OSError("private path")
+                log = StringIO()
+                with patch.object(gate, "PAYLOAD_SOURCE_BLOBS", pins), patch.object(gate.subprocess, "run", side_effect=fail), redirect_stdout(log):
+                    with self.assertRaises(ValueError):
+                        gate.payload_probe(sys.executable, root, out, os.environ)
+                self.assertEqual((out/gate.PAYLOAD_FILES[0]).read_bytes(), b"partial PRIVATE_TEST_PATH\n")
+                self.assertFalse((out/gate.PAYLOAD_RECEIPT).exists())
+                evidence = json.loads((out/"desktop-payload-failure.json").read_text(encoding="utf-8"))
+                self.assertEqual(evidence["phase"], "process")
+                self.assertEqual(evidence["files"][gate.PAYLOAD_FILES[0]]["bytes"], 26)
+                self.assertNotIn("PRIVATE_TEST_PATH", log.getvalue())
+                self.assertNotIn("private command", log.getvalue())
+
+    def test_payload_failure_receipt_unwritable(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        from unittest.mock import patch
+        import gate_rc6 as gate
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d)
+            log = StringIO()
+            with patch.object(gate, "save_new", side_effect=OSError("PRIVATE_TEST_PATH")), redirect_stdout(log):
+                with self.assertRaisesRegex(ValueError, "PAYLOAD-PROBE-01 failed at process"):
+                    gate.payload_failure(out, "process", OSError("PRIVATE_TEST_PATH"), None)
+            self.assertIn("STRICT_PAYLOAD_PROBE_FAIL", log.getvalue())
+            self.assertIn("PAYLOAD_FAILURE_RECEIPT_WRITE_FAILED", log.getvalue())
+            self.assertNotIn("PRIVATE_TEST_PATH", log.getvalue())
+            self.assertFalse((out/gate.PAYLOAD_RECEIPT).exists())
+
+    def check_real_payload(self, source):
+        # Явный локальный режим; plan остаётся полностью автономным stdlib.
+        import gate_rc6 as gate
+        with tempfile.TemporaryDirectory() as d:
+            result = gate.payload_probe(sys.executable, Path(source).resolve(), Path(d), os.environ)
+            self.assertEqual(result["tests"], 16)
+            self.assertEqual(gate.require_early_payload(source, d, result), result)
 
     def check_real_pytest_reports(self):
         # Реальный локальный pytest; версия фиксируется в выводе, не выдаётся за 9.2.0.
@@ -187,8 +289,11 @@ class GateTests(unittest.TestCase):
                         with self.assertRaises(ValueError):
                             checked_junit(report,summary=(2,5))
 if __name__=="__main__":
-    if sys.argv[1:] == ["--real-pytest"]:
+    if len(sys.argv) == 3 and sys.argv[1] == "--real-payload":
+        GateTests("check_real_payload").check_real_payload(sys.argv[2])
+    elif sys.argv[1:] == ["--real-pytest"]:
         unittest.main(argv=[sys.argv[0], "GateTests.check_real_pytest_reports"])
     else:
         print("LOCAL_REAL_PYTEST_NOT_RUN (use --real-pytest)", flush=True)
+        print("LOCAL_REAL_PAYLOAD_NOT_RUN (use --real-payload <desktop-dir>)", flush=True)
         unittest.main()
