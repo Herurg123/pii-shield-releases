@@ -19,31 +19,66 @@ def load(path):
 def save_new(path, data):
     with Path(path).open("x", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, sort_keys=True, indent=2)
-def junit(path, files=(), methods=()):
-    root = ET.parse(path).getroot()
+def pytest_summary(log):
+    # Принимаем ровно одну завершающую строку штатной сводки pytest.
+    pattern = re.compile(r"(\d+ [a-z]+(?: [a-z]+)*(?:, \d+ [a-z]+(?: [a-z]+)*)*) in \d+(?:\.\d+)?s(?: \(\d+:\d{2}:\d{2}\))?")
+    lines = [line.strip().strip("= ") for line in log.splitlines() if line.strip()]
+    matches = [(i, m) for i, line in enumerate(lines) if (m := pattern.fullmatch(line))]
+    need(len(matches) == 1 and matches[0][0] == len(lines)-1, "Missing or ambiguous pytest summary")
+    counts = {}
+    for item in matches[0][1][1].split(", "):
+        value, label = item.split(" ", 1)
+        need(label in {"passed", "subtests passed", "warning", "warnings"} and label not in counts and int(value) > 0, "Incomplete or invalid pytest summary")
+        counts[label] = int(value)
+    need(counts.get("passed", 0) > 0 and not {"warning", "warnings"} <= counts.keys(), "No ordinary tests or ambiguous warnings")
+    return counts["passed"], counts.get("subtests passed", 0)
+
+
+def junit(path, files=(), methods=(), *, summary=None):
+    raw = Path(path).read_bytes()
+    root = ET.fromstring(raw)
+    need(root.tag in {"testsuite", "testsuites"}, "Invalid JUnit root")
     suites = [root] if root.tag == "testsuite" else list(root.findall("testsuite"))
-    need(bool(suites), "No JUnit suite")
+    need(bool(suites) and len(list(root.iter("testsuite"))) == len(suites), "No or nested JUnit suite")
+    if summary is not None:
+        need(len(suites) == 1, "Expected one pytest JUnit suite")
+        passed, subtests = summary
+        need(type(passed) is int and passed > 0 and type(subtests) is int and subtests >= 0, "Invalid pytest counts")
     cases = []
+    total = 0
     for suite in suites:
         count = int(suite.attrib["tests"])
         rows = suite.findall("testcase")
-        need(count > 0 and count == len(rows), "Empty or inconsistent JUnit")
+        need(count > 0 and 0 < len(rows) <= count, "Empty or inconsistent JUnit")
+        if summary is None:
+            need(count == len(rows), "Unconfirmed JUnit subtests")
         need(all(int(suite.attrib[k]) == 0 for k in ("failures", "errors", "skipped")), "FAIL/ERROR/SKIP")
-        need(not any(node.tag in {"failure", "error", "skipped"} for node in suite.iter()), "Failed case")
         cases.extend(rows)
-    names = [c.attrib["name"].split("[", 1)[0] for c in cases]
-    classes = [c.attrib.get("classname", "") for c in cases]
+        total += count
+    if root.tag == "testsuites":
+        need(all(node.tag == "testsuite" for node in root), "Unexpected JUnit wrapper child")
+        for key, expected in (("tests", total), ("failures", 0), ("errors", 0), ("skipped", 0)):
+            need(key not in root.attrib or int(root.attrib[key]) == expected, "Inconsistent JUnit wrapper")
+    need(len(list(root.iter("testcase"))) == len(cases), "Unexpected JUnit case location")
+    need(not any(node.tag in {"failure", "error", "skipped"} for node in root.iter()), "Failed case")
+    if summary is None:
+        passed, subtests = len(cases), 0
+    need(len(cases) == passed and total == passed + subtests, "JUnit/pytest count mismatch")
+    identities = [(c.attrib.get("classname", ""), c.attrib["name"]) for c in cases]
+    need(all(name.strip() for _, name in identities) and len(set(identities)) == len(identities), "Empty or duplicate JUnit case")
+    names = [name.split("[", 1)[0] for _, name in identities]
+    classes = [classname for classname, _ in identities]
     for test_file in files:
         stem = Path(test_file).stem
         need(any(stem in name.split(".") for name in classes), "Missing module: " + stem)
     for method in methods:
         need(method in names, "Missing method: " + method)
-    return {"tests": len(cases), "failures": 0, "errors": 0, "skipped": 0, "sha256": sha(path)}
+    return {"tests": passed, "subtests": subtests, "junit_tests": total, "failures": 0, "errors": 0, "skipped": 0, "sha256": hashlib.sha256(raw).hexdigest()}
 
-def checked_junit(report, files=(), methods=()):
-    result = junit(report, files, methods)
-    result["sha256"] = sha(report)
-    return result
+
+def checked_junit(report, files=(), methods=(), *, summary=None):
+    return junit(report, files, methods, summary=summary)
+
 
 def test_env(env):
     result = {k:v for k,v in env.items() if not re.search(r"TOKEN|SECRET|PASSWORD|CREDENTIAL",k,re.I)}
@@ -55,22 +90,80 @@ def test_env(env):
 def command(py, args, cwd, env, timeout=3600):
     subprocess.run([str(py), *map(str,args)], cwd=cwd, env=env, check=True, timeout=timeout)
 
+
+def validate_pytest_result(report, log, returncode, files=(), methods=()):
+    need(returncode==0 and not re.search(r"\b[1-9]\d* (?:skipped|xfailed|xpassed|deselected)\b",log),"Incomplete pytest suite")
+    return checked_junit(report, files, methods, summary=pytest_summary(log))
+
+
 def pytest_report(py, src, files, report, env, methods=(), isolated=False):
     report = Path(report).resolve()
     need(not report.exists() and bool(files), "Report exists or empty suite")
-    args = (["-I"] if isolated else []) + ["-m","pytest","-p","pytest_timeout","--timeout=180","-q","-rs","--junitxml="+str(report)] + (["--import-mode=importlib"] if isolated else []) + list(map(str,files))
+    args = (["-I"] if isolated else []) + ["-m","pytest","-p","pytest_timeout","--timeout=180","-q","-rs","--color=no","--junitxml="+str(report)] + (["--import-mode=importlib"] if isolated else []) + list(map(str,files))
     result=subprocess.run([str(py),*map(str,args)],cwd=src,env=env,timeout=3600,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
     log=result.stdout.decode("utf-8","replace")
     print(log[-12000:] if result.returncode else log[-4000:],flush=True)
-    need(result.returncode==0 and not re.search(r"\b[1-9]\d* (?:skipped|xfailed|xpassed|deselected)\b",log),"Incomplete pytest suite")
-    result = checked_junit(report, files, methods)
+    result = validate_pytest_result(report, log, result.returncode, files, methods)
     print("STRICT_JUNIT_PASS", report.name, json.dumps(result, sort_keys=True), flush=True)
     return result
+
+
+# Синтетическая проверка формата на том же закреплённом pytest до Core.
+SUBTEST_PROBE = '''import unittest
+import pytest
+class Cases(unittest.TestCase):
+    def test_unittest(self):
+        for i in range(3):
+            with self.subTest(i=i):
+                self.assertLess(i, 3)
+def test_native(subtests):
+    for i in range(2):
+        with subtests.test(i=i):
+            assert i < 2
+'''
+
+
+def pytest_subtest_probe(py, out, env):
+    probe = Path(out)/"junit-format-probe"
+    probe.mkdir(exist_ok=False)
+    command(py,["-I","-c","import pytest; assert pytest.__version__ == '9.2.0', pytest.__version__; print('PYTEST_PINNED_VERSION_PASS', pytest.__version__, flush=True)"],probe,env)
+    for label, code, marker in (
+        ("pass", SUBTEST_PROBE, None),
+        ("native_fail", SUBTEST_PROBE.replace("assert i < 2", "assert i < 1"), "failure"),
+        ("native_skip", SUBTEST_PROBE.replace("assert i < 2", "if i == 1: pytest.skip('synthetic')"), "skipped"),
+        ("unittest_fail", SUBTEST_PROBE.replace("self.assertLess(i, 3)", "self.assertLess(i, 2)"), "failure"),
+        ("unittest_skip", SUBTEST_PROBE.replace("self.assertLess(i, 3)", "if i == 2: self.skipTest('synthetic')"), "skipped"),
+    ):
+        print("JUNIT_FORMAT_PROBE", label, flush=True)
+        name = "test_probe_"+label+".py"
+        (probe/name).write_text(code, encoding="utf-8")
+        report = probe/(label+".xml")
+        if marker is None:
+            result = pytest_report(py,probe,[name],report,env,["test_unittest","test_native"],True)
+            need((result["tests"],result["subtests"],result["junit_tests"])==(2,5,7), "Wrong pytest subtest probe counts")
+        else:
+            try:
+                pytest_report(py,probe,[name],report,env,isolated=True)
+            except ValueError:
+                # Не считать ошибку запуска или отсутствие отчёта успешной отрицательной проверкой.
+                root = ET.parse(report).getroot()
+                need(any(node.tag == marker for node in root.iter()), "Missing expected negative probe marker")
+                try:
+                    checked_junit(report, summary=(2,5))
+                except ValueError:
+                    pass
+                else:
+                    raise ValueError("JUnit accepted failed/skipped subtest")
+                print("EXPECTED_NEGATIVE_SUBTEST_REJECTED", label, flush=True)
+            else:
+                raise ValueError("Pytest accepted failed/skipped subtest")
+    print("PINNED_PYTEST_SUBTEST_FORMAT_PASS", flush=True)
 
 def core_gate(py, src, out, env, contract):
     src, out = Path(src).resolve(), Path(out).resolve()
     out.mkdir(parents=True, exist_ok=False)
     env = test_env(env)
+    pytest_subtest_probe(py,out,env)
     need(sorted(p.name for p in src.glob("test_stage*.py")) == contract["stage_files"], "Wrong Core stage set")
     # These are the exact reviewed public equivalents of the private gates.
     for script in ("scripts/check_repository.py", "scripts/verify_snapshot.py", "samples/make_samples.py"):
