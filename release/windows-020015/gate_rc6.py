@@ -182,6 +182,81 @@ def core_gate(py, src, out, env, contract):
     save_new(out/"core-results.json",result)
     return result
 
+# PAYLOAD-PROBE-01: фиксированный синтетический вход, не README выпуска.
+PAYLOAD_DRAFT = "# Обезличиватель (PII Shield) @DESKTOP_VERSION@\n\nСинтетический тест.\n\n- [Ссылка 1](https://forms.yandex.ru/u/6b27582f902902cb4eab7445)\n- [Ссылка 2](https://github.com/Herurg123/pii-shield-core)\n- [Ссылка 3](https://github.com/Herurg123/pii-shield-desktop)\n- [Ссылка 4](https://github.com/Herurg123/pii-shield-releases/releases)\n- [Ссылка 5](https://github.com/kpshinnik/docs_masked)\n- [Ссылка 6](https://rybalka.one/)\n".encode("utf-8")
+PAYLOAD_DRAFT_SHA256 = "639b1eaa36eeee1a872e1e0880110e9a922d6d0f7a17c4e075f699d4b31dcd66"
+PAYLOAD_SOURCE_BLOBS = {
+    "scripts/test_release_payload_gate.py": "c6f5b385fab0fd02a0894d1373430a6007d24977bf8128092e0a9eef3085be4e",
+    "scripts/release_payload_gate.py": "90502bf05f9acd215d57e4e1b91c3448f33a5c8f872b3334402a06f3dad74a39",
+    "scripts/release_evidence.py": "ee552dd42bb6f51447d3f3db2a05d87b74363c4dd1b64fbfb7cada26a7328272",
+    "scripts/build_readme_pdf.py": "ad0528c3a6e3239bd8884a4d13542782074bdb302d8f33630f72566a2b54734b",
+}
+PAYLOAD_CASES = (
+    "complete synthetic structure", "unlisted file", "forbidden .env",
+    "forbidden document", "missing license", "missing SBOM", "empty EXE",
+    "symlink", "reserved path", "traversal", "wrong ZIP SHA", "wrong manifest SHA",
+    "changed README", "changed member", "unexpected empty dir", "case collision",
+)
+PAYLOAD_DIAGNOSTIC = "README PDF verified: exact source digest, version, Russian text and public links\n"
+
+
+def payload_sources(src):
+    result = {}
+    for name, expected in PAYLOAD_SOURCE_BLOBS.items():
+        raw = (Path(src)/name).read_bytes()
+        blob = hashlib.sha256(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
+        need(blob == expected, "Payload source changed: " + name)
+        result[name] = {"git_sha256_blob": blob, "sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw)}
+    return result
+
+
+def validate_payload_result(stdout, stderr, returncode):
+    need(type(returncode) is int and returncode == 0 and stderr == b"", "Payload CLI failed or wrote stderr")
+    text = stdout.decode("utf-8", "strict").replace("\r\n", "\n")
+    prefix = PAYLOAD_DIAGNOSTIC * 2
+    need(text.startswith(prefix), "Missing exact payload PDF diagnostics")
+    def unique_keys(pairs):
+        obj = {}
+        for key, value in pairs:
+            need(key not in obj, "Duplicate payload JSON key")
+            obj[key] = value
+        return obj
+    rows = json.loads(text[len(prefix):], object_pairs_hook=unique_keys)
+    need(type(rows) is list and len(rows) == len(PAYLOAD_CASES) == 16, "Incomplete payload scenarios")
+    for i, (row, name) in enumerate(zip(rows, PAYLOAD_CASES)):
+        need(type(row) is dict and set(row) == {"case", "expected", "observed", "matches"}, "Invalid payload row")
+        expected = i == 0
+        need(row["case"] == name and type(row["case"]) is str and
+             row["expected"] is expected and row["observed"] is expected and row["matches"] is True,
+             "Wrong payload scenario: " + name)
+    return rows
+
+
+def payload_probe(py, src, out, env):
+    src, out = Path(src).resolve(), Path(out).resolve()
+    sources = payload_sources(src)
+    draft = out/"payload-probe-01-synthetic-readme.md"
+    with draft.open("xb") as f:
+        f.write(PAYLOAD_DRAFT)
+    need(sha(draft) == PAYLOAD_DRAFT_SHA256, "Payload synthetic draft changed")
+    # Без -I: штатный CLI импортирует соседние модули scripts из проверенного снимка.
+    proc = subprocess.run([str(py), str(src/"scripts/test_release_payload_gate.py"), str(draft)],
+                          cwd=src, env=env, timeout=300, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    log = out/"desktop-payload.stdout"
+    with log.open("xb") as f:
+        f.write(proc.stdout)
+    with (out/"desktop-payload.stderr").open("xb") as f:
+        f.write(proc.stderr)
+    need(payload_sources(src) == sources and sha(draft) == PAYLOAD_DRAFT_SHA256, "Payload inputs changed during CLI")
+    rows = validate_payload_result(proc.stdout, proc.stderr, proc.returncode)
+    result = {"tests": len(rows), "positive": 1, "negative": 15, "failures": 0, "errors": 0, "skipped": 0,
+              "exit": proc.returncode, "sha256": sha(log), "stdout_bytes": len(proc.stdout),
+              "stderr_bytes": len(proc.stderr), "draft_sha256": sha(draft), "source_files": sources, "cases": rows}
+    save_new(out/"desktop-payload-results.json", result)
+    print("STRICT_PAYLOAD_PROBE_PASS", json.dumps(result, sort_keys=True), flush=True)
+    return result
+
+
 def gui_gate(py, src, out, env, contract, public_core):
     src, out = Path(src).resolve(), Path(out).resolve()
     out.mkdir(parents=True, exist_ok=False)
@@ -201,7 +276,8 @@ def gui_gate(py, src, out, env, contract, public_core):
             continue # executed on installed Core above
         reports.append(pytest_report(py,src,[path],out/("embedded-%02d.xml"%i),env))
     base=pytest_report(py,src,["tests/test_core.py","tests/test_gui.py","tests/test_source_preview_identity.py"],out/"desktop-base.xml",env)
-    scripts=pytest_report(py,src,["scripts/test_check_tracked_safety.py","scripts/test_release_payload_gate.py"],out/"desktop-scripts.xml",env)
+    scripts=pytest_report(py,src,["scripts/test_check_tracked_safety.py"],out/"desktop-scripts.xml",env)
+    payload=payload_probe(py,src,out,env)
     p=subprocess.run([str(py),"-u","scripts/run_gui_ci.py"],cwd=src,env=env,timeout=3600,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
     log=out/"desktop-gui.log"
     with log.open("xb") as f: f.write(p.stdout)
@@ -211,7 +287,7 @@ def gui_gate(py, src, out, env, contract, public_core):
     matches=re.findall(r"(?m)^GUI gate: tests=(\d+), failures=0, errors=0, skipped=0\r?$",s)
     need(len(matches)==1 and int(matches[0])>0 and re.search(r"(?m)^OK\r?$",s) is not None,"GUI not fully passed")
     need(not re.search(r"(?mi)^.*(?:\.\.\. skipped|expected failure|unexpected success).*$",s),"GUI incomplete")
-    result={"desktop-embedded":reports,"desktop-base":base,"desktop-scripts":scripts,"desktop-gui":{"tests":int(matches[0]),"failures":0,"errors":0,"skipped":0,"sha256":sha(log)}}
+    result={"desktop-embedded":reports,"desktop-base":base,"desktop-scripts":scripts,"desktop-payload":payload,"desktop-gui":{"tests":int(matches[0]),"failures":0,"errors":0,"skipped":0,"sha256":sha(log)}}
     print("STRICT_GUI_PASS",json.dumps(result,sort_keys=True),flush=True)
     save_new(out/"desktop-results.json",result)
     return result

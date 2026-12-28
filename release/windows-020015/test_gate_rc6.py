@@ -1,5 +1,6 @@
 """Автономные проверки stdlib; реальный pytest только в режиме --real-pytest."""
 import hashlib
+import json
 import os
 import subprocess
 import sys
@@ -8,6 +9,7 @@ import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from gate_rc6 import checked_junit, lock_check, pytest_summary, validate_pytest_result, test_env as gate_test_env, SUBTEST_PROBE
+from gate_rc6 import PAYLOAD_CASES, PAYLOAD_DIAGNOSTIC, PAYLOAD_DRAFT, PAYLOAD_DRAFT_SHA256, validate_payload_result, payload_sources
 
 class GateTests(unittest.TestCase):
     def run_xml(self, text, files=(), methods=(), **kwargs):
@@ -95,6 +97,64 @@ class GateTests(unittest.TestCase):
             p.unlink()
             with self.assertRaises(FileNotFoundError):
                 validate_pytest_result(p,"2 passed, 5 subtests passed in 0.02s",0)
+
+    def test_payload_real_stdout_fixture(self):
+        # Воспроизводим сохранённый stdout независимого настоящего CLI; это проверка парсера.
+        rows = [{"case": name, "expected": i == 0, "observed": i == 0, "matches": True}
+                for i, name in enumerate(PAYLOAD_CASES)]
+        raw = (PAYLOAD_DIAGNOSTIC * 2 + json.dumps(rows, indent=2) + "\n").encode("utf-8")
+        self.assertEqual(len(raw), 1850)
+        self.assertEqual(hashlib.sha256(raw).hexdigest(), "419dd46195ea228f9f21135d72298643e13a70e525eacd21a479bdeced82d1a1")
+        self.assertEqual(validate_payload_result(raw, b"", 0), rows)
+        self.assertEqual(validate_payload_result(raw.replace(b"\n", b"\r\n"), b"", 0), rows)
+        self.assertEqual(hashlib.sha256(PAYLOAD_DRAFT).hexdigest(), PAYLOAD_DRAFT_SHA256)
+        self.assertEqual(PAYLOAD_DRAFT.count(b"@DESKTOP_VERSION@"), 1)
+
+    def test_payload_reject_invalid_results(self):
+        rows = [{"case": name, "expected": i == 0, "observed": i == 0, "matches": True}
+                for i, name in enumerate(PAYLOAD_CASES)]
+        prefix = (PAYLOAD_DIAGNOSTIC * 2).encode("utf-8")
+        def output(value):
+            return prefix + json.dumps(value).encode("utf-8") + b"\n"
+        good = output(rows)
+        for label, raw, stderr, rc in (
+            ("exit", good, b"", 1), ("stderr", good, b"unexpected", 0),
+            ("missing", b"", b"", 0), ("truncated", good[:-3], b"", 0),
+            ("missing diagnostic", good[len(PAYLOAD_DIAGNOSTIC):], b"", 0),
+            ("extra diagnostic", PAYLOAD_DIAGNOSTIC.encode() + good, b"", 0),
+            ("trailing text", good + b"unexpected", b"", 0),
+            ("second JSON", good + b"[]", b"", 0),
+            ("invalid UTF8", good + b"\xff", b"", 0),
+            ("duplicate key", good.replace(b'"matches": true', b'"matches": false, "matches": true', 1), b"", 0),
+            ("missing case", output(rows[:-1]), b"", 0),
+            ("duplicate case", output(rows[:-1] + [rows[0]]), b"", 0),
+            ("extra case", output(rows + [rows[0]]), b"", 0),
+            ("wrong order", output(rows[::-1]), b"", 0),
+            ("wrong root", output({"cases": rows}), b"", 0),
+        ):
+            with self.subTest(label=label), self.assertRaises((ValueError, UnicodeError)):
+                validate_payload_result(raw, stderr, rc)
+        for i, key, value in ((0,"expected",1),(1,"observed",0),(0,"matches",1),
+                              (0,"observed",False),(1,"expected",True),(1,"observed",True),
+                              (0,"matches",False),(0,"case","invented"),(1,"extra",True)):
+            bad = [dict(row) for row in rows]
+            bad[i][key] = value
+            with self.subTest(i=i,key=key,value=value), self.assertRaises(ValueError):
+                validate_payload_result(output(bad), b"", 0)
+        bad = [dict(row) for row in rows]
+        del bad[0]["observed"]
+        with self.assertRaises(ValueError):
+            validate_payload_result(output(bad), b"", 0)
+
+    def test_payload_source_binding(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            with self.assertRaises(FileNotFoundError):
+                payload_sources(root)
+            (root/"scripts").mkdir()
+            (root/"scripts/test_release_payload_gate.py").write_bytes(b"not approved")
+            with self.assertRaises(ValueError):
+                payload_sources(root)
 
     def check_real_pytest_reports(self):
         # Реальный локальный pytest; версия фиксируется в выводе, не выдаётся за 9.2.0.
