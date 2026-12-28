@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "version": "0.20.015",
-  "mode": "test-draft",
+  "mode": "candidate-only",
   "sources": {
     "core": {
       "repository": "Herurg123/pii-shield-core",
@@ -72,12 +72,12 @@
     {
       "run": 47785229931,
       "sha": "858753e92e422e8be8b99b30286943589a99ceb1aa5b792f2f2fad6a1f91ff8e"
-    },
-    {
-      "run": 52341859182,
-      "sha": "43d9c34d9cd2e4fc5ea849b7c17aee5ab906d06b60fe28707f3f85633c1c57b5"
     }
   ],
-  "pending": [],
+  "pending": [
+    "Новый полный Windows gate точных Core RC6 и Desktop 0.20.015",
+    "Проверка точного нового ZIP и лицензионного состава",
+    "Отдельная приёмка по фактическим результатам и разрешение защищённого сохранения"
+  ],
   "publication_approval": null
 }

@@ -3,7 +3,7 @@
 """
 import hashlib,io,json,os,re,shutil,subprocess,sys,tempfile,urllib.error,urllib.parse,urllib.request,zipfile
 from pathlib import Path
-from verify_candidate_zip import zip_rows,rows,decode,verify as verify_exact_zip
+from verify_candidate_zip import zip_rows,rows,decode
 from release_review import review_ready,CHECKS
 ROOT=Path(__file__).resolve().parent
 REPO="Herurg123/pii-shield-releases"
@@ -21,6 +21,34 @@ def sha(b):return hashlib.sha256(b).hexdigest()
 def digest_file(p):
     with p.open("rb") as f:return hashlib.file_digest(f,"sha256").hexdigest()
 def read(path):return decode(path.read_bytes())
+# Инспектор запускается из полного доверенного рецепта, а не из кеша
+# sys.modules bootstrap. ZIP и каталог передачи не являются корнем кода.
+VERIFY_CHILD = '''import hashlib,json,sys
+from pathlib import Path
+root,archive,manifest=map(Path,sys.argv[1:4])
+sys.path.insert(0,str(root))
+import release_review,verify_candidate_zip
+for module in (release_review,verify_candidate_zip):
+    if Path(module.__file__).resolve()!=root/(module.__name__+".py"):
+        raise ValueError("Неверный корень инспектора ZIP")
+if hashlib.sha256((root/"plan.json").read_bytes()).hexdigest()!=sys.argv[4]:
+    raise ValueError("План инспектора ZIP изменился")
+plan,review=release_review.load(root,verify_pins=True)
+if review is None or hashlib.sha256(json.dumps(review,sort_keys=True,separators=(",",":"),ensure_ascii=True).encode("ascii")).hexdigest()!=sys.argv[5]:
+    raise ValueError("Приёмка инспектора ZIP изменилась")
+print("PROTECTED_ZIP_CONTEXT_BOUND",flush=True)
+verify_candidate_zip.verify(archive,manifest)
+'''
+def verify_exact_zip(archive,manifest,plan_bytes,review):
+    # Не передаём токены или PYTHONPATH независимой локальной проверке.
+    env={k:v for k,v in os.environ.items() if k.upper() in {"SYSTEMROOT","WINDIR","PATH","TEMP","TMP","TMPDIR","HOME","USERPROFILE","LANG","LC_ALL"}}
+    args=[sys.executable,"-I","-B","-X","utf8","-c",VERIFY_CHILD,str(ROOT),
+          str(archive.absolute()),str(manifest.absolute()),sha(plan_bytes),
+          sha(json.dumps(review,sort_keys=True,separators=(",",":"),ensure_ascii=True).encode("ascii"))]
+    try:
+        subprocess.run(args,cwd=ROOT,env=env,check=True,timeout=240)
+    except (OSError,subprocess.SubprocessError) as exc:
+        raise ValueError("Независимая проверка ZIP не пройдена: "+type(exc).__name__) from None
 def check_local(archive,manifest,plan,commit):
     need(archive.is_file() and manifest.is_file() and not archive.is_symlink() and not manifest.is_symlink(),"Нет обычных файлов для передачи")
     need(0<archive.stat().st_size<=MAX and 0<manifest.stat().st_size<=16*1024*1024,"Недопустимый размер")
@@ -43,7 +71,7 @@ def check_local(archive,manifest,plan,commit):
 def sums(h,m):return (h+"  "+NAME+"\n"+m+"  "+MANIFEST+"\n").encode("ascii")
 def handoff(archive,manifest,output,plan,review,plan_bytes,commit):
     review_ready(plan,review,plan_bytes)
-    verify_exact_zip(archive,manifest)
+    verify_exact_zip(archive,manifest,plan_bytes,review)
     h,m=check_local(archive,manifest,plan,commit)
     need(not output.exists() and output.parent.is_dir(),"Каталог передачи уже существует или недоступен")
     output.mkdir()
@@ -106,7 +134,7 @@ def check_release(rel,tag,commit,draft=True):
     need(all(type(a["id"]) is int and a["id"]>0 and a["name"] in ASSETS and a["state"]=="uploaded" and a["size"]>0 and re.fullmatch(r"sha256:[0-9a-f]{64}",a.get("digest","")) for a in rel["assets"]),"Неверное вложение")
     need(len(rel["assets"])==len({a["name"] for a in rel["assets"]}) and {a["name"] for a in rel["assets"]}==ASSETS,"Не совпал набор вложений")
     return {a["name"]:a for a in rel["assets"]}
-def verify_saved(api,rel,tag,commit,h,m,plan,draft=True):
+def verify_saved(api,rel,tag,commit,h,m,plan,plan_bytes,review,draft=True):
     assets=check_release(rel,tag,commit,draft)
     need(assets[NAME]["digest"]=="sha256:"+h and assets[MANIFEST]["digest"]=="sha256:"+m,"Хеш черновика не совпал")
     with tempfile.TemporaryDirectory() as td:
@@ -115,7 +143,7 @@ def verify_saved(api,rel,tag,commit,h,m,plan,draft=True):
             (root/name).write_bytes(api.asset_bytes(a))
         need((root/SUMS).read_bytes()==sums(h,m),"Неверный SHA256SUMS")
         need(check_local(root/NAME,root/MANIFEST,plan,commit)==(h,m),"Не прошла приёмка сохранённого ZIP")
-        verify_exact_zip(root/NAME,root/MANIFEST)
+        verify_exact_zip(root/NAME,root/MANIFEST,plan_bytes,review)
     return assets
 def list_releases(api,auth=True):
     result=[]
@@ -142,7 +170,7 @@ def anonymous_denied(api,rel,tag,assets):
 def stage(api,folder,plan,review,plan_bytes,commit,run,owner):
     review_ready(plan,review,plan_bytes);evidence_pass(api,review);owner_review(api,run,owner,None)
     need({p.name for p in folder.iterdir()}==ASSETS,"Лишние файлы передачи")
-    verify_exact_zip(folder/NAME,folder/MANIFEST)
+    verify_exact_zip(folder/NAME,folder/MANIFEST,plan_bytes,review)
     h,m=check_local(folder/NAME,folder/MANIFEST,plan,commit)
     need((folder/SUMS).read_bytes()==sums(h,m),"Изменились контрольные суммы")
     tag="v"+plan["version"]
@@ -166,7 +194,7 @@ def stage(api,folder,plan,review,plan_bytes,commit,run,owner):
             status,response=api.request("https://uploads.github.com/repos/"+REPO+"/releases/"+str(rid)+"/assets?name="+urllib.parse.quote(name,safe=""),"POST",data,content_type="application/octet-stream",limit=4*1024**2)
             need(status==201,"Не удалось загрузить вложение")
             a=decode(response);need(a["name"]==name and a["size"]==len(data) and a["digest"]=="sha256:"+sha(data),"Не совпало загруженное вложение")
-        saved=api.obj("/releases/"+str(rid));assets=verify_saved(api,saved,tag,commit,h,m,plan)
+        saved=api.obj("/releases/"+str(rid));assets=verify_saved(api,saved,tag,commit,h,m,plan,plan_bytes,review)
         anonymous_denied(api,saved,tag,assets)
     except Exception:
         # Не удаляем чужой или уже опубликованный релиз.
@@ -182,7 +210,7 @@ def publish(api,release_id,h,m,commit,plan,review,plan_bytes,run,owner):
     need(type(release_id) is int and release_id>0 and all(HEX.fullmatch(x) for x in (h,m,commit)),"Неверные точные идентификаторы")
     owner_review(api,run,owner,"APPROVE "+h)
     tag="v"+plan["version"];url="/releases/"+str(release_id)
-    rel=api.obj(url);assets=verify_saved(api,rel,tag,commit,h,m,plan)
+    rel=api.obj(url);assets=verify_saved(api,rel,tag,commit,h,m,plan,plan_bytes,review)
     need(rel["id"]==release_id,"Подменён черновик")
     anonymous_denied(api,rel,tag,assets)
     again=api.obj(url);current_assets=check_release(again,tag,commit,True)
