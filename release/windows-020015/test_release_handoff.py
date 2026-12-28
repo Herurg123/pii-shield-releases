@@ -8,7 +8,132 @@ def bad(fn):
     try:fn()
     except ValueError:return
     raise AssertionError("Принято неверное состояние")
+def protected_root_selftest():
+    # Настоящий verifier и защищённые функции, синтетические байты и review.
+    # Сетевые операции не выполняются, успешная приёмка неполного ZIP запрещена.
+    import hashlib,shutil,subprocess,sys
+    source=Path(__file__).resolve().parent
+    worker='''import json,sys
+from pathlib import Path
+bootstrap,bundle,folder,request,output=map(Path,sys.argv[1:6])
+label=sys.argv[6]
+sys.path.insert(0,str(bootstrap))
+import verify_candidate_zip as cached
+sys.path.insert(0,str(bundle))
+import release_handoff as hand
+assert Path(cached.__file__).resolve()==bootstrap/"verify_candidate_zip.py"
+assert hand.ROOT==bundle and sys.modules["verify_candidate_zip"] is cached
+raw=(request/"plan.json").read_bytes();plan=json.loads(raw)
+review=json.loads((request/"release-review.json").read_bytes())
+commit="3"*64
+archive,manifest=folder/hand.NAME,folder/hand.MANIFEST
+if label=="old-cache":
+    try: cached.verify(archive,manifest)
+    except FileNotFoundError as exc:
+        assert Path(exc.filename)==bootstrap/"plan.json"
+        print("OLD_BOOTSTRAP_ROOT_REPRODUCED",flush=True)
+    else: raise AssertionError("Не воспроизведён прежний неверный корень")
+    raise SystemExit(0)
+h,m=hand.digest_file(archive),hand.digest_file(manifest)
+class ReadOnlyAPI:
+    def obj(self,path,expected=200,method="GET",body=None,auth=True):
+        assert method=="GET", "Запись API недопустима"
+        if path.endswith("/approvals"):
+            return [{"state":"approved","user":{"login":"synthetic-owner"},"environments":[{"name":"release-publish","can_admins_bypass":False}],"comment":"APPROVE "+h}]
+        if path.startswith("/actions/runs/"):
+            return {"head_sha":commit,"status":"completed","conclusion":"success"}
+        if path=="/releases/5":return rel
+        raise AssertionError("Неожиданный API "+path)
+    def request(self,*args,**kwargs):raise AssertionError("Не допускается обращение к сети")
+    def asset_bytes(self,a,auth=True):return (folder/a["name"]).read_bytes()
+rel={"id":5,"tag_name":"v"+plan["version"],"target_commitish":commit,"draft":True,"prerelease":True,
+     "assets":[{"id":i+10,"name":name,"state":"uploaded","size":(folder/name).stat().st_size,
+                "digest":"sha256:"+hand.digest_file(folder/name)} for i,name in enumerate(sorted(hand.ASSETS))]}
+api=ReadOnlyAPI()
+try:
+    if label=="stage":hand.stage(api,folder,plan,review,raw,commit,123,"synthetic-owner")
+    elif label=="verify-saved":hand.verify_saved(api,rel,rel["tag_name"],commit,h,m,plan,raw,review)
+    elif label=="publish" or label=="test-draft-publish":hand.publish(api,5,h,m,commit,plan,review,raw,123,"synthetic-owner")
+    else:hand.handoff(archive,manifest,output,plan,review,raw,commit)
+except ValueError as exc:
+    print("EXPECTED_PROTECTED_ROOT_REJECTION",label,str(exc),flush=True)
+else:raise AssertionError("Принят неполный синтетический ZIP")
+assert not output.exists()
+'''
+    with tempfile.TemporaryDirectory(prefix="protected-root-selftest-") as td:
+        root=Path(td).resolve()
+        bootstrap,bundle,folder,request,output=(root/name for name in ("bootstrap","package-inputs","artifacts","request","protected-output"))
+        for path in (bootstrap,bundle,folder,request):path.mkdir()
+        # В CI копируются все 37 настоящих закрепляемых входов, без изменения байтов.
+        for name in PINS:shutil.copyfile(source/name,bundle/name)
+        shutil.copyfile(bundle/"verify_candidate_zip.py",bootstrap/"verify_candidate_zip.py")
+        plan={"mode":"test-draft","pending":[],"publication_approval":None,"version":"0.20.015",
+              "sources":{"core":{"commit":"1"*64,"repository":"Herurg123/pii-shield-core"},"desktop":{"commit":"2"*64,"repository":"Herurg123/pii-shield-desktop"}},
+              "evidence":[{"run":1,"sha":"3"*64}]}
+        def write_plan(mode):
+            plan["mode"]=mode
+            raw=json.dumps(plan,sort_keys=True).encode("utf-8")
+            review={"schema":1,"status":"accepted","plan_blob":blob(raw),"sources":plan["sources"],"version":plan["version"],
+                    "pins":{name:blob((bundle/name).read_bytes()) for name in PINS},"scope_notes":["Только синтетическая проверка корня"],
+                    "checks":{name:{"status":"pass","run":1,"commit":"3"*64,"detail":"Синтетическое испытание"} for name in CHECKS}}
+            for path in (bundle,request):
+                (path/"plan.json").write_bytes(raw)
+                (path/"release-review.json").write_text(json.dumps(review,sort_keys=True),encoding="utf-8")
+            return raw
+        raw=write_plan("test-draft")
+        from distribution_inventory import public_component
+        internal={"schema":1,"version":plan["version"],"core_commit":"1"*64,"desktop_commit":"2"*64,"scope":"synthetic","outer":[],"frozen":[],"components":[],"native_scope_evidence":{},"pending":[],"reviewed_for_draft":True,"scope_notes":["synthetic"],"release_approved":False}
+        content={name:b"synthetic only" for name in ("LICENSE","README.md","README.pdf","BUILD.md","SBOM.components.spdx.json","SBOM.spdx.json","THIRD_PARTY_NOTICES.md")}
+        content["LICENSES/native-catalog/components/component-inventory.json"]=json.dumps(public_component(internal,plan,True,"3"*64)).encode("utf-8")
+        archive,manifest=folder/NAME,folder/MANIFEST
+        with zipfile.ZipFile(archive,"w") as z:
+            for name,data in sorted(content.items()):z.writestr(name,data)
+        meta={"archive_sha256":digest_file(archive),"version":plan["version"],"orchestrator_commit":"3"*64,"core_commit":"1"*64,"desktop_commit":"2"*64,
+              "files":[{"path":name,"bytes":len(data),"sha256":sha(data)} for name,data in sorted(content.items())]}
+        manifest.write_text(json.dumps(meta,sort_keys=True),encoding="utf-8")
+        (folder/SUMS).write_bytes(sums(digest_file(archive),digest_file(manifest)))
+        def run_case(label,expected,bound=False):
+            proc=subprocess.run([sys.executable,"-I","-B","-X","utf8","-c",worker,*map(str,(bootstrap,bundle,folder,request,output)),label],
+                                cwd=bootstrap,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=60)
+            log=proc.stdout.decode("utf-8","replace")
+            assert proc.returncode==0 and expected in log, log
+            assert ("PROTECTED_ZIP_CONTEXT_BOUND" in log)==bound, log
+            if label!="old-cache":assert "EXPECTED_PROTECTED_ROOT_REJECTION "+label in log, log
+            assert "INDEPENDENT_ZIP_VERIFY_PASS" not in log and "PROTECTED_DRAFT_SAVED" not in log and "PUBLIC_PRE_RELEASE_BYTES_PASS" not in log, log
+            assert not output.exists()
+            print("PROTECTED_ROOT_CASE_PASS",label,flush=True)
+        run_case("old-cache","OLD_BOOTSTRAP_ROOT_REPRODUCED")
+        run_case("handoff","Неверный внешний состав",True)
+        run_case("stage","Неверный внешний состав",True)
+        run_case("verify-saved","Неверный внешний состав",True)
+        run_case("test-draft-publish","Режим личных испытаний запрещает публикацию")
+        write_plan("draft-ready")
+        run_case("publish","Неверный внешний состав",True)
+        raw=write_plan("test-draft")
+        plan_path=bundle/"plan.json"
+        plan_path.unlink();run_case("missing-plan","FileNotFoundError");plan_path.write_bytes(raw)
+        plan_path.write_bytes(raw+b"\n");run_case("changed-plan","План инспектора ZIP изменился");plan_path.write_bytes(raw)
+        candidate=dict(plan,mode="candidate-only",pending=["synthetic"])
+        plan_path.write_text(json.dumps(candidate),encoding="utf-8")
+        run_case("candidate-substitution","План инспектора ZIP изменился");plan_path.write_bytes(raw)
+        review_path=bundle/"release-review.json";review_raw=review_path.read_bytes()
+        review_path.unlink();run_case("missing-review","FileNotFoundError");review_path.write_bytes(review_raw)
+        changed=json.loads(review_raw);changed["scope_notes"].append("Изменено")
+        review_path.write_text(json.dumps(changed),encoding="utf-8")
+        run_case("changed-review","Приёмка инспектора ZIP изменилась");review_path.write_bytes(review_raw)
+        pin=bundle/"evidence.json";pin_raw=pin.read_bytes()
+        pin.unlink();run_case("missing-pin","FileNotFoundError");pin.write_bytes(pin_raw)
+        pin.write_bytes(pin_raw+b"changed");run_case("changed-pin","Изменился принятый вход evidence.json");pin.write_bytes(pin_raw)
+        archive_raw=archive.read_bytes();manifest_raw=manifest.read_bytes()
+        archive.write_bytes(archive_raw+b"changed");run_case("changed-zip","Хеш ZIP отличается",True)
+        archive.write_bytes(b"not a ZIP");meta["archive_sha256"]=digest_file(archive)
+        manifest.write_text(json.dumps(meta),encoding="utf-8");run_case("corrupt-zip","BadZipFile",True)
+        archive.write_bytes(archive_raw);manifest.write_bytes(manifest_raw)
+        run_case("restored-context","Неверный внешний состав",True)
+    print("PROTECTED_HANDOFF_ROOT_SELFTEST_PASS",16,flush=True)
+
 def main():
+    protected_root_selftest()
     plan={"mode":"draft-ready","pending":[],"publication_approval":None,"version":"0.20.011","sources":{"core":{"commit":"1"*64,"repository":"Herurg123/pii-shield-core"},"desktop":{"commit":"2"*64,"repository":"Herurg123/pii-shield-desktop"}},"evidence":[{"run":1,"sha":"3"*64}]}
     raw=json.dumps(plan).encode();commit="3"*64
     review={"schema":1,"status":"accepted","plan_blob":blob(raw),"sources":plan["sources"],"version":plan["version"],"pins":{x:"4"*64 for x in PINS},"scope_notes":["Синтетическое испытание"],"checks":{x:{"status":"pass","run":1,"commit":commit,"detail":"Синтетическое испытание"} for x in CHECKS}}
@@ -46,7 +171,7 @@ def main():
     print("TEST_DRAFT_PUBLICATION_BLOCK_SELFTEST_PASS",flush=True)
     broken=copy.deepcopy(review);broken["pins"].pop(next(iter(PINS)));bad(lambda:review_ready(plan,broken,raw))
     checked=[]
-    def synthetic_verify(a,m):
+    def synthetic_verify(a,m,plan_bytes,review):
         with zipfile.ZipFile(a) as z: assert zip_rows(z)==rows(json.loads(m.read_text(encoding="utf-8"))["files"])
         checked.append(a.name)
     release_handoff.verify_exact_zip=synthetic_verify
